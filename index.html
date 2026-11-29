@@ -111,6 +111,10 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
   .js .hero-copy>:nth-child(5){animation-delay:240ms}
   .js .hero .phone{animation:phone 1100ms var(--ease-out) 120ms both}
 }
+.vidctl{position:absolute;inset-inline-start:-22px;bottom:28px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:#fff;color:var(--ink);
+  box-shadow:0 1px 2px rgba(11,27,63,.12),0 8px 20px rgba(11,27,63,.16);transition:transform 160ms var(--ease-out)}
+.vidctl:active{transform:scale(.94)}
+.vidctl .ic{width:18px;height:18px;fill:currentColor;stroke:none}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @keyframes phone{from{opacity:0;transform:translateY(64px) scale(.96);filter:blur(10px)}}
 
@@ -138,7 +142,7 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
 .names{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px;list-style:none}
 .names a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:12px 0;border-bottom:1px solid var(--line);
   font-family:var(--display);font-size:20px;font-weight:600;color:var(--ink);transition:color 200ms ease}
-.names a .ic{width:20px;height:20px;color:#9fb4dc;transition:transform 200ms var(--ease-out),color 200ms ease}
+.names a .ic{width:20px;height:20px;color:#6f8bc4;transition:transform 200ms var(--ease-out),color 200ms ease}
 @media (hover:hover) and (pointer:fine){
   .names a:hover{color:var(--blue)}
   .names a:hover .ic{color:var(--blue);transform:translateX(-4px)}
@@ -168,12 +172,12 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
 .closing .cta img{width:84px;height:84px;border-radius:22px;box-shadow:0 12px 30px rgba(11,27,63,.25)}
 .closing .tag{font-family:var(--display);font-weight:700;font-size:20px;color:#fff;margin-top:-8px}
 .closing h2{color:#fff;max-width:14em}
-.closing .lead{color:#dfe9ff;margin-inline:auto}
+.closing .lead{color:#fff;margin-inline:auto}
 .closing .stores{justify-content:center}
 .closing .store{background:#fff;color:var(--ink)}
 .closing .store small{color:var(--muted)}
 .closing .tlink{color:#fff}
-.legal{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:28px 0 36px;border-top:1px solid rgba(255,255,255,.22);font-size:14px;color:#dfe9ff}
+.legal{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:28px 0 36px;border-top:1px solid rgba(255,255,255,.3);font-size:14px;color:#fff}
 .legal nav{display:flex;flex-wrap:wrap;gap:4px 22px}
 .legal nav a{min-height:44px;display:inline-flex;align-items:center}
 @media (hover:hover) and (pointer:fine){.legal nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
@@ -241,6 +245,8 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
   <symbol id="i-free" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+  <symbol id="i-playv" viewBox="0 0 24 24"><path d="M8 4.8v14.4a.8.8 0 0 0 1.2.7l11.3-7.2a.8.8 0 0 0 0-1.4L9.2 4.1A.8.8 0 0 0 8 4.8z"/></symbol>
   <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M18.7 19.5c-.8 1.2-1.7 2.4-3 2.5-1.4 0-1.8-.8-3.3-.8-1.5 0-2 .8-3.3.8-1.3.1-2.3-1.3-3.1-2.5C4.3 17 2.9 12.5 4.7 9.4c.9-1.5 2.4-2.5 4.1-2.5 1.3 0 2.5.9 3.3.9.8 0 2.3-1.1 3.8-.9.7 0 2.5.3 3.6 2-.1.1-2.2 1.3-2.1 3.8 0 3 2.6 4 2.7 4-.1.1-.5 1.5-1.4 2.8M13 3.5c.7-.8 1.9-1.5 2.9-1.5.1 1.2-.3 2.3-1 3.2-.7.8-1.8 1.5-3 1.4-.1-1.1.4-2.3 1.1-3.1z"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 3.5v17a.8.8 0 0 0 1.2.7l14.5-8.5a.8.8 0 0 0 0-1.4L6.2 2.8A.8.8 0 0 0 5 3.5z"/><path d="M5 3.4 15.2 13.8M5 20.6 15.2 10.2"/></symbol>
 </svg>
@@ -264,15 +270,15 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
       <h1 id="hero-title">כל השכונה שלך.<br><span>במקום אחד.</span></h1>
       <p class="lead">הדרך החכמה להכיר את מה שקורה סביבך. מבצעים, עסקים, בעלי מקצוע ושירותים מקומיים, כל מה שחשוב בשכונה שלך.</p>
       <ul class="facts">
-        <li><svg class="ic"><use href="#i-pin"/></svg>שכונות ירושלים וגבעת זאב</li>
-        <li><svg class="ic"><use href="#i-free"/></svg>הורדה בחינם</li>
-        <li><svg class="ic"><use href="#i-phone"/></svg>Android ו-iPhone</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>שכונות ירושלים וגבעת זאב</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-free"/></svg>הורדה בחינם</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Android ו-iPhone</li>
       </ul>
       <div class="stores">
-        <a class="btn store" href="https://apps.apple.com/il/app/id6785217131" target="_blank" rel="noopener"><svg class="ic"><use href="#i-apple"/></svg><span><small>הורידו ב-</small><b>App Store</b></span></a>
-        <a class="btn store" href="https://play.google.com/store/apps/details?id=com.shchuna.app" target="_blank" rel="noopener"><svg class="ic"><use href="#i-play"/></svg><span><small>זמין ב-</small><b>Google Play</b></span></a>
+        <a class="btn store" href="https://apps.apple.com/il/app/id6785217131" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-apple"/></svg><span><small>הורידו ב-</small><b>App Store</b></span></a>
+        <a class="btn store" href="https://play.google.com/store/apps/details?id=com.shchuna.app" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><small>זמין ב-</small><b>Google Play</b></span></a>
       </div>
-      <a class="tlink" href="https://shchuna.co.il/app/"><svg class="ic"><use href="#i-globe"/></svg>או גלשו באתר, בלי להוריד</a>
+      <a class="tlink" href="https://shchuna.co.il/app/"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>או גלשו באתר, בלי להוריד</a>
     </div>
     <div class="hero-art">
       <svg class="skyline" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="currentColor">
@@ -287,6 +293,7 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
           <source src="/hero-loop.mp4" type="video/mp4">
           <img src="/img/landing/home.webp" alt="מסך הבית של אפליקציית שכונה">
         </video>
+        <button class="vidctl" type="button" aria-pressed="false" aria-label="עצירת ההדגמה"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
       </div>
     </div>
   </div>
@@ -299,14 +306,14 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
       <p class="lead">בוחרים שכונה, ורואים מה קורה בה: מי פתוח עכשיו, איפה המניין הבא, מי מוכר דירה ומי מחפש עזרה.</p>
     </div>
     <ul class="areas">
-      <li><svg class="ic"><use href="#i-store"/></svg><div><h3>עסקים מקומיים</h3><p>העסקים של השכונה, עם שעות פתיחה וחיוג ישיר.</p></div></li>
-      <li><svg class="ic"><use href="#i-tag"/></svg><div><h3>מבצעים</h3><p>מבצעים מהעסקים בשכונה ובמרכזי הקניות הקרובים.</p></div></li>
-      <li><svg class="ic"><use href="#i-wrench"/></svg><div><h3>בעלי מקצוע</h3><p>אינסטלטור, חשמלאי ומה שצריך, מהאזור שלך.</p></div></li>
-      <li><svg class="ic"><use href="#i-book"/></svg><div><h3>מניינים ובתי כנסת</h3><p>מה מתחיל בשעה הקרובה, לפי המרחק ממך.</p></div></li>
-      <li><svg class="ic"><use href="#i-key"/></svg><div><h3>נדל״ן</h3><p>דירות למכירה ולהשכרה בשכונה.</p></div></li>
-      <li><svg class="ic"><use href="#i-recycle"/></svg><div><h3>יד שנייה</h3><p>קונים, מוכרים ומוסרים חפצים בין שכנים.</p></div></li>
-      <li><svg class="ic"><use href="#i-heart"/></svg><div><h3>גמ״חים ועזרה</h3><p>השאלה, נתינה ועזרה הדדית בשכונה.</p></div></li>
-      <li><svg class="ic"><use href="#i-users"/></svg><div><h3>שירותים לקהילה</h3><p>מוסדות חינוך, שירותי בריאות ושירותי קהילה.</p></div></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg><div><h3>עסקים מקומיים</h3><p>העסקים של השכונה, עם שעות פתיחה וחיוג ישיר.</p></div></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><div><h3>מבצעים</h3><p>מבצעים מהעסקים בשכונה ובמרכזי הקניות הקרובים.</p></div></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg><div><h3>בעלי מקצוע</h3><p>אינסטלטור, חשמלאי ומה שצריך, מהאזור שלך.</p></div></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><div><h3>מניינים ובתי כנסת</h3><p>מה מתחיל בשעה הקרובה, לפי המרחק ממך.</p></div></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><div><h3>נדל״ן</h3><p>דירות למכירה ולהשכרה בשכונה.</p></div></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-recycle"/></svg><div><h3>יד שנייה</h3><p>קונים, מוכרים ומוסרים חפצים בין שכנים.</p></div></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><div><h3>גמ״חים ועזרה</h3><p>השאלה, נתינה ועזרה הדדית בשכונה.</p></div></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><div><h3>שירותים לקהילה</h3><p>מוסדות חינוך, שירותי בריאות ושירותי קהילה.</p></div></li>
     </ul>
   </div>
 </section>
@@ -329,26 +336,26 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
       <p class="lead">לכל שכונה עמוד משלה: מבצעים בשכונה ובמרכזי הקניות הקרובים, עסקים, בעלי מקצוע ועוד. בחרו את השכונה שלכם.</p>
     </div>
     <ul class="names">
-      <li><a href="/armon-hanatziv/">ארמון הנציב<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/beit-hakerem-givat-mordechai/">בית הכרם וגבעת מרדכי<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/beit-vagan/">בית וגן<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/baka-arnona-talpiot/">בקעה, ארנונה ותלפיות<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/givaa-tzarfatit-ramat-eshkol/">גבעה צרפתית ורמת אשכול<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/givat-zeev/">גבעת זאב<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/gonenim/">גוננים<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/gilo/">גילה<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/ginot-hair/">גינות העיר<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/hair-haatika-mamilla/">העיר העתיקה וממילא<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/har-homa/">חומת שמואל (הר חומה)<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/mea-shearim-geula/">מאה שערים וגאולה<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/merkaz-hair-nachlaot/">מרכז העיר ונחלאות<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/neve-yaakov/">נווה יעקב<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/pisgat-zeev/">פסגת זאב<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/kamash-gavash-har-nof/">קמש, גבש והר נוף<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/kiryat-yovel/">קרית יובל והסביבה<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/romema-sanhedria/">רוממה וסנהדריה<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/ramot/">רמות<svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="/ramat-shlomo/">רמת שלמה<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/armon-hanatziv/">ארמון הנציב<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/beit-hakerem-givat-mordechai/">בית הכרם וגבעת מרדכי<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/beit-vagan/">בית וגן<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/baka-arnona-talpiot/">בקעה, ארנונה ותלפיות<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/givaa-tzarfatit-ramat-eshkol/">גבעה צרפתית ורמת אשכול<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/givat-zeev/">גבעת זאב<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/gonenim/">גוננים<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/gilo/">גילה<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/ginot-hair/">גינות העיר<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/hair-haatika-mamilla/">העיר העתיקה וממילא<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/har-homa/">חומת שמואל (הר חומה)<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/mea-shearim-geula/">מאה שערים וגאולה<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/merkaz-hair-nachlaot/">מרכז העיר ונחלאות<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/neve-yaakov/">נווה יעקב<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/pisgat-zeev/">פסגת זאב<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/kamash-gavash-har-nof/">קמש, גבש והר נוף<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/kiryat-yovel/">קרית יובל והסביבה<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/romema-sanhedria/">רוממה וסנהדריה<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/ramot/">רמות<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/ramat-shlomo/">רמת שלמה<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
     </ul>
     <p class="note">התוכן בכל שכונה מתעדכן ומתרחב כל הזמן.</p>
   </div>
@@ -360,13 +367,13 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
       <h2 id="biz-title">העסק שלך. בלב השכונה.</h2>
       <p class="lead">הגיע הזמן שגם תושבי השכונה יכירו את העסק שלך. הצטרפו לפלטפורמה שמחברת בין עסקים מקומיים לתושבים.</p>
       <ul class="checks">
-        <li><svg class="ic"><use href="#i-check"/></svg>רישום העסק באפליקציה, בחינם</li>
-        <li><svg class="ic"><use href="#i-check"/></svg>פניות ישירות מתושבים לטלפון שלך</li>
-        <li><svg class="ic"><use href="#i-check"/></svg>פרסום מבצעים לתושבי השכונה</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>רישום העסק באפליקציה, בחינם</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>פניות ישירות מתושבים לטלפון שלך</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>פרסום מבצעים לתושבי השכונה</li>
       </ul>
       <div class="ctas">
-        <a class="btn btn-light" href="#download">הצטרפו לשכונה<svg class="ic"><use href="#i-arrow"/></svg></a>
-        <a class="tlink" href="https://wa.me/972552822654?text=%D7%94%D7%99%D7%99%2C%20%D7%99%D7%A9%20%D7%9C%D7%99%20%D7%A9%D7%90%D7%9C%D7%94%20%D7%A2%D7%9C%20%D7%A9%D7%9B%D7%95%D7%A0%D7%94" target="_blank" rel="noopener"><svg class="ic"><use href="#i-chat"/></svg>שאלה על הצטרפות? וואטסאפ</a>
+        <a class="btn btn-light" href="#download">הצטרפו לשכונה<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="tlink" href="https://wa.me/972552822654?text=%D7%94%D7%99%D7%99%2C%20%D7%99%D7%A9%20%D7%9C%D7%99%20%D7%A9%D7%90%D7%9C%D7%94%20%D7%A2%D7%9C%20%D7%A9%D7%9B%D7%95%D7%A0%D7%94" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>שאלה על הצטרפות? וואטסאפ</a>
       </div>
     </div>
     <div class="gift">
@@ -385,10 +392,10 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
       <h2>כל מה שקורה סביבך מתחיל בשכונה.</h2>
       <p class="lead">הורידו את שכונה בחינם, או גלשו ישירות באתר.</p>
       <div class="stores">
-        <a class="btn store" href="https://apps.apple.com/il/app/id6785217131" target="_blank" rel="noopener"><svg class="ic"><use href="#i-apple"/></svg><span><small>הורידו ב-</small><b>App Store</b></span></a>
-        <a class="btn store" href="https://play.google.com/store/apps/details?id=com.shchuna.app" target="_blank" rel="noopener"><svg class="ic"><use href="#i-play"/></svg><span><small>זמין ב-</small><b>Google Play</b></span></a>
+        <a class="btn store" href="https://apps.apple.com/il/app/id6785217131" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-apple"/></svg><span><small>הורידו ב-</small><b>App Store</b></span></a>
+        <a class="btn store" href="https://play.google.com/store/apps/details?id=com.shchuna.app" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><small>זמין ב-</small><b>Google Play</b></span></a>
       </div>
-      <a class="tlink" href="https://shchuna.co.il/app/"><svg class="ic"><use href="#i-globe"/></svg>גלישה באתר</a>
+      <a class="tlink" href="https://shchuna.co.il/app/"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>גלישה באתר</a>
     </div>
     <div class="legal">
       <nav aria-label="קישורים">
@@ -409,7 +416,20 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
   const v = document.querySelector('.hero video');
-  if (v && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
+  const b = document.querySelector('.vidctl');
+  if (v && b) {
+    const use = b.querySelector('use');
+    const sync = () => {
+      const paused = v.paused;
+      b.setAttribute('aria-pressed', String(paused));
+      b.setAttribute('aria-label', paused ? 'הפעלת ההדגמה' : 'עצירת ההדגמה');
+      use.setAttribute('href', paused ? '#i-playv' : '#i-pause');
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
+    b.addEventListener('click', () => { if (v.paused) { v.play().catch(() => {}); } else { v.pause(); } });
+    v.addEventListener('play', sync); v.addEventListener('pause', sync);
+    sync();
+  }
 }
 </script>
 <script src="/js/t.js?v=5" defer></script>
