@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-type="software">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>שכונה, מה שקרוב אליך | כל השכונה שלך במקום אחד</title>
-<meta name="description" content="אפליקציית השכונה של ירושלים וגבעת זאב: מבצעים, עסקים, בעלי מקצוע, מניינים, נדל״ן ושירותים מקומיים בשכונה שלך. חינם ל-Android ול-iPhone.">
+<title>שכונה, מה שקרוב אליך | אפליקציית השכונה של ירושלים וגבעת זאב</title>
+<meta name="description" content="אפליקציית השכונה של ירושלים וגבעת זאב: מבצעים מהעסקים הקרובים, בעלי מקצוע, מניינים, נדל״ן ויד שנייה, לפי השכונה שלכם. הורדה בחינם ל-Android ול-iPhone.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
 <link rel="canonical" href="https://shchuna.co.il/">
 <link rel="icon" href="/app_icon.png">
 <link rel="apple-touch-icon" href="/app_icon.png">
@@ -12,220 +14,228 @@
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="שכונה">
 <meta property="og:title" content="שכונה, מה שקרוב אליך">
-<meta property="og:description" content="מבצעים, עסקים, בעלי מקצוע ושירותים מקומיים בשכונה שלך בירושלים ובגבעת זאב.">
+<meta property="og:description" content="אפליקציית השכונה של ירושלים וגבעת זאב. הורדה בחינם ל-Android ול-iPhone.">
 <meta property="og:url" content="https://shchuna.co.il/">
 <meta property="og:image" content="https://shchuna.co.il/app_icon.png">
 <meta name="theme-color" content="#1d62e8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Rubik:wght@500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js','mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="/assets/moments/moments.js">
+<link rel="modulepreload" href="/assets/moments/lib.js">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"MobileApplication","name":"שכונה","operatingSystem":"Android, iOS","applicationCategory":"LifestyleApplication","url":"https://shchuna.co.il/","image":"https://shchuna.co.il/app_icon.png","offers":{"@type":"Offer","price":"0","priceCurrency":"ILS"}}
 </script>
 <style>
 /*
-  Mode: Persuade. Residents on their phones, in daylight: a light page.
-  World: the app itself. Its blue header, white tiles and rounded "שכונה" lettering (Rubik) lead.
-  Picture: the real home screen, once, large in the hero over a skyline drawn from the app icon.
-  One authored moment: the hero enters once (phone rises out of a soft blur). Nothing fades on scroll.
-  Separation by full-width ground changes only: white, pale blue, ink, brand blue.
+  Kind: software (a consumer app for neighbourhoods). Deal: hero split with the full phone (the client asked for the
+  whole device with its demo film), brand palette (the app's own blue, white tiles, ink) in place of the dealt mint,
+  type Rubik 500 + Heebo (Hebrew pair for "friendly, precise"), nav plain, close-word, footer-statement, rhythm space,
+  buttons solid, one moment: line-carries-colour on the business section.
+  Sections: hero 1 screen, areas 1, neighbourhoods 1, business 1 (moment), close 1.
 */
 :root{
-  --blue:#1d62e8; --blue-deep:#1549c0; --sky:#e9f1ff; --sky-2:#f4f8ff;
-  --ink:#0b1b3f; --ink-2:#33415f; --muted:#5a6684; --line:#dfe7f5; --amber:#f5b731;
-  --ease-out:cubic-bezier(.23,1,.32,1); --ease-io:cubic-bezier(.77,0,.175,1);
-  --wrap:1160px; --gut:40px;
+  --bg:#ffffff; --surface:#f2f6ff; --ink:#0b1b3f; --muted:#56627e; --line:#dde6f6;
+  --accent:#1d62e8; --accent-deep:#1549c0; --accent-ink:#ffffff; --sun:#f5b731;
+  --inv-bg:#0b1b3f; --inv-surface:#13285a; --inv-ink:#f3f6ff; --inv-muted:#b4c0dc; --inv-line:rgba(255,255,255,.16);
+  --p-bg:var(--bg); --p-surface:var(--surface); --r-lg:28px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --nav:72px; --wrap:1280px; --gut:80px;
   --display:"Rubik","Heebo",system-ui,sans-serif; --text:"Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:80px;scrollbar-color:#b9c9ea transparent}
-body{font:17px/1.65 var(--text);color:var(--ink);background:#fff;overflow-x:clip;-webkit-font-smoothing:antialiased;caret-color:var(--blue)}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:var(--nav);scrollbar-color:#b6c7ea transparent}
+body{font:17px/1.6 var(--text);color:var(--ink);background:var(--bg);overflow-x:clip;-webkit-font-smoothing:antialiased;caret-color:var(--accent)}
 ::selection{background:#cfe0ff;color:var(--ink)}
 a{color:inherit;text-decoration:none}
-img{display:block;max-width:100%}
-:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
-.skip{position:absolute;inset-inline-start:16px;top:-60px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:100}
+img,video{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.skip{position:absolute;inset-inline-start:16px;top:-64px;z-index:100;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px}
 .skip:focus{top:12px}
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .wrap{width:var(--wrap);max-width:100%;margin-inline:auto;padding-inline:var(--gut)}
-h1,h2,h3{font-family:var(--display);color:var(--ink);text-wrap:balance}
-h1{font-size:clamp(42px,6.2vw,76px);font-weight:800;line-height:1.02;letter-spacing:-.02em}
-h2{font-size:clamp(32px,4vw,50px);font-weight:700;line-height:1.08;letter-spacing:-.015em}
-h3{font-size:19px;font-weight:600;line-height:1.3}
-.lead{font-size:20px;line-height:1.6;color:var(--muted);max-width:34em;text-wrap:pretty}
-.band{padding:120px 0}
+h1,h2,h3{font-family:var(--display);font-weight:500;color:inherit;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,5.2vw,72px);line-height:1.04}
+h2{font-size:clamp(32px,3.8vw,52px);line-height:1.08}
+h3{font-size:20px;line-height:1.3;letter-spacing:-.01em}
+.lead{font-size:20px;line-height:1.6;color:var(--muted);max-width:36em;text-wrap:pretty}
 
-/* buttons */
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:10px 20px 10px 18px;border-radius:14px;font-weight:600;
-  transition:transform 160ms var(--ease-out),background-color 200ms ease,box-shadow 200ms ease}
+/* buttons: solid, step on hover, press on click */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 22px 10px 20px;border-radius:14px;font-weight:500;font-size:16px;
+  transition:transform 160ms var(--ease-out),background-color 200ms ease}
 .btn:active{transform:scale(.97)}
+.btn-solid{background:var(--accent);color:var(--accent-ink)}
 .store{background:var(--ink);color:#fff}
 .store svg{width:26px;height:26px}
-.store span{display:flex;flex-direction:column;line-height:1.15}
-.store small{font-size:12px;font-weight:400;color:#c5cee3}
-.store b{font-family:var(--text);font-size:18px;font-weight:600;direction:ltr;text-align:right}
-.btn-light{background:#fff;color:var(--ink)}
-.btn-blue{background:var(--blue);color:#fff;min-height:44px;padding:8px 18px;border-radius:100px;font-size:15px}
+.store span{display:flex;flex-direction:column;line-height:1.15;text-align:start}
+.store small{font-size:12px;color:#c3cde4}
+.store b{font-family:var(--text);font-weight:600;font-size:18px;direction:ltr;text-align:right}
 .stores{display:flex;flex-wrap:wrap;gap:12px}
-.tlink{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;color:var(--blue);
-  background:linear-gradient(currentColor,currentColor) 100% 100%/0 1.5px no-repeat;padding-bottom:2px;transition:background-size 240ms var(--ease-out)}
+.tlink{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:500;color:var(--accent);
+  background:linear-gradient(currentColor,currentColor) 100% calc(100% - 8px)/0 1.5px no-repeat;transition:background-size 240ms var(--ease-out)}
 .tlink .ic{width:20px;height:20px}
 @media (hover:hover) and (pointer:fine){
-  .store:hover{background:var(--blue)}
-  .btn-light:hover{background:var(--sky)}
-  .btn-blue:hover{background:var(--blue-deep)}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:scale(.97)}
+  .btn-solid:hover{background:var(--accent-deep)}
+  .store:hover{background:var(--accent)}
   .tlink:hover{background-size:100% 1.5px}
 }
 
-/* header */
-.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid transparent;transition:border-color 200ms ease}
+/* nav */
+.top{position:sticky;top:0;z-index:30;height:var(--nav);background:rgba(255,255,255,.96);border-bottom:1px solid transparent;transition:border-color 200ms ease}
 .top.scrolled{border-color:var(--line)}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:72px}
-.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:22px;line-height:1.05}
-.brand small{display:block;font-family:var(--text);font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+.top .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:600;font-size:22px;line-height:1.05}
 .brand img{width:40px;height:40px;border-radius:11px}
-.top nav{display:flex;gap:28px;font-size:15px;font-weight:500;color:var(--ink-2)}
+.brand small{display:block;font-family:var(--text);font-weight:400;font-size:13px;color:var(--muted)}
+.top nav{display:flex;gap:28px;font-size:15px;color:#33415f}
 .top nav a{min-height:44px;display:inline-flex;align-items:center}
-@media (hover:hover) and (pointer:fine){.top nav a:hover{color:var(--blue)}}
+@media (hover:hover) and (pointer:fine){.top nav a:hover{color:var(--accent)}}
+.top .btn{min-height:44px;padding:8px 18px;border-radius:100px;font-size:15px}
+
+/* sections: one screen each at 1440x900 */
+main>section{min-height:calc(100svh - var(--nav));display:flex;align-items:center;padding-block:96px}
+main>section>.wrap{width:var(--wrap)}
 
 /* hero */
-.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff 0%,var(--sky-2) 55%,var(--sky) 100%)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:48px;min-height:calc(100svh - 72px);padding-block:48px}
-.hero-copy{display:flex;flex-direction:column;align-items:flex-start;gap:26px}
-.hero h1 span{color:var(--blue)}
-.facts{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:var(--ink-2);font-weight:500}
-.facts li{display:flex;align-items:center;gap:7px;list-style:none}
-.facts .ic{width:18px;height:18px;color:var(--blue)}
-.hero-art{position:relative;align-self:stretch;display:flex;justify-content:center;align-items:center;padding-bottom:24px}
-.skyline{position:absolute;inset-inline:-8%;bottom:-48px;width:116%;height:auto;color:#c9dcfb}
-.phone{position:relative;width:300px;aspect-ratio:9/19;background:#0c162e;border-radius:48px;padding:10px;
-  box-shadow:0 2px 4px rgba(11,27,63,.08),0 24px 48px rgba(11,27,63,.16),0 48px 96px rgba(29,98,232,.16)}
-.phone img,.phone video{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:38px;background:#eef3fb}
-
-/* entrance: the one moment */
-@media (prefers-reduced-motion:no-preference){
-  .js .hero-copy>*{animation:rise 700ms var(--ease-out) both}
-  .js .hero-copy>:nth-child(2){animation-delay:60ms}
-  .js .hero-copy>:nth-child(3){animation-delay:120ms}
-  .js .hero-copy>:nth-child(4){animation-delay:180ms}
-  .js .hero-copy>:nth-child(5){animation-delay:240ms}
-  .js .hero .phone{animation:phone 1100ms var(--ease-out) 120ms both}
-}
-.vidctl{position:absolute;inset-inline-start:-22px;bottom:28px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:#fff;color:var(--ink);
-  box-shadow:0 1px 2px rgba(11,27,63,.12),0 8px 20px rgba(11,27,63,.16);transition:transform 160ms var(--ease-out)}
+.hero{padding-block:40px!important;background:radial-gradient(80% 90% at 100% 0%,#fff4d6 0%,rgba(255,244,214,0) 100%),radial-gradient(60% 70% at 0% 100%,#dce8ff 0%,rgba(220,232,255,0) 70%),#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:64px;align-items:center}
+.hero-copy{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:4px 14px;border-radius:100px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:500;color:#33415f}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--sun)}
+.hero h1{max-width:12ch}
+.hero h1 em{font-style:normal;white-space:nowrap;color:var(--accent);background:linear-gradient(transparent 72%,#ffe7a3 72%,#ffe7a3 92%,transparent 92%)}
+.place{display:inline-flex;align-items:center;gap:8px;margin-top:-6px;font-family:var(--display);font-weight:500;font-size:clamp(21px,2vw,26px);color:var(--accent);letter-spacing:-.01em}
+.place .ic{width:26px;height:26px}
+.fact{font-size:16px;font-weight:500;color:#33415f}
+.fact b{font-weight:600;color:var(--ink)}
+.stage{--stage-h:max(560px,min(720px,calc(100svh - var(--nav) - 80px)));position:relative;height:var(--stage-h);border-radius:var(--r-lg);overflow:hidden;display:grid;place-items:center;
+  background:radial-gradient(120% 80% at 50% 0%,#3c86f5 0%,#1d62e8 55%,#1648c4 100%)}
+.stage .sky{position:absolute;inset-inline:0;bottom:0;width:100%;height:auto;color:rgba(255,255,255,.13)}
+.phone{position:relative;z-index:1;height:calc(var(--stage-h) * .88);width:calc(var(--stage-h) * .88 * 9 / 19);background:#0a1430;border-radius:46px;padding:10px;
+  box-shadow:0 2px 4px rgba(5,12,32,.2),0 30px 60px rgba(5,12,32,.35)}
+.phone video,.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:37px;background:#eef3fb}
+.vidctl{position:absolute;inset-inline-start:24px;bottom:24px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  background:#fff;color:var(--ink);box-shadow:0 6px 16px rgba(5,12,32,.25);transition:transform 160ms var(--ease-out)}
 .vidctl:active{transform:scale(.94)}
 .vidctl .ic{width:18px;height:18px;fill:currentColor;stroke:none}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}}
-@keyframes phone{from{opacity:0;transform:translateY(64px) scale(.96);filter:blur(10px)}}
-
-/* what's inside */
-.inside .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:72px;align-items:start}
-.inside .intro{display:flex;flex-direction:column;gap:20px}
-.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;list-style:none}
-.areas li{display:flex;gap:16px;align-items:flex-start;padding:22px 0;border-top:1px solid var(--line)}
-.areas li:nth-last-child(-n+2){border-bottom:1px solid var(--line)}
-.areas .ic{width:26px;height:26px;color:var(--blue);margin-top:2px}
-.areas p{color:var(--muted);font-size:16px;margin-top:4px;text-wrap:pretty}
-
-/* voices */
-.voices{background:var(--sky-2)}
-.voices .wrap{display:flex;flex-direction:column;gap:48px}
-.quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;list-style:none}
-.quotes li{display:flex;flex-direction:column;gap:18px;padding-top:24px;border-top:2px solid var(--blue)}
-.quotes blockquote{font-family:var(--display);font-size:24px;font-weight:600;line-height:1.35;color:var(--ink);text-wrap:pretty}
-.quotes cite{font-style:normal;font-size:15px;color:var(--muted)}
-.quotes cite b{color:var(--ink);font-weight:600}
-
-/* neighbourhoods: the type-led section */
-.hoods .wrap{display:flex;flex-direction:column;gap:48px}
-.hoods .intro{display:flex;flex-direction:column;gap:20px}
-.names{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px;list-style:none}
-.names a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:12px 0;border-bottom:1px solid var(--line);
-  font-family:var(--display);font-size:20px;font-weight:600;color:var(--ink);transition:color 200ms ease}
-.names a .ic{width:20px;height:20px;color:#6f8bc4;transition:transform 200ms var(--ease-out),color 200ms ease}
-@media (hover:hover) and (pointer:fine){
-  .names a:hover{color:var(--blue)}
-  .names a:hover .ic{color:var(--blue);transform:translateX(-4px)}
+@media (prefers-reduced-motion:no-preference){
+  .js .hero-copy>*{animation:enter 700ms var(--ease-out) both}
+  .js .hero-copy>:nth-child(2){animation-delay:60ms}.js .hero-copy>:nth-child(3){animation-delay:120ms}
+  .js .hero-copy>:nth-child(4){animation-delay:180ms}.js .hero-copy>:nth-child(5){animation-delay:240ms}.js .hero-copy>:nth-child(6){animation-delay:300ms}.js .hero-copy>:nth-child(7){animation-delay:360ms}
+  .js .stage .phone{animation:rise 1000ms var(--ease-out) 150ms both}
 }
-.hoods .note{font-size:15px;color:var(--muted)}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}}
+@keyframes rise{from{opacity:0;transform:translateY(56px) scale(.97);filter:blur(8px)}}
 
-/* business */
-.biz{background:var(--ink);color:#fff}
-.biz .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center}
-.biz h2{color:#fff}
-.biz .lead{color:#c5cee3}
+/* areas */
+.areas .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:80px;align-items:start}
+.areas .head{display:flex;flex-direction:column;gap:20px;position:relative}
+.rows{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+.rows a{display:flex;align-items:center;gap:16px;padding:22px 4px;border-top:1px solid var(--line);border-radius:2px;transition:transform 200ms var(--ease-out)}
+.rows li:nth-last-child(-n+2) a{border-bottom:1px solid var(--line)}
+.rows .ic{width:24px;height:24px}
+.chip{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--c-bg);color:var(--c)}
+.rows li:nth-child(1){--c:#1d62e8;--c-bg:#e3edff}.rows li:nth-child(2){--c:#c2410c;--c-bg:#ffeadb}.rows li:nth-child(3){--c:#7c3aed;--c-bg:#efe7ff}.rows li:nth-child(4){--c:#0f766e;--c-bg:#dcf5ef}
+.rows li:nth-child(5){--c:#b45309;--c-bg:#fff1cc}.rows li:nth-child(6){--c:#15803d;--c-bg:#e0f6e5}.rows li:nth-child(7){--c:#be185d;--c-bg:#ffe3ef}.rows li:nth-child(8){--c:#0369a1;--c-bg:#ddf1fb}
+.rows p{color:var(--muted);font-size:16px;margin-top:2px;text-wrap:pretty}
+.rows .go{margin-inline-start:auto;width:18px;height:18px;color:#7d93c4;align-self:center;transition:transform 200ms var(--ease-out),color 200ms ease}
+@media (hover:hover) and (pointer:fine){.rows a:hover{transform:translateY(-2px)}.rows a:hover h3{color:var(--c)}.rows a:hover .go{color:var(--c);transform:translateX(-4px)}}
+
+/* neighbourhoods: the type moment */
+.hoods{background:linear-gradient(180deg,#eaf1ff 0%,#f6f9ff 100%)}
+.hoods .wrap{display:flex;flex-direction:column;gap:44px}
+.hoods .head{display:flex;flex-direction:column;gap:16px}
+.names{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 36px}
+.names a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;border-bottom:1px solid #cfdcf5;
+  font-family:var(--display);font-weight:500;font-size:21px;letter-spacing:-.01em;transition:color 200ms ease}
+.names .ic{width:18px;height:18px;color:#7d93c4;transition:transform 200ms var(--ease-out),color 200ms ease}
+@media (hover:hover) and (pointer:fine){.names a:hover{color:var(--accent)}.names a:hover .ic{color:var(--accent);transform:translateX(-4px)}}
+.quotes{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.quotes li{display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:18px;padding:20px 22px;border-inline-start:4px solid var(--sun);box-shadow:0 1px 2px rgba(11,27,63,.05)}
+.quotes blockquote{font-size:18px;font-weight:500;line-height:1.45;color:var(--ink)}
+.quotes cite{font-style:normal;font-size:14px;color:var(--muted)}
+
+/* business: new ground, the moment */
+.biz{background:var(--inv-bg);color:var(--inv-ink)}
+.biz .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:80px;align-items:center}
+.biz .head{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+.biz .lead{color:var(--inv-muted)}
+.biz .tlink{color:#fff}
+.ctas{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding-top:6px}
+.btn-light{background:#fff;color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.btn-light:hover{background:#e6eeff}}
 .biz-copy{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
 .checks{list-style:none;display:flex;flex-direction:column;gap:14px;font-size:18px}
 .checks li{display:flex;align-items:center;gap:12px}
-.checks .ic{color:var(--amber)}
-.ctas{display:flex;align-items:center;flex-wrap:wrap;gap:12px 28px;padding-top:8px}
-.biz .tlink{color:#fff}
+.checks .ic{color:var(--sun)}
 .gift{display:flex;flex-direction:column;gap:12px;padding:48px;border-radius:32px;background:linear-gradient(160deg,#1b3470,#132a5e)}
-.gift .num{font-family:var(--display);font-weight:800;font-size:clamp(72px,9vw,124px);line-height:.9;letter-spacing:-.03em;color:var(--amber)}
-.gift .num small{font-size:.32em;letter-spacing:0;color:#fff;margin-inline-start:12px}
+.gift .num{font-family:var(--display);font-weight:600;font-size:clamp(72px,9vw,124px);line-height:.9;letter-spacing:-.03em;color:var(--sun)}
 .gift p{font-size:20px;line-height:1.5;color:#dbe3f3;max-width:22em}
 .gift p b{color:#fff;font-weight:600}
+.terms{list-style:none;border-top:1px solid var(--inv-line)}
+.terms li{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:22px 0;border-bottom:1px solid var(--inv-line)}
+.terms b{font-family:var(--display);font-weight:500;font-size:22px}
+.terms span{color:var(--inv-muted);text-align:end}
+.terms .gift b,.terms .free{color:var(--sun)}
+.terms .free{font-weight:600;font-size:20px}
 
-/* closing + footer */
-.closing{background:var(--blue);color:#fff}
-.closing .cta{display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px;padding:120px 0 96px}
-.closing .cta img{width:84px;height:84px;border-radius:22px;box-shadow:0 12px 30px rgba(11,27,63,.25)}
-.closing .tag{font-family:var(--display);font-weight:700;font-size:20px;color:#fff;margin-top:-8px}
-.closing h2{color:#fff;max-width:14em}
-.closing .lead{color:#fff;margin-inline:auto}
-.closing .stores{justify-content:center}
-.closing .store{background:#fff;color:var(--ink)}
-.closing .store small{color:var(--muted)}
-.closing .tlink{color:#fff}
-.legal{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:28px 0 36px;border-top:1px solid rgba(255,255,255,.3);font-size:14px;color:#fff}
-.legal nav{display:flex;flex-wrap:wrap;gap:4px 22px}
-.legal nav a{min-height:44px;display:inline-flex;align-items:center}
-@media (hover:hover) and (pointer:fine){.legal nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
-  .closing .store:hover{background:var(--sky)}}
+/* close: one big word */
+.close{text-align:center;background:radial-gradient(40% 45% at 50% 30%,#d9e7ff 0%,rgba(217,231,255,0) 100%),radial-gradient(35% 40% at 85% 85%,#fff1cc 0%,rgba(255,241,204,0) 100%),radial-gradient(35% 40% at 15% 80%,#ffe3ef 0%,rgba(255,227,239,0) 100%),#fff}
+.close .wrap{display:flex;flex-direction:column;align-items:center;gap:26px}
+.word{width:clamp(140px,17vw,240px);height:auto;aspect-ratio:1;border-radius:22.5%;box-shadow:0 2px 4px rgba(11,27,63,.08),0 24px 48px rgba(29,98,232,.22)}
+.close .tag{font-family:var(--display);font-weight:500;font-size:clamp(24px,2.6vw,34px);letter-spacing:-.01em}
+.close .lead{margin-inline:auto}
+.close .stores{justify-content:center}
 
-/* tablet */
-@media (max-width:1023.98px){
-  :root{--gut:32px}
-  .band{padding:96px 0}
+/* footer: one statement line */
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px;padding-block:28px 36px;font-size:14px;color:var(--muted)}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 22px}
+footer nav a{min-height:44px;display:inline-flex;align-items:center}
+@media (hover:hover) and (pointer:fine){footer nav a:hover{color:var(--ink)}}
+.state{color:var(--ink);font-weight:500}
+
+/* 1024 and down */
+@media (max-width:1199.98px){
+  :root{--gut:40px}
   .top nav{display:none}
-  .hero .wrap{grid-template-columns:1fr;min-height:0;gap:40px;padding-top:48px}
-  .hero-art{padding-block:8px 32px}
-  .hero .phone{width:280px}
-  .inside .wrap,.biz .wrap{grid-template-columns:1fr;gap:48px}
+  .hero .wrap{gap:40px}
+  .areas .wrap,.biz .wrap{gap:56px}
   .names{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .quotes{grid-template-columns:1fr;gap:32px}
 }
-/* phone */
+@media (max-width:899.98px){
+  main>section{min-height:0;padding-block:88px}
+  .hero{padding-block:32px 56px!important}
+  .hero .wrap,.areas .wrap,.biz .wrap{grid-template-columns:1fr}
+  .stage{--stage-h:620px}
+  .quotes{grid-template-columns:1fr;gap:20px}
+}
 @media (max-width:639.98px){
-  :root{--gut:20px}
+  :root{--gut:20px;--nav:64px}
   body{font-size:16px}
-  .band{padding:80px 0}
-  .top .wrap{min-height:64px}
-  .brand{font-size:20px}
-  .brand img{width:36px;height:36px}
-  .hero .wrap{padding-top:36px;gap:32px}
-  .hero-copy{gap:22px}
+  main>section{padding-block:72px}
+  .brand{font-size:20px}.brand img{width:36px;height:36px}.brand small{display:none}
   .lead{font-size:18px}
   .stores{flex-direction:column;align-self:stretch}
-  .stores .btn{justify-content:center}
-  .hero .phone{width:min(260px,72vw);border-radius:42px;padding:9px}
-  .hero .phone video,.hero .phone img{border-radius:34px}
-  .areas{grid-template-columns:1fr}
-  .areas li:nth-last-child(2){border-bottom:0}
+  .stage{--stage-h:560px;border-radius:22px}
+  .phone{border-radius:40px;padding:9px}
+  .phone video,.phone img{border-radius:32px}
+  .vidctl{inset-inline-start:14px;bottom:14px}
+  .rows{grid-template-columns:1fr}
+  .rows li:nth-last-child(2) a{border-bottom:0}
   .names{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
-  .names a{font-size:17px;min-height:56px}
-  .quotes blockquote{font-size:21px}
+  .names a{font-size:17px;min-height:54px}
   .gift{padding:32px 24px;border-radius:24px}
   .gift p{font-size:18px}
+  .terms span{text-align:start}
   .ctas{flex-direction:column;align-items:stretch}
-  .ctas .btn{justify-content:center}
-  .closing .cta{padding:88px 0 72px}
-  .closing .stores{align-self:stretch}
-  .legal{flex-direction:column;align-items:flex-start}
+  footer .wrap{flex-direction:column;align-items:flex-start}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -240,11 +250,9 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><polyline points="22 4 12 14 9 11"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
-  <symbol id="i-free" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
-  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
   <symbol id="i-playv" viewBox="0 0 24 24"><path d="M8 4.8v14.4a.8.8 0 0 0 1.2.7l11.3-7.2a.8.8 0 0 0 0-1.4L9.2 4.1A.8.8 0 0 0 8 4.8z"/></symbol>
   <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M18.7 19.5c-.8 1.2-1.7 2.4-3 2.5-1.4 0-1.8-.8-3.3-.8-1.5 0-2 .8-3.3.8-1.3.1-2.3-1.3-3.1-2.5C4.3 17 2.9 12.5 4.7 9.4c.9-1.5 2.4-2.5 4.1-2.5 1.3 0 2.5.9 3.3.9.8 0 2.3-1.1 3.8-.9.7 0 2.5.3 3.6 2-.1.1-2.2 1.3-2.1 3.8 0 3 2.6 4 2.7 4-.1.1-.5 1.5-1.4 2.8M13 3.5c.7-.8 1.9-1.5 2.9-1.5.1 1.2-.3 2.3-1 3.2-.7.8-1.8 1.5-3 1.4-.1-1.1.4-2.3 1.1-3.1z"/></symbol>
@@ -255,11 +263,11 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
   <div class="wrap">
     <a class="brand" href="/"><img src="/app_icon.png" alt="" width="40" height="40"><span>שכונה<small>מה שקרוב אליך</small></span></a>
     <nav aria-label="ניווט ראשי">
-      <a href="#inside">מה יש באפליקציה</a>
+      <a href="#areas">מה יש באפליקציה</a>
       <a href="#hoods">השכונות</a>
       <a href="#business">לבעלי עסקים</a>
     </nav>
-    <a class="btn btn-blue" href="#download">להורדת האפליקציה</a>
+    <a class="btn btn-solid" href="#download">הורדת האפליקציה</a>
   </div>
 </header>
 
@@ -267,73 +275,60 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap">
     <div class="hero-copy">
-      <h1 id="hero-title">כל השכונה שלך.<br><span>במקום אחד.</span></h1>
-      <p class="lead">הדרך החכמה להכיר את מה שקורה סביבך. מבצעים, עסקים, בעלי מקצוע ושירותים מקומיים, כל מה שחשוב בשכונה שלך.</p>
-      <ul class="facts">
-        <li><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>שכונות ירושלים וגבעת זאב</li>
-        <li><svg class="ic" aria-hidden="true"><use href="#i-free"/></svg>הורדה בחינם</li>
-        <li><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Android ו-iPhone</li>
-      </ul>
+      <span class="pill"><i></i>שכונה, מה שקרוב אליך</span>
+      <h1 id="hero-title">מה שקורה <em>בשכונה שלך</em>, במקום אחד</h1>
+      <p class="place"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>בשכונות ירושלים וגבעת זאב</p>
+      <p class="lead">בוחרים את השכונה שלכם ורואים מה קורה בה: מבצעים מהעסקים הקרובים, בעלי מקצוע, מניינים, נדל״ן ויד שנייה.</p>
+      <p class="fact"><b>הורדה בחינם</b> ל-Android ול-iPhone</p>
       <div class="stores">
         <a class="btn store" href="https://apps.apple.com/il/app/id6785217131" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-apple"/></svg><span><small>הורידו ב-</small><b>App Store</b></span></a>
         <a class="btn store" href="https://play.google.com/store/apps/details?id=com.shchuna.app" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><small>זמין ב-</small><b>Google Play</b></span></a>
       </div>
-      <a class="tlink" href="https://shchuna.co.il/app/"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>או גלשו באתר, בלי להוריד</a>
+      <a class="tlink" href="https://shchuna.co.il/app/"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>גלישה באתר, בלי להוריד</a>
     </div>
-    <div class="hero-art">
-      <svg class="skyline" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="currentColor">
-        <rect x="0" y="150" width="90" height="110" rx="4"/><rect x="100" y="110" width="70" height="150" rx="4"/><rect x="180" y="170" width="110" height="90" rx="4"/>
-        <rect x="300" y="70" width="80" height="190" rx="4"/><rect x="390" y="130" width="120" height="130" rx="4"/><rect x="520" y="40" width="70" height="220" rx="4"/>
-        <rect x="600" y="100" width="100" height="160" rx="4"/><rect x="710" y="60" width="80" height="200" rx="4"/><rect x="800" y="140" width="120" height="120" rx="4"/>
-        <rect x="930" y="90" width="70" height="170" rx="4"/><rect x="1010" y="160" width="100" height="100" rx="4"/><rect x="1120" y="120" width="80" height="140" rx="4"/>
+    <div class="stage">
+      <svg class="sky" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true" fill="currentColor">
+        <rect x="0" y="120" width="90" height="100" rx="4"/><rect x="100" y="80" width="70" height="140" rx="4"/><rect x="180" y="140" width="110" height="80" rx="4"/>
+        <rect x="300" y="50" width="80" height="170" rx="4"/><rect x="390" y="110" width="120" height="110" rx="4"/><rect x="520" y="30" width="70" height="190" rx="4"/>
+        <rect x="600" y="90" width="100" height="130" rx="4"/><rect x="710" y="50" width="80" height="170" rx="4"/><rect x="800" y="120" width="120" height="100" rx="4"/>
+        <rect x="930" y="70" width="70" height="150" rx="4"/><rect x="1010" y="130" width="100" height="90" rx="4"/><rect x="1120" y="100" width="80" height="120" rx="4"/>
       </svg>
       <div class="phone">
-        <video autoplay muted loop playsinline preload="auto" poster="/img/landing/home.webp" aria-label="הדגמה: בחירת שכונה, מבצעים ופרסום באפליקציית שכונה">
+        <video autoplay muted loop playsinline preload="auto" poster="/img/landing/home.webp" aria-label="הדגמה: בחירת שכונה ומעבר בין התחומים באפליקציית שכונה">
           <source src="/hero-loop.webm" type="video/webm">
           <source src="/hero-loop.mp4" type="video/mp4">
           <img src="/img/landing/home.webp" alt="מסך הבית של אפליקציית שכונה">
         </video>
-        <button class="vidctl" type="button" aria-pressed="false" aria-label="עצירת ההדגמה"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
       </div>
+      <button class="vidctl" type="button" aria-pressed="false" aria-label="עצירת ההדגמה"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
     </div>
   </div>
 </section>
 
-<section class="band inside" id="inside" aria-labelledby="inside-title">
+<section class="areas" id="areas" aria-labelledby="areas-title">
   <div class="wrap">
-    <div class="intro">
-      <h2 id="inside-title">השכונה שלך, קרובה מתמיד</h2>
-      <p class="lead">בוחרים שכונה, ורואים מה קורה בה: מי פתוח עכשיו, איפה המניין הבא, מי מוכר דירה ומי מחפש עזרה.</p>
+    <div class="head">
+      <h2 id="areas-title">מה מוצאים באפליקציה</h2>
+      <p class="lead">כל תחום מסודר לפי השכונה שבחרתם. כך זה נראה בהר חומה, בלחיצה על כל שורה.</p>
     </div>
-    <ul class="areas">
-      <li><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg><div><h3>עסקים מקומיים</h3><p>העסקים של השכונה, עם שעות פתיחה וחיוג ישיר.</p></div></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><div><h3>מבצעים</h3><p>מבצעים מהעסקים בשכונה ובמרכזי הקניות הקרובים.</p></div></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg><div><h3>בעלי מקצוע</h3><p>אינסטלטור, חשמלאי ומה שצריך, מהאזור שלך.</p></div></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><div><h3>מניינים ובתי כנסת</h3><p>מה מתחיל בשעה הקרובה, לפי המרחק ממך.</p></div></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><div><h3>נדל״ן</h3><p>דירות למכירה ולהשכרה בשכונה.</p></div></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-recycle"/></svg><div><h3>יד שנייה</h3><p>קונים, מוכרים ומוסרים חפצים בין שכנים.</p></div></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><div><h3>גמ״חים ועזרה</h3><p>השאלה, נתינה ועזרה הדדית בשכונה.</p></div></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><div><h3>שירותים לקהילה</h3><p>מוסדות חינוך, שירותי בריאות ושירותי קהילה.</p></div></li>
+    <ul class="rows">
+      <li><a href="/har-homa/biz/"><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg></span><div><h3>עסקים</h3><p>שעות פתיחה, מרחק וחיוג ישיר</p></div><svg class="ic go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/har-homa/promos/"><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg></span><div><h3>מבצעים</h3><p>מהעסקים בשכונה ובמרכזי הקניות הקרובים</p></div><svg class="ic go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/har-homa/pros/"><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg></span><div><h3>בעלי מקצוע</h3><p>אינסטלטור, חשמלאי ומה שצריך, מהאזור</p></div><svg class="ic go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/har-homa/minyanim/"><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><div><h3>מניינים</h3><p>מה מתחיל בשעה הקרובה, לפי מרחק</p></div><svg class="ic go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/har-homa/realestate/"><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></span><div><h3>נדל״ן</h3><p>דירות למכירה ולהשכרה</p></div><svg class="ic go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/har-homa/board/#second"><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-recycle"/></svg></span><div><h3>יד שנייה</h3><p>קונים, מוכרים ומוסרים בין שכנים</p></div><svg class="ic go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/har-homa/board/#gmach"><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span><div><h3>גמ״חים</h3><p>השאלה ונתינה בתוך השכונה</p></div><svg class="ic go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/har-homa/services/"><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span><div><h3>שירותי קהילה</h3><p>מקוואות, דואר, כספומטים ודפיברילטורים</p></div><svg class="ic go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
     </ul>
   </div>
 </section>
 
-<section class="band voices" aria-labelledby="voices-title">
+<section class="hoods" id="hoods" aria-labelledby="hoods-title">
   <div class="wrap">
-    <h2 id="voices-title">מה אומרים בהר חומה</h2>
-    <ul class="quotes">
-      <li><blockquote>מדהים! אהבתי את ״בשעה הקרובה״. כל הכבוד 👏🏻</blockquote><cite><b>תושב הר חומה</b>, מהמשתמשים הראשונים</cite></li>
-      <li><blockquote>איזה כיף ושימושי כל כך. תודה רבה לך 💗</blockquote><cite><b>תושבת הר חומה</b>, מהמשתמשים הראשונים</cite></li>
-      <li><blockquote>וואוו... נראה מדהים! גם הרעיון וגם הביצוע 👏🏻👏🏻👏🏻</blockquote><cite><b>תושבת הר חומה</b>, מהמשתמשים הראשונים</cite></li>
-    </ul>
-  </div>
-</section>
-
-<section class="band hoods" id="hoods" aria-labelledby="hoods-title">
-  <div class="wrap">
-    <div class="intro">
-      <h2 id="hoods-title">ירושלים מתחברת בשכונה אחת</h2>
-      <p class="lead">לכל שכונה עמוד משלה: מבצעים בשכונה ובמרכזי הקניות הקרובים, עסקים, בעלי מקצוע ועוד. בחרו את השכונה שלכם.</p>
+    <div class="head">
+      <h2 id="hoods-title">השכונות באפליקציה</h2>
+      <p class="lead">ירושלים וגבעת זאב. לכל שכונה עמוד משלה, עם העסקים, המבצעים והמניינים שלה.</p>
     </div>
     <ul class="names">
       <li><a href="/armon-hanatziv/">ארמון הנציב<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
@@ -357,11 +352,15 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
       <li><a href="/ramot/">רמות<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
       <li><a href="/ramat-shlomo/">רמת שלמה<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
     </ul>
-    <p class="note">התוכן בכל שכונה מתעדכן ומתרחב כל הזמן.</p>
+    <ul class="quotes" aria-label="תגובות מהר חומה">
+      <li><blockquote>מדהים! אהבתי את ״בשעה הקרובה״. כל הכבוד 👏🏻</blockquote><cite>תושב הר חומה, מהמשתמשים הראשונים</cite></li>
+      <li><blockquote>איזה כיף ושימושי כל כך. תודה רבה לך 💗</blockquote><cite>תושבת הר חומה, מהמשתמשים הראשונים</cite></li>
+      <li><blockquote>וואוו... נראה מדהים! גם הרעיון וגם הביצוע 👏🏻👏🏻👏🏻</blockquote><cite>תושבת הר חומה, מהמשתמשים הראשונים</cite></li>
+    </ul>
   </div>
 </section>
 
-<section class="band biz" id="business" aria-labelledby="biz-title">
+<section class="biz" id="business" aria-labelledby="biz-title" data-moment="line-carries-colour" data-moment-opts='{"from":"surface"}'>
   <div class="wrap">
     <div class="biz-copy">
       <h2 id="biz-title">העסק שלך. בלב השכונה.</h2>
@@ -382,30 +381,32 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
     </div>
   </div>
 </section>
+
+<section class="close" id="download" aria-labelledby="close-title">
+  <div class="wrap">
+    <img class="word" src="/app_icon.png" alt="שכונה" width="240" height="240">
+    <h2 class="tag" id="close-title">מה שקרוב אליך, באפליקציה אחת</h2>
+    <p class="lead">הורדה בחינם ל-Android ול-iPhone. אפשר גם לגלוש באתר, בלי להוריד.</p>
+    <div class="stores">
+      <a class="btn store" href="https://apps.apple.com/il/app/id6785217131" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-apple"/></svg><span><small>הורידו ב-</small><b>App Store</b></span></a>
+      <a class="btn store" href="https://play.google.com/store/apps/details?id=com.shchuna.app" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><small>זמין ב-</small><b>Google Play</b></span></a>
+    </div>
+    <a class="tlink" href="https://shchuna.co.il/app/"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>גלישה באתר</a>
+  </div>
+</section>
 </main>
 
-<footer class="closing" id="download">
+<footer>
   <div class="wrap">
-    <div class="cta">
-      <img src="/app_icon.png" alt="" width="84" height="84" loading="lazy">
-      <p class="tag">שכונה, מה שקרוב אליך</p>
-      <h2>כל מה שקורה סביבך מתחיל בשכונה.</h2>
-      <p class="lead">הורידו את שכונה בחינם, או גלשו ישירות באתר.</p>
-      <div class="stores">
-        <a class="btn store" href="https://apps.apple.com/il/app/id6785217131" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-apple"/></svg><span><small>הורידו ב-</small><b>App Store</b></span></a>
-        <a class="btn store" href="https://play.google.com/store/apps/details?id=com.shchuna.app" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><small>זמין ב-</small><b>Google Play</b></span></a>
-      </div>
-      <a class="tlink" href="https://shchuna.co.il/app/"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>גלישה באתר</a>
-    </div>
-    <div class="legal">
-      <nav aria-label="קישורים">
-        <a href="/privacy.html">מדיניות פרטיות</a>
-        <a href="/terms.html">תנאי שימוש</a>
-        <a href="mailto:info@shchuna.co.il">info@shchuna.co.il</a>
-        <a href="https://wa.me/972552822654?text=%D7%94%D7%99%D7%99%2C%20%D7%99%D7%A9%20%D7%9C%D7%99%20%D7%A9%D7%90%D7%9C%D7%94%20%D7%A2%D7%9C%20%D7%A9%D7%9B%D7%95%D7%A0%D7%94" target="_blank" rel="noopener">וואטסאפ</a>
-      </nav>
-      <span>© 2026 שכונה. כל הזכויות שמורות.</span>
-    </div>
+    <span class="state">שכונה. מה שקרוב אליך, בירושלים ובגבעת זאב.</span>
+    <nav aria-label="קישורים">
+      <a href="/privacy.html">מדיניות פרטיות</a>
+      <a href="/terms.html">תנאי שימוש</a>
+      <a href="mailto:info@shchuna.co.il">info@shchuna.co.il</a>
+      <a href="https://wa.me/972552822654?text=%D7%94%D7%99%D7%99%2C%20%D7%99%D7%A9%20%D7%9C%D7%99%20%D7%A9%D7%90%D7%9C%D7%94%20%D7%A2%D7%9C%20%D7%A9%D7%9B%D7%95%D7%A0%D7%94" target="_blank" rel="noopener">וואטסאפ</a>
+      <a href="/my-business/">כניסה לבעלי עסקים</a>
+    </nav>
+    <span>© 2026 שכונה</span>
   </div>
 </footer>
 
@@ -415,7 +416,7 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
   const onScroll = () => top.classList.toggle('scrolled', window.scrollY > 8);
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
-  const v = document.querySelector('.hero video');
+  const v = document.querySelector('.stage video');
   const b = document.querySelector('.vidctl');
   if (v && b) {
     const use = b.querySelector('use');
@@ -432,6 +433,7 @@ h3{font-size:19px;font-weight:600;line-height:1.3}
   }
 }
 </script>
+<script type="module" src="/assets/moments/moments.js"></script>
 <script src="/js/t.js?v=5" defer></script>
 </body>
 </html>
