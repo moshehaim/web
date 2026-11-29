@@ -3,393 +3,415 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>שכונה — מה שקרוב אליך</title>
+<title>שכונה, מה שקרוב אליך | כל השכונה שלך במקום אחד</title>
+<meta name="description" content="אפליקציית השכונה של ירושלים וגבעת זאב: מבצעים, עסקים, בעלי מקצוע, מניינים, נדל״ן ושירותים מקומיים בשכונה שלך. חינם ל-Android ול-iPhone.">
 <link rel="canonical" href="https://shchuna.co.il/">
-<meta name="description" content="בתי כנסת וזמני תפילה, בעלי מקצוע, עסקים מקומיים, גמ״חים, נדל״ן וקופונים — הכל במקום אחד, שכונתי ומדויק. עכשיו בכל שכונות ירושלים.">
-<link rel="icon" href="app_icon.png">
+<link rel="icon" href="/app_icon.png">
+<link rel="apple-touch-icon" href="/app_icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:site_name" content="שכונה">
+<meta property="og:title" content="שכונה, מה שקרוב אליך">
+<meta property="og:description" content="מבצעים, עסקים, בעלי מקצוע ושירותים מקומיים בשכונה שלך בירושלים ובגבעת זאב.">
+<meta property="og:url" content="https://shchuna.co.il/">
+<meta property="og:image" content="https://shchuna.co.il/app_icon.png">
+<meta name="theme-color" content="#1d62e8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Secular+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"MobileApplication","name":"שכונה","operatingSystem":"Android, iOS","applicationCategory":"LifestyleApplication","url":"https://shchuna.co.il/","image":"https://shchuna.co.il/app_icon.png","offers":{"@type":"Offer","price":"0","priceCurrency":"ILS"}}
+</script>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { font-family: 'Assistant', -apple-system, 'Segoe UI', sans-serif; }
-  a { color: inherit; text-decoration: none; }
-  ::selection { background: #f0a92d; color: #16294d; }
+/*
+  Mode: Persuade. Residents on their phones, in daylight: a light page.
+  World: the app itself. Its blue header, white tiles and rounded "שכונה" lettering (Rubik) lead.
+  Picture: the real home screen, once, large in the hero over a skyline drawn from the app icon.
+  One authored moment: the hero enters once (phone rises out of a soft blur). Nothing fades on scroll.
+  Separation by full-width ground changes only: white, pale blue, ink, brand blue.
+*/
+:root{
+  --blue:#1d62e8; --blue-deep:#1549c0; --sky:#e9f1ff; --sky-2:#f4f8ff;
+  --ink:#0b1b3f; --ink-2:#33415f; --muted:#5a6684; --line:#dfe7f5; --amber:#f5b731;
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-io:cubic-bezier(.77,0,.175,1);
+  --wrap:1160px; --gut:40px;
+  --display:"Rubik","Heebo",system-ui,sans-serif; --text:"Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px;scrollbar-color:#b9c9ea transparent}
+body{font:17px/1.65 var(--text);color:var(--ink);background:#fff;overflow-x:clip;-webkit-font-smoothing:antialiased;caret-color:var(--blue)}
+::selection{background:#cfe0ff;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
+.skip{position:absolute;inset-inline-start:16px;top:-60px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:100}
+.skip:focus{top:12px}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{width:var(--wrap);max-width:100%;margin-inline:auto;padding-inline:var(--gut)}
+h1,h2,h3{font-family:var(--display);color:var(--ink);text-wrap:balance}
+h1{font-size:clamp(42px,6.2vw,76px);font-weight:800;line-height:1.02;letter-spacing:-.02em}
+h2{font-size:clamp(32px,4vw,50px);font-weight:700;line-height:1.08;letter-spacing:-.015em}
+h3{font-size:19px;font-weight:600;line-height:1.3}
+.lead{font-size:20px;line-height:1.6;color:var(--muted);max-width:34em;text-wrap:pretty}
+.band{padding:120px 0}
 
-  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
-  @keyframes pulseGlow { 0%,100% { opacity: 0.55; } 50% { opacity: 0.9; } }
-  @keyframes riseIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } html { scroll-behavior: auto; } }
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:10px 20px 10px 18px;border-radius:14px;font-weight:600;
+  transition:transform 160ms var(--ease-out),background-color 200ms ease,box-shadow 200ms ease}
+.btn:active{transform:scale(.97)}
+.store{background:var(--ink);color:#fff}
+.store svg{width:26px;height:26px}
+.store span{display:flex;flex-direction:column;line-height:1.15}
+.store small{font-size:12px;font-weight:400;color:#c5cee3}
+.store b{font-family:var(--text);font-size:18px;font-weight:600;direction:ltr;text-align:right}
+.btn-light{background:#fff;color:var(--ink)}
+.btn-blue{background:var(--blue);color:#fff;min-height:44px;padding:8px 18px;border-radius:100px;font-size:15px}
+.stores{display:flex;flex-wrap:wrap;gap:12px}
+.tlink{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;color:var(--blue);
+  background:linear-gradient(currentColor,currentColor) 100% 100%/0 1.5px no-repeat;padding-bottom:2px;transition:background-size 240ms var(--ease-out)}
+.tlink .ic{width:20px;height:20px}
+@media (hover:hover) and (pointer:fine){
+  .store:hover{background:var(--blue)}
+  .btn-light:hover{background:var(--sky)}
+  .btn-blue:hover{background:var(--blue-deep)}
+  .tlink:hover{background-size:100% 1.5px}
+}
 
-  .page { position: relative; overflow: hidden; background: radial-gradient(120% 70% at 82% -8%, #2f5aa0 0%, #1a3563 42%, #16294d 100%); color: #ffffff; }
-  .dots { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 26px 26px; opacity: 0.45; }
-  .glow-top { position: absolute; top: -160px; left: -120px; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(240,169,45,0.20), rgba(240,169,45,0) 70%); filter: blur(6px); animation: pulseGlow 7s ease-in-out infinite; }
-  .container { position: relative; max-width: 1140px; margin: 0 auto; padding: 0 26px; }
+/* header */
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid transparent;transition:border-color 200ms ease}
+.top.scrolled{border-color:var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:72px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:22px;line-height:1.05}
+.brand small{display:block;font-family:var(--text);font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+.brand img{width:40px;height:40px;border-radius:11px}
+.top nav{display:flex;gap:28px;font-size:15px;font-weight:500;color:var(--ink-2)}
+.top nav a{min-height:44px;display:inline-flex;align-items:center}
+@media (hover:hover) and (pointer:fine){.top nav a:hover{color:var(--blue)}}
 
-  /* ===== Hero ===== */
-  .hero { display: grid; grid-template-columns: 1.08fr 0.92fr; align-items: center; gap: 40px; padding: 50px 0 64px; }
-  .hero-inner { animation: riseIn 0.7s ease both; }
-  .brand-block { display: inline-flex; flex-direction: column; align-items: center; gap: 26px; margin-bottom: 22px; }
-  .brand-link { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  .brand-icon { display: block; width: 120px; height: 120px; flex-shrink: 0; border-radius: 28px; overflow: hidden; box-shadow: 0 16px 34px rgba(0,0,0,0.4); }
-  .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .brand-name { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
-  .brand-name .title { font-family: 'Secular One', sans-serif; font-size: 24px; letter-spacing: 0.4px; background: linear-gradient(90deg, #ffffff, #f6c56a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-  .brand-name .tag { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.6); }
-  .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; background: rgba(240,169,45,0.14); border: 1px solid rgba(240,169,45,0.4); color: #f6c56a; font-weight: 600; font-size: 13.5px; border-radius: 999px; padding: 6px 14px; }
-  .hero-eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: #f0a92d; box-shadow: 0 0 0 4px rgba(240,169,45,0.25); }
-  h1 { font-family: 'Secular One', sans-serif; font-weight: 400; font-size: clamp(40px, 5.6vw, 62px); line-height: 1.1; margin-bottom: 16px; }
-  h1 .accent { color: #f0a92d; }
-  .hero-copy { font-size: clamp(17px, 2.1vw, 20px); color: rgba(255,255,255,0.74); line-height: 1.65; max-width: 31em; margin-bottom: 30px; }
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff 0%,var(--sky-2) 55%,var(--sky) 100%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:48px;min-height:calc(100svh - 72px);padding-block:48px}
+.hero-copy{display:flex;flex-direction:column;align-items:flex-start;gap:26px}
+.hero h1 span{color:var(--blue)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:var(--ink-2);font-weight:500}
+.facts li{display:flex;align-items:center;gap:7px;list-style:none}
+.facts .ic{width:18px;height:18px;color:var(--blue)}
+.hero-art{position:relative;align-self:stretch;display:flex;justify-content:center;align-items:center;padding-bottom:24px}
+.skyline{position:absolute;inset-inline:-8%;bottom:-48px;width:116%;height:auto;color:#c9dcfb}
+.phone{position:relative;width:300px;aspect-ratio:9/19;background:#0c162e;border-radius:48px;padding:10px;
+  box-shadow:0 2px 4px rgba(11,27,63,.08),0 24px 48px rgba(11,27,63,.16),0 48px 96px rgba(29,98,232,.16)}
+.phone img,.phone video{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:38px;background:#eef3fb}
 
-  .store-row { display: flex; flex-wrap: wrap; gap: 13px; margin-bottom: 16px; }
-  .btn-store { display: inline-flex; align-items: center; gap: 11px; border-radius: 14px; padding: 13px 22px; font-weight: 700; transition: transform 0.15s, background 0.2s; }
-  .btn-store svg { width: 23px; height: 23px; flex-shrink: 0; }
-  .btn-store .label { text-align: right; line-height: 1.2; }
-  .btn-store .label small { display: block; font-size: 11px; font-weight: 400; opacity: 0.7; }
-  .btn-primary { background: #ffffff; color: #16294d; box-shadow: 0 12px 26px rgba(0,0,0,0.28); }
-  .btn-primary:hover { transform: translateY(-2px); }
-  .btn-outline { background: transparent; color: #ffffff; border: 1.5px solid rgba(255,255,255,0.9); }
-  .btn-outline:hover { transform: translateY(-2px); background: rgba(255,255,255,0.08); }
+/* entrance: the one moment */
+@media (prefers-reduced-motion:no-preference){
+  .js .hero-copy>*{animation:rise 700ms var(--ease-out) both}
+  .js .hero-copy>:nth-child(2){animation-delay:60ms}
+  .js .hero-copy>:nth-child(3){animation-delay:120ms}
+  .js .hero-copy>:nth-child(4){animation-delay:180ms}
+  .js .hero-copy>:nth-child(5){animation-delay:240ms}
+  .js .hero .phone{animation:phone 1100ms var(--ease-out) 120ms both}
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes phone{from{opacity:0;transform:translateY(64px) scale(.96);filter:blur(10px)}}
 
-  .web-link { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.82); border-bottom: 1px solid rgba(255,255,255,0.35); padding-bottom: 2px; }
-  .web-link:hover { color: #ffffff; }
-  .hood-link { display: inline-flex; align-items: center; gap: 10px; background: #f0a92d; color: #2a1a02; font-weight: 800; font-size: 16.5px; border-radius: 14px; padding: 13px 22px; box-shadow: 0 12px 26px rgba(0,0,0,0.25); transition: transform 0.15s; }
-  .hood-link:hover { transform: translateY(-2px); }
-  a.hero-eyebrow:hover { background: rgba(240,169,45,0.24); }
-  .store-block { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 22px; width: fit-content; }
-  .store-block .store-row { margin-bottom: 0; }
-  .close-cta .web-link { margin-top: 18px; }
-  .close-cta .web-link + .web-link { margin-inline-start: 20px; }
+/* what's inside */
+.inside .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:72px;align-items:start}
+.inside .intro{display:flex;flex-direction:column;gap:20px}
+.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;list-style:none}
+.areas li{display:flex;gap:16px;align-items:flex-start;padding:22px 0;border-top:1px solid var(--line)}
+.areas li:nth-last-child(-n+2){border-bottom:1px solid var(--line)}
+.areas .ic{width:26px;height:26px;color:var(--blue);margin-top:2px}
+.areas p{color:var(--muted);font-size:16px;margin-top:4px;text-wrap:pretty}
 
-  .hero-proof { display: inline-flex; align-items: center; gap: 14px; color: rgba(255,255,255,0.7); font-size: 14px; }
-  .hero-proof .avatars { display: flex; }
-  .hero-proof .avatars span { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #1a3563; }
-  .hero-proof .avatars span + span { margin-inline-start: -10px; }
-  .av-1 { background: #f0a92d; } .av-2 { background: #f6c56a; } .av-3 { background: #2f5aa0; }
+/* voices */
+.voices{background:var(--sky-2)}
+.voices .wrap{display:flex;flex-direction:column;gap:48px}
+.quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;list-style:none}
+.quotes li{display:flex;flex-direction:column;gap:18px;padding-top:24px;border-top:2px solid var(--blue)}
+.quotes blockquote{font-family:var(--display);font-size:24px;font-weight:600;line-height:1.35;color:var(--ink);text-wrap:pretty}
+.quotes cite{font-style:normal;font-size:15px;color:var(--muted)}
+.quotes cite b{color:var(--ink);font-weight:600}
 
-  .phone-wrap { display: flex; justify-content: center; position: relative; }
-  .phone-glow { position: absolute; inset: 0; margin: auto; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(240,169,45,0.24) 0%, rgba(240,169,45,0) 70%); animation: pulseGlow 6s ease-in-out infinite; }
-  .phone { position: relative; width: min(280px, 74vw); aspect-ratio: 9 / 19; background: #0d1526; border-radius: 42px; padding: 11px; box-shadow: 0 30px 70px rgba(0,0,0,0.5), inset 0 0 0 2px rgba(255,255,255,0.09); animation: floaty 6s ease-in-out infinite; }
-  .phone .notch { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 88px; height: 8px; border-radius: 6px; background: rgba(255,255,255,0.12); z-index: 2; }
-  .phone .screen { width: 100%; height: 100%; border-radius: 31px; overflow: hidden; background: linear-gradient(180deg, #2f5aa0, #1a3563); }
-  .phone .screen img, .phone .screen video { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+/* neighbourhoods: the type-led section */
+.hoods .wrap{display:flex;flex-direction:column;gap:48px}
+.hoods .intro{display:flex;flex-direction:column;gap:20px}
+.names{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px;list-style:none}
+.names a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:12px 0;border-bottom:1px solid var(--line);
+  font-family:var(--display);font-size:20px;font-weight:600;color:var(--ink);transition:color 200ms ease}
+.names a .ic{width:20px;height:20px;color:#9fb4dc;transition:transform 200ms var(--ease-out),color 200ms ease}
+@media (hover:hover) and (pointer:fine){
+  .names a:hover{color:var(--blue)}
+  .names a:hover .ic{color:var(--blue);transform:translateX(-4px)}
+}
+.hoods .note{font-size:15px;color:var(--muted)}
 
-  /* ===== Sections ===== */
-  section.features { padding: 14px 0 64px; }
-  .section-head { margin-bottom: 30px; }
-  .kicker { color: #f0a92d; font-weight: 700; font-size: 14px; letter-spacing: 2px; margin-bottom: 8px; }
-  .head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  h2 { font-family: 'Secular One', sans-serif; font-weight: 400; font-size: clamp(26px, 3.4vw, 34px); }
-  .head-note { color: rgba(255,255,255,0.6); font-size: 15px; }
+/* business */
+.biz{background:var(--ink);color:#fff}
+.biz .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center}
+.biz h2{color:#fff}
+.biz .lead{color:#c5cee3}
+.biz-copy{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
+.checks{list-style:none;display:flex;flex-direction:column;gap:14px;font-size:18px}
+.checks li{display:flex;align-items:center;gap:12px}
+.checks .ic{color:var(--amber)}
+.ctas{display:flex;align-items:center;flex-wrap:wrap;gap:12px 28px;padding-top:8px}
+.biz .tlink{color:#fff}
+.gift{display:flex;flex-direction:column;gap:12px;padding:48px;border-radius:32px;background:linear-gradient(160deg,#1b3470,#132a5e)}
+.gift .num{font-family:var(--display);font-weight:800;font-size:clamp(72px,9vw,124px);line-height:.9;letter-spacing:-.03em;color:var(--amber)}
+.gift .num small{font-size:.32em;letter-spacing:0;color:#fff;margin-inline-start:12px}
+.gift p{font-size:20px;line-height:1.5;color:#dbe3f3;max-width:22em}
+.gift p b{color:#fff;font-weight:600}
 
-  .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .feat-card { position: relative; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.11); border-radius: 18px; padding: 22px 20px; overflow: hidden; transition: transform 0.18s, background 0.2s, border-color 0.2s; }
-  .feat-card:hover { transform: translateY(-4px); background: rgba(255,255,255,0.10); border-color: rgba(240,169,45,0.4); }
-  .feat-card .icon { width: 46px; height: 46px; border-radius: 13px; background: rgba(240,169,45,0.16); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 14px; }
-  .feat-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 5px; }
-  .feat-card p { font-size: 14.5px; color: rgba(255,255,255,0.66); line-height: 1.55; }
+/* closing + footer */
+.closing{background:var(--blue);color:#fff}
+.closing .cta{display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px;padding:120px 0 96px}
+.closing .cta img{width:84px;height:84px;border-radius:22px;box-shadow:0 12px 30px rgba(11,27,63,.25)}
+.closing .tag{font-family:var(--display);font-weight:700;font-size:20px;color:#fff;margin-top:-8px}
+.closing h2{color:#fff;max-width:14em}
+.closing .lead{color:#dfe9ff;margin-inline:auto}
+.closing .stores{justify-content:center}
+.closing .store{background:#fff;color:var(--ink)}
+.closing .store small{color:var(--muted)}
+.closing .tlink{color:#fff}
+.legal{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:28px 0 36px;border-top:1px solid rgba(255,255,255,.22);font-size:14px;color:#dfe9ff}
+.legal nav{display:flex;flex-wrap:wrap;gap:4px 22px}
+.legal nav a{min-height:44px;display:inline-flex;align-items:center}
+@media (hover:hover) and (pointer:fine){.legal nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+  .closing .store:hover{background:var(--sky)}}
 
-  section.hoods { padding: 6px 0 56px; }
-  .hood-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-  .hood-chip { display: flex; align-items: center; min-height: 52px; padding: 12px 16px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.11); border-radius: 14px; font-weight: 700; font-size: 15.5px; line-height: 1.35; transition: transform 0.15s, background 0.2s, border-color 0.2s; }
-  .hood-chip::after { content: "←"; margin-inline-start: auto; padding-inline-start: 10px; color: #f0a92d; }
-  .hood-chip:hover { transform: translateY(-2px); background: rgba(255,255,255,0.10); border-color: rgba(240,169,45,0.4); }
-  @media (max-width: 560px) { .hood-grid { grid-template-columns: 1fr 1fr; gap: 8px; } .hood-chip { font-size: 14px; padding: 10px 12px; } }
-
-  section.testimonials { padding: 20px 0 68px; }
-  .testi-head { text-align: center; margin-bottom: 38px; }
-  .testi-head p { color: rgba(255,255,255,0.6); font-size: 16px; margin-top: 8px; }
-  .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .testi-card { position: relative; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.11); border-radius: 20px; padding: 26px 24px; display: flex; flex-direction: column; gap: 16px; }
-  .testi-card .qmark { font-family: 'Secular One', sans-serif; font-size: 52px; line-height: 0.5; color: rgba(240,169,45,0.45); }
-  .testi-card blockquote { font-size: 16px; line-height: 1.65; color: rgba(255,255,255,0.9); flex: 1; border: 0; }
-  .testi-person { display: flex; align-items: center; gap: 12px; }
-  .testi-person .avatar { width: 44px; height: 44px; border-radius: 50%; color: #16294d; font-family: 'Secular One', sans-serif; font-size: 18px; display: flex; align-items: center; justify-content: center; }
-  .testi-person .meta { line-height: 1.3; }
-  .testi-person .name { font-weight: 700; font-size: 15.5px; }
-  .testi-person .role { font-size: 13.5px; color: rgba(255,255,255,0.6); }
-
-  section.business { margin-bottom: 64px; }
-  .biz-card { position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(240,169,45,0.20), rgba(240,169,45,0.05)); border: 1px solid rgba(240,169,45,0.42); border-radius: 26px; padding: 44px 40px; display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: center; }
-  .biz-glow { position: absolute; bottom: -90px; right: -70px; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(circle, rgba(240,169,45,0.28), rgba(240,169,45,0) 70%); }
-  .biz-content { position: relative; }
-  .biz-gift { display: inline-block; background: #f0a92d; color: #3a2503; font-weight: 700; font-size: 13px; border-radius: 999px; padding: 5px 14px; margin-bottom: 14px; }
-  .biz-card h2 { font-size: clamp(26px, 3.4vw, 32px); margin-bottom: 10px; }
-  .biz-card p { color: rgba(255,255,255,0.78); font-size: 16.5px; line-height: 1.65; max-width: 35em; }
-  .biz-cta { position: relative; white-space: nowrap; background: #ffffff; color: #16294d; font-weight: 700; font-size: 16.5px; border-radius: 14px; padding: 16px 30px; box-shadow: 0 14px 30px rgba(0,0,0,0.3); transition: transform 0.15s; }
-  .biz-cta:hover { transform: translateY(-2px); }
-
-  section.close-cta { margin-bottom: 60px; }
-  .close-box { position: relative; overflow: hidden; text-align: center; background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03)); border: 1px solid rgba(255,255,255,0.14); border-radius: 28px; padding: 52px 30px; }
-  .close-glow { position: absolute; inset: 0; margin: auto; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, rgba(240,169,45,0.18), rgba(240,169,45,0) 70%); }
-  .close-inner { position: relative; }
-  .close-icon { width: 74px; height: 74px; margin: 0 auto 20px; border-radius: 20px; overflow: hidden; box-shadow: 0 16px 34px rgba(0,0,0,0.4); }
-  .close-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .close-box h2 { font-size: clamp(28px, 4vw, 40px); margin-bottom: 12px; }
-  .close-box .lead { color: rgba(255,255,255,0.72); font-size: 17px; line-height: 1.6; max-width: 26em; margin: 0 auto 28px; }
-  .close-box .store-row { justify-content: center; margin-bottom: 0; }
-
-  footer { border-top: 1px solid rgba(255,255,255,0.12); padding: 26px 0 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; font-size: 14.5px; color: rgba(255,255,255,0.68); }
-  footer a:hover { color: #ffffff; }
-  footer .copy { margin-inline-start: auto; font-size: 13px; opacity: 0.7; }
-
-  /* ===== Responsive ===== */
-  @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; text-align: center; gap: 34px; padding: 30px 0 40px; }
-    .hero .store-row { justify-content: center; }
-    .hero-copy, .hero-eyebrow, .hero-proof, .store-block { margin-inline: auto; }
-    .feat-grid, .testi-grid { grid-template-columns: 1fr 1fr; }
-    .biz-card { grid-template-columns: 1fr; text-align: center; padding: 32px 24px; }
-    .biz-cta { justify-self: center; }
-    .close-box .store-row { justify-content: center; }
-  }
-  @media (max-width: 520px) {
-    .feat-grid, .testi-grid { grid-template-columns: 1fr; }
-    .store-row a.btn-store { flex: 1 1 100%; justify-content: center; }
-  }
+/* tablet */
+@media (max-width:1023.98px){
+  :root{--gut:32px}
+  .band{padding:96px 0}
+  .top nav{display:none}
+  .hero .wrap{grid-template-columns:1fr;min-height:0;gap:40px;padding-top:48px}
+  .hero-art{padding-block:8px 32px}
+  .hero .phone{width:280px}
+  .inside .wrap,.biz .wrap{grid-template-columns:1fr;gap:48px}
+  .names{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .quotes{grid-template-columns:1fr;gap:32px}
+}
+/* phone */
+@media (max-width:639.98px){
+  :root{--gut:20px}
+  body{font-size:16px}
+  .band{padding:80px 0}
+  .top .wrap{min-height:64px}
+  .brand{font-size:20px}
+  .brand img{width:36px;height:36px}
+  .hero .wrap{padding-top:36px;gap:32px}
+  .hero-copy{gap:22px}
+  .lead{font-size:18px}
+  .stores{flex-direction:column;align-self:stretch}
+  .stores .btn{justify-content:center}
+  .hero .phone{width:min(260px,72vw);border-radius:42px;padding:9px}
+  .hero .phone video,.hero .phone img{border-radius:34px}
+  .areas{grid-template-columns:1fr}
+  .areas li:nth-last-child(2){border-bottom:0}
+  .names{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+  .names a{font-size:17px;min-height:56px}
+  .quotes blockquote{font-size:21px}
+  .gift{padding:32px 24px;border-radius:24px}
+  .gift p{font-size:18px}
+  .ctas{flex-direction:column;align-items:stretch}
+  .ctas .btn{justify-content:center}
+  .closing .cta{padding:88px 0 72px}
+  .closing .stores{align-self:stretch}
+  .legal{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.2"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9l1.6-5h14.8L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+  <symbol id="i-recycle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><polyline points="22 4 12 14 9 11"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+  <symbol id="i-free" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M18.7 19.5c-.8 1.2-1.7 2.4-3 2.5-1.4 0-1.8-.8-3.3-.8-1.5 0-2 .8-3.3.8-1.3.1-2.3-1.3-3.1-2.5C4.3 17 2.9 12.5 4.7 9.4c.9-1.5 2.4-2.5 4.1-2.5 1.3 0 2.5.9 3.3.9.8 0 2.3-1.1 3.8-.9.7 0 2.5.3 3.6 2-.1.1-2.2 1.3-2.1 3.8 0 3 2.6 4 2.7 4-.1.1-.5 1.5-1.4 2.8M13 3.5c.7-.8 1.9-1.5 2.9-1.5.1 1.2-.3 2.3-1 3.2-.7.8-1.8 1.5-3 1.4-.1-1.1.4-2.3 1.1-3.1z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 3.5v17a.8.8 0 0 0 1.2.7l14.5-8.5a.8.8 0 0 0 0-1.4L6.2 2.8A.8.8 0 0 0 5 3.5z"/><path d="M5 3.4 15.2 13.8M5 20.6 15.2 10.2"/></symbol>
+</svg>
 
-<div class="page">
-  <div class="dots" aria-hidden="true"></div>
-  <div class="glow-top" aria-hidden="true"></div>
-
-  <div class="container">
-
-    <!-- ===== Header ===== -->
-    <div style="padding:8px 0 0;"></div>
-
-    <!-- ===== Hero ===== -->
-    <section class="hero">
-      <div class="hero-inner">
-        <div class="brand-block">
-          <a href="#" class="brand-link">
-            <span class="brand-icon"><img src="app_icon.png" alt="שכונה"></span>
-            <span class="brand-name">
-              <span class="title">שכונה</span>
-              <span class="tag">מה שקרוב אליך</span>
-            </span>
-          </a>
-          <span class="hero-eyebrow">
-            <span class="dot"></span>
-            עכשיו בכל שכונות ירושלים
-          </span>
-        </div>
-
-        <h1>כל מה שקרוב אליך,<br><span class="accent">באפליקציה אחת.</span></h1>
-        <p class="hero-copy">
-          בתי כנסת וזמני תפילה, בעלי מקצוע, עסקים מקומיים, גמ"חים, נדל"ן וקופונים — הכל במקום אחד, שכונתי ומדויק.
-        </p>
-
-        <div class="store-block">
-          <div class="store-row">
-            <a href="https://apps.apple.com/il/app/id6785217131" class="btn-store btn-primary">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.49.96 1.39 2.1 2.94 3.6 2.88 1.45-.06 2-.93 3.75-.93s2.25.93 3.78.9c1.56-.03 2.55-1.41 3.5-2.8 1.1-1.61 1.55-3.17 1.58-3.25-.03-.02-3.03-1.16-3.09-4.59zM14.16 4.06c.8-.97 1.34-2.32 1.19-3.66-1.15.05-2.55.77-3.38 1.74-.74.85-1.39 2.23-1.22 3.54 1.29.1 2.6-.65 3.41-1.62z"></path></svg>
-              <span class="label"><small>הורד ב-</small>App Store</span>
-            </a>
-            <a href="https://play.google.com/store/apps/details?id=com.shchuna.app" class="btn-store btn-outline">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 1.8c-.3.3-.5.8-.5 1.4v17.6c0 .6.2 1.1.5 1.4l.1.1 9.9-9.9v-.2L3.7 1.7l-.1.1zm13.2 13.5-3.3-3.3v-.2l3.3-3.3.1.1 3.9 2.2c1.1.6 1.1 1.7 0 2.3l-3.9 2.2h-.1zm-.8.8L12.6 12.7 3.6 21.7c.4.4 1 .4 1.7 0l10.7-6.1v.5zM12.6 11.3l3.4-3.4L5.3 1.8c-.7-.4-1.3-.4-1.7 0l9 9.5z"></path></svg>
-              <span class="label"><small>זמין ב-</small>Google Play</span>
-            </a>
-          </div>
-          <a href="https://wa.me/972552822654?text=%D7%94%D7%99%D7%99%2C%20%D7%99%D7%A9%20%D7%9C%D7%99%20%D7%A9%D7%90%D7%9C%D7%94%20%D7%A2%D7%9C%20%D7%A9%D7%9B%D7%95%D7%A0%D7%94" class="hood-link" target="_blank" rel="noopener">💬 יש שאלה? דברו איתנו בוואטסאפ</a>
-          <a href="#hoods" class="web-link">🏘️ לעמוד השכונה שלכם</a>
-          <a href="https://shchuna.co.il/app/" class="web-link">🌐 גלישה באתר</a>
-        </div>
-
-        <div class="hero-proof">
-          <div class="avatars">
-            <span class="av-1"></span><span class="av-2"></span><span class="av-3"></span>
-          </div>
-          <span>תושבי הר חומה כבר מגלים מה קורה לידם</span>
-        </div>
-      </div>
-
-      <!-- Phone -->
-      <div class="phone-wrap">
-        <div class="phone-glow" aria-hidden="true"></div>
-        <div class="phone">
-          <div class="notch" aria-hidden="true"></div>
-          <div class="screen">
-            <video autoplay muted loop playsinline preload="auto" poster="hero-poster.jpg" aria-label="הדגמה: בחירת שכונה, מבצעים ופרסום באפליקציית שכונה"><source src="hero-loop.webm" type="video/webm"><source src="hero-loop.mp4" type="video/mp4"><img src="screenshot-categories.png" alt="מסך הקטגוריות של אפליקציית שכונה"></video>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== Neighborhoods ===== -->
-    <section class="hoods" id="hoods">
-      <div class="section-head">
-        <div class="kicker">השכונות</div>
-        <div class="head-row">
-          <h2>בחרו את השכונה שלכם</h2>
-          <span class="head-note">מניינים, עסקים, גמ"חים ומבצעים — לכל שכונה עמוד משלה</span>
-        </div>
-      </div>
-      <nav class="hood-grid" aria-label="שכונות ירושלים">
-        <a href="/armon-hanatziv/" class="hood-chip">ארמון הנציב (תלפיות מזרח)</a>
-        <a href="/beit-hakerem-givat-mordechai/" class="hood-chip">בית הכרם וגבעת מרדכי</a>
-        <a href="/beit-vagan/" class="hood-chip">בית וגן (רמת שרת ורמת דניה)</a>
-        <a href="/baka-arnona-talpiot/" class="hood-chip">בקעה, ארנונה ותלפיות</a>
-        <a href="/givaa-tzarfatit-ramat-eshkol/" class="hood-chip">גבעה צרפתית ורמת אשכול</a>
-        <a href="/givat-zeev/" class="hood-chip">גבעת זאב</a>
-        <a href="/gonenim/" class="hood-chip">גוננים</a>
-        <a href="/gilo/" class="hood-chip">גילה</a>
-        <a href="/ginot-hair/" class="hood-chip">גינות העיר (רחביה, טלביה והמושבה)</a>
-        <a href="/hair-haatika-mamilla/" class="hood-chip">העיר העתיקה וממילא (הרובע היהודי)</a>
-        <a href="/har-homa/" class="hood-chip">חומת שמואל (הר חומה)</a>
-        <a href="/mea-shearim-geula/" class="hood-chip">מאה שערים וגאולה</a>
-        <a href="/merkaz-hair-nachlaot/" class="hood-chip">מרכז העיר ונחלאות</a>
-        <a href="/neve-yaakov/" class="hood-chip">נווה יעקב</a>
-        <a href="/pisgat-zeev/" class="hood-chip">פסגת זאב</a>
-        <a href="/kamash-gavash-har-nof/" class="hood-chip">קמש, גבש והר נוף</a>
-        <a href="/kiryat-yovel/" class="hood-chip">קרית יובל והסביבה</a>
-        <a href="/romema-sanhedria/" class="hood-chip">רוממה וסנהדריה</a>
-        <a href="/ramot/" class="hood-chip">רמות</a>
-        <a href="/ramat-shlomo/" class="hood-chip">רמת שלמה</a>
-      </nav>
-    </section>
-
-    <!-- ===== Features ===== -->
-    <section class="features" id="features">
-      <div class="section-head">
-        <div class="kicker">מה יש בשכונה</div>
-        <div class="head-row">
-          <h2>כל השכונה, קטגוריה אחר קטגוריה</h2>
-          <span class="head-note">הכל מסונן לפי המיקום שלך</span>
-        </div>
-      </div>
-      <div class="feat-grid">
-        <div class="feat-card">
-          <div class="icon">🕍</div>
-          <h3>בתי כנסת וזמני תפילה</h3>
-          <p>מניינים וזמנים מעודכנים קרוב לבית.</p>
-        </div>
-        <div class="feat-card">
-          <div class="icon">👨‍🔧</div>
-          <h3>בעלי מקצוע</h3>
-          <p>אינסטלטור, חשמלאי ומה שצריך — מהאזור.</p>
-        </div>
-        <div class="feat-card">
-          <div class="icon">🏪</div>
-          <h3>עסקים בשכונה</h3>
-          <p>כל העסקים המקומיים במקום אחד.</p>
-        </div>
-        <div class="feat-card">
-          <div class="icon">🤝</div>
-          <h3>גמ"חים ועזרה</h3>
-          <p>השאלה, נתינה ועזרה הדדית קהילתית.</p>
-        </div>
-        <div class="feat-card">
-          <div class="icon">🏠</div>
-          <h3>נדל"ן</h3>
-          <p>דירות למכירה ולהשכרה בשכונה.</p>
-        </div>
-        <div class="feat-card">
-          <div class="icon">🎫</div>
-          <h3>קופונים ומבצעים</h3>
-          <p>הטבות שכונתיות ששוות כסף.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== Testimonials ===== -->
-    <section class="testimonials" id="testimonials">
-      <div class="testi-head">
-        <div class="kicker">מהשטח</div>
-        <h2>מה אומרים בשכונה</h2>
-        <p>תושבי הר חומה שכבר משתמשים בשכונה</p>
-      </div>
-      <div class="testi-grid">
-        <div class="testi-card">
-          <div class="qmark" aria-hidden="true">״</div>
-          <blockquote>מדהים! אהבתי את "בשעה הקרובה". כל הכבוד 👏🏻</blockquote>
-          <div class="testi-person">
-            <div class="avatar" style="background:#f0a92d;">★</div>
-            <div class="meta">
-              <div class="name">תושב הר חומה</div>
-              <div class="role">מהמשתמשים הראשונים</div>
-            </div>
-          </div>
-        </div>
-        <div class="testi-card">
-          <div class="qmark" aria-hidden="true">״</div>
-          <blockquote>איזה כיף ושימושי כל כך. תודה רבה לך 💗</blockquote>
-          <div class="testi-person">
-            <div class="avatar" style="background:#f6c56a;">♥</div>
-            <div class="meta">
-              <div class="name">תושבת הר חומה</div>
-              <div class="role">מהמשתמשות הראשונות</div>
-            </div>
-          </div>
-        </div>
-        <div class="testi-card">
-          <div class="qmark" aria-hidden="true">״</div>
-          <blockquote>וואוו... נראה מדהים! גם הרעיון וגם הביצוע 👏🏻👏🏻👏🏻</blockquote>
-          <div class="testi-person">
-            <div class="avatar" style="background:#7fa8dd;">✓</div>
-            <div class="meta">
-              <div class="name">תושבת הר חומה</div>
-              <div class="role">מהמשתמשות הראשונות</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== Business ===== -->
-    <section class="business" id="business">
-      <div class="biz-card">
-        <div class="biz-glow" aria-hidden="true"></div>
-        <div class="biz-content">
-          <div class="biz-gift">🎁 מתנת הצטרפות · פרסום מבצעים 90 יום חינם</div>
-          <h2>בעל עסק או בעל מקצוע בשכונה?</h2>
-          <p>תושבי השכונה מחפשים אותך באפליקציה. הוסף את העסק בחינם, קבל פניות ישירות לטלפון — והצטרף לראשונים שבונים את המאגר השכונתי.</p>
-        </div>
-        <a href="#download" class="biz-cta">להורדה ולהצטרפות</a>
-      </div>
-    </section>
-
-    <!-- ===== Closing download CTA ===== -->
-    <section class="close-cta" id="download">
-      <div class="close-box">
-        <div class="close-glow" aria-hidden="true"></div>
-        <div class="close-inner">
-          <div class="close-icon"><img src="app_icon.png" alt="שכונה"></div>
-          <h2>השכונה שלך מחכה לך</h2>
-          <p class="lead">הורידו את שכונה בחינם וגלו כל מה שקורה סביבכם בשכונה. אפשר גם לגלוש ישירות באתר.</p>
-          <div class="store-row">
-            <a href="https://apps.apple.com/il/app/id6785217131" class="btn-store btn-primary">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.49.96 1.39 2.1 2.94 3.6 2.88 1.45-.06 2-.93 3.75-.93s2.25.93 3.78.9c1.56-.03 2.55-1.41 3.5-2.8 1.1-1.61 1.55-3.17 1.58-3.25-.03-.02-3.03-1.16-3.09-4.59zM14.16 4.06c.8-.97 1.34-2.32 1.19-3.66-1.15.05-2.55.77-3.38 1.74-.74.85-1.39 2.23-1.22 3.54 1.29.1 2.6-.65 3.41-1.62z"></path></svg>
-              <span class="label"><small>הורד ב-</small>App Store</span>
-            </a>
-            <a href="https://play.google.com/store/apps/details?id=com.shchuna.app" class="btn-store btn-outline">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 1.8c-.3.3-.5.8-.5 1.4v17.6c0 .6.2 1.1.5 1.4l.1.1 9.9-9.9v-.2L3.7 1.7l-.1.1zm13.2 13.5-3.3-3.3v-.2l3.3-3.3.1.1 3.9 2.2c1.1.6 1.1 1.7 0 2.3l-3.9 2.2h-.1zm-.8.8L12.6 12.7 3.6 21.7c.4.4 1 .4 1.7 0l10.7-6.1v.5zM12.6 11.3l3.4-3.4L5.3 1.8c-.7-.4-1.3-.4-1.7 0l9 9.5z"></path></svg>
-              <span class="label"><small>זמין ב-</small>Google Play</span>
-            </a>
-          </div>
-          <a href="https://shchuna.co.il/app/" class="web-link">🌐 גלישה באתר</a>
-          <a href="https://wa.me/972552822654?text=%D7%94%D7%99%D7%99%2C%20%D7%99%D7%A9%20%D7%9C%D7%99%20%D7%A9%D7%90%D7%9C%D7%94%20%D7%A2%D7%9C%20%D7%A9%D7%9B%D7%95%D7%A0%D7%94" class="web-link" target="_blank" rel="noopener">💬 שאלות? וואטסאפ</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== Footer ===== -->
-    <footer>
-      <a href="/privacy.html">מדיניות פרטיות</a>
-      <a href="/terms.html">תנאי שימוש</a>
-      <a href="mailto:info@shchuna.co.il">יצירת קשר</a>
-      <a href="https://wa.me/972552822654?text=%D7%94%D7%99%D7%99%2C%20%D7%99%D7%A9%20%D7%9C%D7%99%20%D7%A9%D7%90%D7%9C%D7%94%20%D7%A2%D7%9C%20%D7%A9%D7%9B%D7%95%D7%A0%D7%94" target="_blank" rel="noopener">וואטסאפ</a>
-      <a href="https://shchuna.co.il/app/">גלישה באתר</a>
-      <span class="copy">© 2026 שכונה. כל הזכויות שמורות.</span>
-    </footer>
-
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/app_icon.png" alt="" width="40" height="40"><span>שכונה<small>מה שקרוב אליך</small></span></a>
+    <nav aria-label="ניווט ראשי">
+      <a href="#inside">מה יש באפליקציה</a>
+      <a href="#hoods">השכונות</a>
+      <a href="#business">לבעלי עסקים</a>
+    </nav>
+    <a class="btn btn-blue" href="#download">להורדת האפליקציה</a>
   </div>
-</div>
+</header>
 
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div class="hero-copy">
+      <h1 id="hero-title">כל השכונה שלך.<br><span>במקום אחד.</span></h1>
+      <p class="lead">הדרך החכמה להכיר את מה שקורה סביבך. מבצעים, עסקים, בעלי מקצוע ושירותים מקומיים, כל מה שחשוב בשכונה שלך.</p>
+      <ul class="facts">
+        <li><svg class="ic"><use href="#i-pin"/></svg>שכונות ירושלים וגבעת זאב</li>
+        <li><svg class="ic"><use href="#i-free"/></svg>הורדה בחינם</li>
+        <li><svg class="ic"><use href="#i-phone"/></svg>Android ו-iPhone</li>
+      </ul>
+      <div class="stores">
+        <a class="btn store" href="https://apps.apple.com/il/app/id6785217131" target="_blank" rel="noopener"><svg class="ic"><use href="#i-apple"/></svg><span><small>הורידו ב-</small><b>App Store</b></span></a>
+        <a class="btn store" href="https://play.google.com/store/apps/details?id=com.shchuna.app" target="_blank" rel="noopener"><svg class="ic"><use href="#i-play"/></svg><span><small>זמין ב-</small><b>Google Play</b></span></a>
+      </div>
+      <a class="tlink" href="https://shchuna.co.il/app/"><svg class="ic"><use href="#i-globe"/></svg>או גלשו באתר, בלי להוריד</a>
+    </div>
+    <div class="hero-art">
+      <svg class="skyline" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="currentColor">
+        <rect x="0" y="150" width="90" height="110" rx="4"/><rect x="100" y="110" width="70" height="150" rx="4"/><rect x="180" y="170" width="110" height="90" rx="4"/>
+        <rect x="300" y="70" width="80" height="190" rx="4"/><rect x="390" y="130" width="120" height="130" rx="4"/><rect x="520" y="40" width="70" height="220" rx="4"/>
+        <rect x="600" y="100" width="100" height="160" rx="4"/><rect x="710" y="60" width="80" height="200" rx="4"/><rect x="800" y="140" width="120" height="120" rx="4"/>
+        <rect x="930" y="90" width="70" height="170" rx="4"/><rect x="1010" y="160" width="100" height="100" rx="4"/><rect x="1120" y="120" width="80" height="140" rx="4"/>
+      </svg>
+      <div class="phone">
+        <video autoplay muted loop playsinline preload="auto" poster="/img/landing/home.webp" aria-label="הדגמה: בחירת שכונה, מבצעים ופרסום באפליקציית שכונה">
+          <source src="/hero-loop.webm" type="video/webm">
+          <source src="/hero-loop.mp4" type="video/mp4">
+          <img src="/img/landing/home.webp" alt="מסך הבית של אפליקציית שכונה">
+        </video>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band inside" id="inside" aria-labelledby="inside-title">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="inside-title">השכונה שלך, קרובה מתמיד</h2>
+      <p class="lead">בוחרים שכונה, ורואים מה קורה בה: מי פתוח עכשיו, איפה המניין הבא, מי מוכר דירה ומי מחפש עזרה.</p>
+    </div>
+    <ul class="areas">
+      <li><svg class="ic"><use href="#i-store"/></svg><div><h3>עסקים מקומיים</h3><p>העסקים של השכונה, עם שעות פתיחה וחיוג ישיר.</p></div></li>
+      <li><svg class="ic"><use href="#i-tag"/></svg><div><h3>מבצעים</h3><p>מבצעים מהעסקים בשכונה ובמרכזי הקניות הקרובים.</p></div></li>
+      <li><svg class="ic"><use href="#i-wrench"/></svg><div><h3>בעלי מקצוע</h3><p>אינסטלטור, חשמלאי ומה שצריך, מהאזור שלך.</p></div></li>
+      <li><svg class="ic"><use href="#i-book"/></svg><div><h3>מניינים ובתי כנסת</h3><p>מה מתחיל בשעה הקרובה, לפי המרחק ממך.</p></div></li>
+      <li><svg class="ic"><use href="#i-key"/></svg><div><h3>נדל״ן</h3><p>דירות למכירה ולהשכרה בשכונה.</p></div></li>
+      <li><svg class="ic"><use href="#i-recycle"/></svg><div><h3>יד שנייה</h3><p>קונים, מוכרים ומוסרים חפצים בין שכנים.</p></div></li>
+      <li><svg class="ic"><use href="#i-heart"/></svg><div><h3>גמ״חים ועזרה</h3><p>השאלה, נתינה ועזרה הדדית בשכונה.</p></div></li>
+      <li><svg class="ic"><use href="#i-users"/></svg><div><h3>שירותים לקהילה</h3><p>מוסדות חינוך, שירותי בריאות ושירותי קהילה.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band voices" aria-labelledby="voices-title">
+  <div class="wrap">
+    <h2 id="voices-title">מה אומרים בהר חומה</h2>
+    <ul class="quotes">
+      <li><blockquote>מדהים! אהבתי את ״בשעה הקרובה״. כל הכבוד 👏🏻</blockquote><cite><b>תושב הר חומה</b>, מהמשתמשים הראשונים</cite></li>
+      <li><blockquote>איזה כיף ושימושי כל כך. תודה רבה לך 💗</blockquote><cite><b>תושבת הר חומה</b>, מהמשתמשים הראשונים</cite></li>
+      <li><blockquote>וואוו... נראה מדהים! גם הרעיון וגם הביצוע 👏🏻👏🏻👏🏻</blockquote><cite><b>תושבת הר חומה</b>, מהמשתמשים הראשונים</cite></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band hoods" id="hoods" aria-labelledby="hoods-title">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="hoods-title">ירושלים מתחברת בשכונה אחת</h2>
+      <p class="lead">לכל שכונה עמוד משלה: מבצעים בשכונה ובמרכזי הקניות הקרובים, עסקים, בעלי מקצוע ועוד. בחרו את השכונה שלכם.</p>
+    </div>
+    <ul class="names">
+      <li><a href="/armon-hanatziv/">ארמון הנציב<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/beit-hakerem-givat-mordechai/">בית הכרם וגבעת מרדכי<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/beit-vagan/">בית וגן<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/baka-arnona-talpiot/">בקעה, ארנונה ותלפיות<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/givaa-tzarfatit-ramat-eshkol/">גבעה צרפתית ורמת אשכול<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/givat-zeev/">גבעת זאב<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/gonenim/">גוננים<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/gilo/">גילה<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/ginot-hair/">גינות העיר<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/hair-haatika-mamilla/">העיר העתיקה וממילא<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/har-homa/">חומת שמואל (הר חומה)<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/mea-shearim-geula/">מאה שערים וגאולה<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/merkaz-hair-nachlaot/">מרכז העיר ונחלאות<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/neve-yaakov/">נווה יעקב<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/pisgat-zeev/">פסגת זאב<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/kamash-gavash-har-nof/">קמש, גבש והר נוף<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/kiryat-yovel/">קרית יובל והסביבה<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/romema-sanhedria/">רוממה וסנהדריה<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/ramot/">רמות<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="/ramat-shlomo/">רמת שלמה<svg class="ic"><use href="#i-arrow"/></svg></a></li>
+    </ul>
+    <p class="note">התוכן בכל שכונה מתעדכן ומתרחב כל הזמן.</p>
+  </div>
+</section>
+
+<section class="band biz" id="business" aria-labelledby="biz-title">
+  <div class="wrap">
+    <div class="biz-copy">
+      <h2 id="biz-title">העסק שלך. בלב השכונה.</h2>
+      <p class="lead">הגיע הזמן שגם תושבי השכונה יכירו את העסק שלך. הצטרפו לפלטפורמה שמחברת בין עסקים מקומיים לתושבים.</p>
+      <ul class="checks">
+        <li><svg class="ic"><use href="#i-check"/></svg>רישום העסק באפליקציה, בחינם</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>פניות ישירות מתושבים לטלפון שלך</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>פרסום מבצעים לתושבי השכונה</li>
+      </ul>
+      <div class="ctas">
+        <a class="btn btn-light" href="#download">הצטרפו לשכונה<svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a class="tlink" href="https://wa.me/972552822654?text=%D7%94%D7%99%D7%99%2C%20%D7%99%D7%A9%20%D7%9C%D7%99%20%D7%A9%D7%90%D7%9C%D7%94%20%D7%A2%D7%9C%20%D7%A9%D7%9B%D7%95%D7%A0%D7%94" target="_blank" rel="noopener"><svg class="ic"><use href="#i-chat"/></svg>שאלה על הצטרפות? וואטסאפ</a>
+      </div>
+    </div>
+    <div class="gift">
+      <div class="num">חינם</div>
+      <p><b>רישום העסק באפליקציה הוא בחינם.</b> ובנוסף, מתנת הצטרפות: 90 יום פרסום מבצעים בחינם.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="closing" id="download">
+  <div class="wrap">
+    <div class="cta">
+      <img src="/app_icon.png" alt="" width="84" height="84" loading="lazy">
+      <p class="tag">שכונה, מה שקרוב אליך</p>
+      <h2>כל מה שקורה סביבך מתחיל בשכונה.</h2>
+      <p class="lead">הורידו את שכונה בחינם, או גלשו ישירות באתר.</p>
+      <div class="stores">
+        <a class="btn store" href="https://apps.apple.com/il/app/id6785217131" target="_blank" rel="noopener"><svg class="ic"><use href="#i-apple"/></svg><span><small>הורידו ב-</small><b>App Store</b></span></a>
+        <a class="btn store" href="https://play.google.com/store/apps/details?id=com.shchuna.app" target="_blank" rel="noopener"><svg class="ic"><use href="#i-play"/></svg><span><small>זמין ב-</small><b>Google Play</b></span></a>
+      </div>
+      <a class="tlink" href="https://shchuna.co.il/app/"><svg class="ic"><use href="#i-globe"/></svg>גלישה באתר</a>
+    </div>
+    <div class="legal">
+      <nav aria-label="קישורים">
+        <a href="/privacy.html">מדיניות פרטיות</a>
+        <a href="/terms.html">תנאי שימוש</a>
+        <a href="mailto:info@shchuna.co.il">info@shchuna.co.il</a>
+        <a href="https://wa.me/972552822654?text=%D7%94%D7%99%D7%99%2C%20%D7%99%D7%A9%20%D7%9C%D7%99%20%D7%A9%D7%90%D7%9C%D7%94%20%D7%A2%D7%9C%20%D7%A9%D7%9B%D7%95%D7%A0%D7%94" target="_blank" rel="noopener">וואטסאפ</a>
+      </nav>
+      <span>© 2026 שכונה. כל הזכויות שמורות.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+  const top = document.getElementById('top');
+  const onScroll = () => top.classList.toggle('scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  const v = document.querySelector('.hero video');
+  if (v && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
+}
+</script>
 <script src="/js/t.js?v=5" defer></script>
 </body>
 </html>
