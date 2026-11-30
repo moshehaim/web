@@ -166,7 +166,8 @@
     for (var i = 0; i < cs.length; i++) { var c = cats[i]; cs[i].hidden = !c; if (c) { cs[i].style.background = c.tint; cs[i].innerHTML = icon(c.name); } }
     $('preview').hidden = C.is_published !== false;
     /* פס הדגמה: רק בקטלוג ההדגמה, עם מעבר בין שני המסלולים */
-    if (C.is_demo || C.slug === 'demo') { $('demoBar').hidden = false; $('demoBar').innerHTML = 'זו <b>הדגמה</b> של קטלוג בשכונה. העסק והפריטים לדוגמה בלבד.'; }
+    if (C.is_demo || C.slug === 'demo') { $('demoBar').hidden = false; $('demoBar').innerHTML = 'זו <b>הדגמה</b> של קטלוג בשכונה. העסק והפריטים לדוגמה בלבד.' +
+      (C.kind === 'properties' ? '' : '<a href="/catalog/manage/?demo=' + encodeURIComponent(C.slug) + '">לראות את מסך הניהול ←</a>'); }
     /* פתיחה כהה וממורכזת: בפלטת קרם־זהב, או כשהעסק העלה תמונת פתיחה */
     var hero = document.querySelector('.banner'), img = C.hero_image_url || '';
     hero.classList.toggle('hero-dark', !!DARK_HERO[C.palette] || !!img);
