@@ -615,7 +615,7 @@
     $('aPlan').hidden = PLUS(); $('aPlan').textContent = 'מסלול בסיסי';   // כרגע מסלול אחיד — התווית מופיעה רק אם קטלוג הוגדר בסיסי
     $('viewPage').href = '/catalog/' + C.slug + '/';
     $('viewPage').textContent = C.is_published ? 'צפייה בעמוד' : 'תצוגה מקדימה';
-    document.querySelectorAll('.atabs [data-tab]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === state.tab); });
+    document.querySelectorAll('.atabs [data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tab === state.tab); });
     var tabItems = document.querySelector('.atabs [data-tab="items"]'), tabCats = document.querySelector('.atabs [data-tab="cats"]');
     tabCats.hidden = PROPS(); tabItems.firstChild.nodeValue = PROPS() ? 'נכסים ' : 'פריטים ';
     if (PROPS() && state.tab === 'cats') state.tab = 'items';

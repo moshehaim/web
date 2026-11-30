@@ -97,9 +97,9 @@
     var tk = Object.keys(types);
     var ags = hasTeam() ? team.filter(function (m) { return list().some(function (p) { return p.agent === m.id; }); }) : [];
     $('pbar').innerHTML =
-      (sale.length && rent.length ? '<div class="ptabs" role="tablist">' +
-        '<button type="button" role="tab" data-ptab="sale" aria-selected="' + (st.tab === 'sale') + '">מכירה <span>' + sale.length + '</span></button>' +
-        '<button type="button" role="tab" data-ptab="rent" aria-selected="' + (st.tab === 'rent') + '">השכרה <span>' + rent.length + '</span></button></div>' : '') +
+      (sale.length && rent.length ? '<div class="ptabs" role="group" aria-label="סוג עסקה">' +
+        '<button type="button" data-ptab="sale" aria-pressed="' + (st.tab === 'sale') + '">מכירה <span>' + sale.length + '</span></button>' +
+        '<button type="button" data-ptab="rent" aria-pressed="' + (st.tab === 'rent') + '">השכרה <span>' + rent.length + '</span></button></div>' : '') +
       '<div class="pfilters">' +
       (tk.length > 1 ? '<label>סוג נכס<select data-pf="type">' + opt('', 'הכל', st.type) + tk.map(function (t) { return opt(t, TYPES[t] || t, st.type); }).join('') + '</select></label>' : '') +
       (ags.length > 1 ? '<label>סוכן<select data-pf="agent">' + opt('', 'הכל', st.agent) + ags.map(function (m) { return opt(m.id, esc(m.name), st.agent); }).join('') + '</select></label>' : '') +
@@ -123,11 +123,11 @@
   }
   function card(p) {
     var im = imgs(p), facts = [num(p.area) ? num(p.area) + ' מ״ר' : '', floorTxt(p).split(' מתוך ')[0]].filter(Boolean);
-    return '<article class="card pcard"><button type="button" class="open" data-popen="' + esc(p.id) + '" aria-label="פרטים: ' + esc(titleOf(p)) + '">' +
+    return '<article class="card pcard"><div class="open">' +
       '<div class="pic">' + (im.length ? '<img src="' + esc(im[0]) + '" alt="" loading="lazy" decoding="async">' + (im.length > 1 ? '<span class="more">' + im.length + ' תמונות</span>' : '') : H.ico(HOUSE)) + '</div>' +
-      '<div class="cbody"><h3>' + esc(titleOf(p)) + '</h3><p>' + esc(placeOf(p)) + '</p>' +
+      '<div class="cbody"><h3><button type="button" class="olink" data-popen="' + esc(p.id) + '">' + esc(titleOf(p)) + '</button></h3><p>' + esc(placeOf(p)) + '</p>' +
       (facts.length ? '<div class="pfacts">' + facts.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</div>' : '') + '</div>' +
-      '<div class="cprice' + (num(p.price) ? '' : ' ask') + '"><b>' + esc(priceTxt(p)) + '</b></div></button></article>';
+      '<div class="cprice' + (num(p.price) ? '' : ' ask') + '"><b>' + esc(priceTxt(p)) + '</b></div></div></article>';
   }
   function filtering() { return !!(st.type || st.agent || st.rooms || st.maxPrice || st.minArea); }
   function renderGrid() {
@@ -159,7 +159,7 @@
     ].filter(function (f) { return f[0]; }).map(function (f) { return f[1]; });
     sh.firstChild.innerHTML =
       '<div class="dpic' + (im.length ? ' has' : '') + '">' + (im.length
-        ? '<img src="' + esc(im[st.img]) + '" alt="">' + (im.length > 1 ? '<button type="button" class="gnav prev" data-pimg="-1" aria-label="התמונה הקודמת">' + H.ico('<path d="M9 6l6 6-6 6"/>') + '</button><button type="button" class="gnav next" data-pimg="1" aria-label="התמונה הבאה">' + H.ico('<path d="M15 6l-6 6 6 6"/>') + '</button><span class="gcount" dir="ltr">' + (st.img + 1) + ' / ' + im.length + '</span>' : '')
+        ? '<img src="' + esc(im[st.img]) + '" alt="' + esc(titleOf(p) + (placeOf(p) ? ', ' + placeOf(p) : '') + (im.length > 1 ? ' – תמונה ' + (st.img + 1) + ' מתוך ' + im.length : '')) + '">' + (im.length > 1 ? '<button type="button" class="gnav prev" data-pimg="-1" aria-label="התמונה הקודמת">' + H.ico('<path d="M9 6l6 6-6 6"/>') + '</button><button type="button" class="gnav next" data-pimg="1" aria-label="התמונה הבאה">' + H.ico('<path d="M15 6l-6 6 6 6"/>') + '</button><span class="gcount" dir="ltr">' + (st.img + 1) + ' / ' + im.length + '</span>' : '')
         : H.ico(HOUSE)) + '</div>' +
       '<div class="info"><div class="row"><span class="dtag">' + (p.rent ? 'להשכרה' : 'למכירה') + '</span>' +
       '<button class="close" type="button" data-pclose aria-label="סגירה">' + H.ico('<path d="M6 6l12 12M18 6L6 18"/>') + '</button></div>' +
@@ -172,33 +172,45 @@
       '<div class="acts">' + (waHref ? '<a class="add pwa" href="' + esc(waHref) + '" target="_blank" rel="noopener">' + (ag ? 'וואטסאפ ל' + esc(ag.name.split(' ')[0]) : 'שאלה על הנכס בוואטסאפ') + '</a>' : '') +
       '<button class="share" type="button" data-pshare>' + H.ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>') + '<span>העתקת קישור</span></button></div></div>';
   }
-  function openProp(id) { if (!byId[id]) return; st.open = id; st.img = 0; renderDialog(); try { history.replaceState(null, '', '#' + id); } catch (e) {} }
-  function closeProp() { st.open = null; renderDialog(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  var opener = null;
+  function openProp(id) {
+    if (!byId[id]) return;
+    var a = document.activeElement; opener = a && a !== document.body ? a : null;
+    st.open = id; st.img = 0; renderDialog(); try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    var c = document.querySelector('#pshade [data-pclose]'); if (c) c.focus();
+  }
+  function closeProp() {
+    var was = st.open; st.open = null; renderDialog(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    var b = (opener && document.contains(opener)) ? opener : document.querySelector('[data-popen="' + was + '"]'); if (b) b.focus();
+  }
+  var annT = null;
+  function announceCount() { clearTimeout(annT); annT = setTimeout(function () { var n = filtered().length; H.announce($('heading').textContent + ': ' + (n ? (n === 1 ? 'נכס אחד' : n + ' נכסים') : 'לא נמצאו נכסים')); }, 600); }
 
   function bind() {
     document.addEventListener('click', function (e) {
       var t = e.target.closest('[data-ptab],[data-popen],[data-pclose],[data-pimg],[data-pshare],[data-pclear],[data-pagent],[data-go]');
       if (!t) { if (e.target.id === 'pshade') closeProp(); return; }
       var d = t.dataset;
-      if (d.ptab) { st.tab = d.ptab; st.type = ''; st.agent = ''; renderBar(); renderGrid(); }
+      if (d.ptab) { H.keepFocus(function () { st.tab = d.ptab; st.type = ''; st.agent = ''; renderBar(); renderGrid(); }); announceCount(); }
       else if (d.pagent) {
         st.type = ''; st.rooms = ''; st.maxPrice = ''; st.minArea = ''; st.agent = d.pagent;
         if (!list().some(function (p) { return p.agent === d.pagent; })) st.tab = st.tab === 'sale' ? 'rent' : 'sale';
-        renderBar(); renderGrid(); $('all').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        renderBar(); renderGrid(); H.goTo($('all')); announceCount();
       }
-      else if (d.pclear) { st.type = ''; st.agent = ''; st.rooms = ''; st.maxPrice = ''; st.minArea = ''; renderBar(); renderGrid(); }
+      else if (d.pclear) { H.keepFocus(function () { st.type = ''; st.agent = ''; st.rooms = ''; st.maxPrice = ''; st.minArea = ''; renderBar(); renderGrid(); }, function () { return document.querySelector('[data-pf]'); }); announceCount(); }
       else if (d.popen) openProp(d.popen);
       else if ('pclose' in d) closeProp();
-      else if (d.pimg) { var n = imgs(byId[st.open]).length; st.img = (st.img + Number(d.pimg) + n) % n; renderDialog(); }
+      else if (d.pimg) { var n = imgs(byId[st.open]).length; st.img = (st.img + Number(d.pimg) + n) % n; H.keepFocus(renderDialog); }
       else if ('pshare' in d) {
         var url = location.href.split('#')[0] + '#' + st.open, label = t.querySelector('span');
         try { navigator.clipboard.writeText(url).then(function () { label.textContent = 'הקישור הועתק'; }, function () { label.textContent = url; }); } catch (err) { label.textContent = url; }
       }
-      else if (d.go) { var el = $(d.go === 'top' ? 'top' : d.go); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else if (d.go) { if (d.go === 'top') window.scrollTo({ top: 0, behavior: H.SMOOTH }); else H.goTo($(d.go)); }
     });
-    $('pbar').addEventListener('input', function (e) { var k = e.target.getAttribute('data-pf'); if (!k) return; st[k] = e.target.value; renderGrid(); });
+    $('pbar').addEventListener('input', function (e) { var k = e.target.getAttribute('data-pf'); if (!k) return; st[k] = e.target.value; renderGrid(); announceCount(); });
     document.addEventListener('keydown', function (e) {
       if (!st.open) return;
+      H.trapTab(e, document.querySelector('#pshade .pdlg'));
       if (e.key === 'Escape') closeProp();
       else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && imgs(byId[st.open]).length > 1) { var n = imgs(byId[st.open]).length; st.img = (st.img + (e.key === 'ArrowLeft' ? 1 : -1) + n) % n; renderDialog(); }
     });

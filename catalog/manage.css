@@ -12,7 +12,7 @@
 .atabs { background: #fff; border-bottom: 1px solid var(--line); }
 .atabs .inner { display: flex; gap: 4px; overflow-x: auto; }
 .atabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 14px 16px; font-weight: 600; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
-.atabs button[aria-selected="true"] { color: var(--strong); font-weight: 800; border-bottom-color: var(--strong); }
+.atabs button[aria-pressed="true"] { color: var(--strong); font-weight: 800; border-bottom-color: var(--strong); }
 .abody { padding-block: 22px 60px; display: flex; flex-direction: column; gap: 16px; }
 .atool { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .atool input, .atool select { height: 44px; border-radius: 10px; border: 1px solid #C9D1DC; padding: 0 12px; background: #fff; }
@@ -85,7 +85,7 @@ a.btn-sm.primary { color: #fff; }
 .pick { width: 100%; display: flex; flex-direction: column; gap: 8px; }
 .pick button { min-height: 52px; border-radius: 12px; border: 1px solid #C9D1DC; background: #fff; font-weight: 800; cursor: pointer; color: var(--navy); }
 .fhid { color: var(--ink-3); font-size: 12px; font-weight: 700; }
-.star { color: #B7791F; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.star { color: #8C5A10; font-size: 13px; font-weight: 800; white-space: nowrap; }
 .aimg { position: relative; overflow: hidden; background: #F3F5F9; border: 1px solid var(--line); }
 .aimg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .aimg .first { position: absolute; top: 6px; right: 6px; background: var(--strong); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
