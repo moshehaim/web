@@ -325,9 +325,21 @@
     function how() { return f.querySelector('[name=how]:checked').value; }
     function syncHow() { $('evAddrL').hidden = how() !== 'משלוח'; }
     f.addEventListener('change', syncHow);
-    f.addEventListener('input', function () { evSave(read()); $('evErr').hidden = true; });
+    f.addEventListener('input', function () { evSave(read()); clearErr(); });
+    /* שגיאה בטופס: הודעה מוקראת, השדה מסומן כשגוי ומקושר להודעה, והפוקוס עובר אליו */
+    function clearErr() { $('evErr').hidden = true; [].forEach.call(f.querySelectorAll('[aria-invalid]'), function (x) { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); }); }
+    function showErr(msg, field) {
+      clearErr(); $('evErr').textContent = msg; $('evErr').hidden = false;
+      var el = field && f.elements[field];
+      if (el && el.focus) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 'evErr'); el.focus(); }
+    }
+    var evOpener = null;
     function read() { return { name: f.name.value.trim(), type: f.type.value, date: f.date.value, time: f.time.value, guests: f.guests.value, how: how(), addr: f.addr.value.trim(), notes: f.notes.value.trim() }; }
-    function close() { sh.hidden = true; document.body.style.overflow = ''; }
+    function close() {
+      sh.hidden = true; document.body.style.overflow = '';
+      var b = (evOpener && document.contains(evOpener) && evOpener.offsetParent !== null) ? evOpener : ($('send').offsetParent !== null ? $('send') : $('barToggle'));
+      if (b) b.focus();
+    }
     $('evClose').addEventListener('click', close);
     sh.addEventListener('click', function (e) { if (e.target === sh) close(); });
     document.addEventListener('keydown', function (e) { if (sh.hidden) return; trapTab(e, sh.firstChild); if (e.key === 'Escape') close(); });
@@ -337,7 +349,8 @@
       ['name', 'type', 'date', 'time', 'guests', 'addr', 'notes'].forEach(function (k) { if (v[k] != null) f[k].value = v[k]; });
       if (v.how) f.querySelector('[name=how][value="' + v.how + '"]').checked = true;
       if (f.date.value && f.date.value < today) f.date.value = '';
-      syncHow(); $('evErr').hidden = true;
+      syncHow(); clearErr();
+      var a = document.activeElement; evOpener = a && a !== document.body ? a : null;
       var n = pickedItems().length;
       $('evSum').textContent = (n === 1 ? 'מנה אחת נבחרה' : n + ' מנות נבחרו') + '. עוד כמה פרטים על האירוע, ונשלח את ההזמנה לעסק.';
       paintLogin(false); checkVerified();
@@ -433,12 +446,12 @@
     try { if (new URLSearchParams(location.search).has('code') && sessionStorage.getItem(EV_LOGIN) === '1') loadAuth().catch(function () {}); } catch (er) {}
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var v = read(), err = '', today = ymdLocal(new Date()), g = Number(v.guests);
-      if (!v.date) err = 'נא לבחור תאריך לאירוע';
-      else if (v.date < today) err = 'התאריך כבר עבר';
-      else if (!(g >= 1 && g <= 5000 && Math.round(g) === g)) err = 'נא לכתוב מספר מנות';
-      else if (v.how === 'משלוח' && v.addr.length < 3) err = 'נא לכתוב כתובת למשלוח';
-      if (err) { $('evErr').textContent = err; $('evErr').hidden = false; return; }
+      var v = read(), err = '', fld = '', today = ymdLocal(new Date()), g = Number(v.guests);
+      if (!v.date) { err = 'נא לבחור תאריך לאירוע'; fld = 'date'; }
+      else if (v.date < today) { err = 'התאריך כבר עבר'; fld = 'date'; }
+      else if (!(g >= 1 && g <= 5000 && Math.round(g) === g)) { err = 'נא לכתוב מספר מנות'; fld = 'guests'; }
+      else if (v.how === 'משלוח' && v.addr.length < 3) { err = 'נא לכתוב כתובת למשלוח'; fld = 'addr'; }
+      if (err) { showErr(err, fld); return; }
       var d = v.date.split('-'), picked = pickedItems();
       var U = C.price_unit ? ' ' + C.price_unit : '';
       var build = function (no) {
@@ -468,7 +481,7 @@
         if (x.ok && x.j && x.j.order_no) return go(x.j.order_no);
         var m = (x.j && x.j.message) || '';
         var BAD = { bad_date: 'התאריך לא תקין', bad_guests: 'נא לכתוב מספר מנות', bad_address: 'נא לכתוב כתובת למשלוח', no_items: 'המנות שנבחרו כבר לא בקטלוג. רעננו את העמוד ובחרו שוב.' };
-        if (BAD[m]) { if (w) w.close(); $('evErr').textContent = BAD[m]; $('evErr').hidden = false; return; }
+        if (BAD[m]) { if (w) w.close(); showErr(BAD[m], { bad_date: 'date', bad_guests: 'guests', bad_address: 'addr' }[m]); return; }
         go(null);   // לא מחובר, בלי טלפון מאומת, או תקלה — וואטסאפ בלבד
       }, function () { btn.disabled = false; btn.textContent = 'שליחת ההזמנה'; go(null); });
     });
