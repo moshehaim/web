@@ -1,0 +1,10 @@
+Files /tmp/A/armon-hanatziv/education/slugs.json and /tmp/B/armon-hanatziv/education/slugs.json differ
+Files /tmp/A/armon-hanatziv/index.html and /tmp/B/armon-hanatziv/index.html differ
+Files /tmp/A/armon-hanatziv/search.json and /tmp/B/armon-hanatziv/search.json differ
+Files /tmp/A/beit-hakerem-givat-mordechai/education/slugs.json and /tmp/B/beit-hakerem-givat-mordechai/education/slugs.json differ
+Files /tmp/A/beit-hakerem-givat-mordechai/index.html and /tmp/B/beit-hakerem-givat-mordechai/index.html differ
+Files /tmp/A/beit-hakerem-givat-mordechai/minyanim/index.html and /tmp/B/beit-hakerem-givat-mordechai/minyanim/index.html differ
+Files /tmp/A/beit-hakerem-givat-mordechai/search.json and /tmp/B/beit-hakerem-givat-mordechai/search.json differ
+Files /tmp/A/givaa-tzarfatit-ramat-eshkol/education/slugs.json and /tmp/B/givaa-tzarfatit-ramat-eshkol/education/slugs.json differ
+Files /tmp/A/givaa-tzarfatit-ramat-eshkol/search.json and /tmp/B/givaa-tzarfatit-ramat-eshkol/search.json differ
+Files /tmp/A/sitemap.xml and /tmp/B/sitemap.xml differ
