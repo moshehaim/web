@@ -607,6 +607,21 @@
 
   window.ShchunaAuth = {
     login: function (why) { loginView(why ? { why: why } : undefined); },
+    // אימות טלפון חד-פעמי למשתמש מחובר. מחזיר true כשהטלפון מאומת, false אם לא מחובר או שסגרו את החלון
+    verifyPhone: function (why) {
+      return getUser().then(function (x) {
+        if (!x.user) return false;
+        return isVerified(x.sb, x.user.id).then(function (ok) {
+          if (ok) return true;
+          return new Promise(function (res) {
+            phoneView(x.sb, function () { close(); res(true); }, why);
+            var d = dialog();
+            // אירוע close שנשאר בתור מסגירת חלון ההתחברות מגיע כשהחלון כבר פתוח שוב — מתעלמים ממנו
+            d.addEventListener('close', function h() { if (d.open) return; d.removeEventListener('close', h); res(false); });
+          });
+        });
+      });
+    },
     client: client, getUser: getUser, session: readSession,
     toast: toast, notice: notice, open: open, close: close
   };

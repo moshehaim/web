@@ -379,4 +379,19 @@ a.phone { text-decoration: none; }
 .eform .ferr { margin: 0; color: #A0262B; font-weight: 700; font-size: 14px; }
 .eform .btn { width: 100%; margin-top: 4px; }
 .eform [hidden] { display: none; }
+.eform .elog { border: 1px solid var(--line); border-radius: 14px; background: var(--soft); padding: 4px; }
+.eform .elog p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.eform .elog.phone, .eform .elog.in { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.eform .elog .elok { color: var(--wa); font-weight: 700; }
+.eform .elbtn { width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 0 10px; font: inherit; font-weight: 800; font-size: 15px; color: var(--navy); cursor: pointer; border-radius: 10px; }
+.eform .elbtn .ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; transition: transform .15s ease-out; }
+.eform .elbtn[aria-expanded="true"] .ico { transform: rotate(180deg); }
+.eform .elinfo { padding: 2px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+.eform .elinfo .elh { font-weight: 800; color: var(--navy); }
+.eform .elinfo ul { margin: 0; padding: 0 18px 0 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--ink-2); }
+.eform .elinfo .elsm { font-size: 13px; color: var(--ink-3); }
+.eform .elact { display: flex; gap: 8px; }
+.eform .elact .btn, .eform .elog .btn { margin-top: 0; min-height: 44px; font-size: 15px; }
+.eform .elact .btn-blue { flex: 1 1 auto; }
+.eform .elact .btn-ghost { flex: 0 0 auto; width: auto; }
 @media (max-width: 640px) { .eform { border-radius: 0; max-height: none; min-height: 100%; } }

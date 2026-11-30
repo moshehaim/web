@@ -271,6 +271,7 @@
       '<fieldset><legend>משלוח או איסוף</legend><label class="ck"><input type="radio" name="how" value="משלוח" checked> משלוח</label><label class="ck"><input type="radio" name="how" value="איסוף עצמי"> איסוף עצמי</label></fieldset>' +
       '<label id="evAddrL">כתובת למשלוח * <input name="addr" maxlength="120" autocomplete="street-address"></label>' +
       '<label>הערות <textarea name="notes" rows="3" maxlength="500" placeholder="למשל: כשרות, מנות צמחוניות, אלרגיות"></textarea></label>' +
+      '<div class="elog" id="evLogin" hidden></div>' +
       '<p class="ferr" id="evErr" role="alert" hidden></p>' +
       '<button type="submit" class="btn btn-wa">שליחת ההזמנה</button>' +
       '<p class="ehint" id="evMode"></p></form></div>';
@@ -285,9 +286,7 @@
     $('evClose').addEventListener('click', close);
     sh.addEventListener('click', function (e) { if (e.target === sh) close(); });
     document.addEventListener('keydown', function (e) { if (!sh.hidden && e.key === 'Escape') close(); });
-    document.addEventListener('click', function (e) {
-      if (!e.target.closest('#send') || !C.event_form) return;
-      e.preventDefault();
+    function openForm() {
       var v = evLoad(), today = ymdLocal(new Date());
       f.date.min = today;
       ['name', 'type', 'date', 'time', 'guests', 'addr', 'notes'].forEach(function (k) { if (v[k] != null) f[k].value = v[k]; });
@@ -296,12 +295,97 @@
       syncHow(); $('evErr').hidden = true;
       var n = pickedItems().length;
       $('evSum').textContent = (n === 1 ? 'מנה אחת נבחרה' : n + ' מנות נבחרו') + '. עוד כמה פרטים על האירוע, ונשלח את ההזמנה לעסק.';
-      $('evMode').textContent = sessionToken()
-        ? 'ההזמנה תישמר אצל העסק ותישלח גם בוואטסאפ. העסק יחזור אליכם לאישור ולמחיר.'
-        : 'ההזמנה תישלח לעסק בוואטסאפ, והוא יחזור אליכם לאישור ולמחיר. לקוחות שמחוברים לשכונה עם טלפון מאומת — ההזמנה נשמרת גם אצל העסק.';
+      paintLogin(false); checkVerified();
       sh.hidden = false; document.body.style.overflow = 'hidden';
       setTimeout(function () { f.name.focus(); }, 30);
+    }
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('#send') || !C.event_form) return;
+      e.preventDefault();
+      openForm();
     });
+
+    /* ── התחברות מתוך הטופס: כפתור, ובלחיצה הסבר מה כוללת ההתחברות. auth.js נטען רק כשצריך ── */
+    var evVerified = null;   // null = לא ידוע (מניחים שכן; השרת בודק בכל מקרה)
+    function paintLogin(infoOpen) {
+      var tok = sessionToken(), box = $('evLogin'), st = !tok ? 'out' : evVerified === false ? 'phone' : 'in';
+      box.hidden = false; box.className = 'elog ' + st;
+      if (st === 'out') {
+        box.innerHTML = '<button type="button" class="elbtn" id="evLogBtn" aria-expanded="' + !!infoOpen + '" aria-controls="evLogInfo">' +
+          '<span>התחברות לשמירת ההזמנה</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
+          '<div class="elinfo" id="evLogInfo"' + (infoOpen ? '' : ' hidden') + '><p class="elh">מה כוללת ההתחברות?</p><ul>' +
+          '<li>אותו חשבון כמו באפליקציית שכונה — עם Google, Apple או אימייל.</li>' +
+          '<li>אימות טלפון חד-פעמי בקוד SMS.</li>' +
+          '<li>ההזמנה נשמרת אצל העסק עם מספר הזמנה, ונשלחת גם בוואטסאפ.</li>' +
+          '<li>העסק רואה את השם שמילאתם ואת הטלפון המאומת, כדי לחזור אליכם.</li>' +
+          '<li>מה שמילאתם בטופס נשמר, וחוזרים אליו מיד אחרי ההתחברות.</li></ul>' +
+          '<p class="elsm">אפשר גם בלי להתחבר — ההזמנה תישלח לעסק בוואטסאפ בלבד.</p>' +
+          '<div class="elact"><button type="button" class="btn btn-blue" id="evLogGo">המשך להתחברות</button><button type="button" class="btn btn-ghost" id="evLogNo">לא עכשיו</button></div></div>';
+      } else if (st === 'phone') {
+        box.innerHTML = '<p>מחוברים לשכונה ✓ — נשאר לאמת טלפון פעם אחת, כדי שההזמנה תישמר אצל העסק.</p>' +
+          '<button type="button" class="btn btn-ghost" id="evPhoneGo">אימות טלפון</button>';
+      } else {
+        box.innerHTML = '<p class="elok">מחוברים לשכונה ✓ — ההזמנה תישמר אצל העסק</p>';
+      }
+      $('evMode').textContent = st === 'in'
+        ? 'ההזמנה תישמר אצל העסק ותישלח גם בוואטסאפ. העסק יחזור אליכם לאישור ולמחיר.'
+        : 'בלי ' + (st === 'out' ? 'התחברות' : 'אימות טלפון') + ' ההזמנה נשלחת לעסק בוואטסאפ בלבד, והעסק יחזור אליכם לאישור ולמחיר.';
+    }
+    function tokenUid(tok) { try { return JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || null; } catch (e) { return null; } }
+    function checkVerified() {
+      var tok = sessionToken(), uid = tok && tokenUid(tok);
+      if (!uid || evVerified === true) return;
+      fetch(SB_URL + '/rest/v1/userdata?select=is_verified,owner_phone&user_id=eq.' + encodeURIComponent(uid), { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + tok } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rows) {
+          if (!rows) return;
+          var u = rows[0];
+          evVerified = !!(u && u.is_verified && u.owner_phone);
+          if (!sh.hidden) paintLogin(false);
+        }, function () {});
+    }
+    var AUTH_JS = '/js/auth.js?v=11', EV_LOGIN = 'bizcat_evlogin', authP = null;
+    var PHONE_WHY = 'כדי שההזמנה תישמר אצל העסק, מאמתים טלפון פעם אחת.';
+    function loadAuth() {
+      if (window.ShchunaAuth) return Promise.resolve(window.ShchunaAuth);
+      if (!authP) authP = new Promise(function (res, rej) {
+        var s = document.createElement('script'); s.src = AUTH_JS;
+        s.onload = function () { if (window.ShchunaAuth) res(window.ShchunaAuth); else { authP = null; rej(new Error('auth')); } };
+        s.onerror = function () { authP = null; rej(new Error('load')); };
+        document.head.appendChild(s);
+      });
+      return authP;
+    }
+    function authFail() { $('evErr').textContent = 'אין חיבור כרגע. נסו שוב, או שלחו בלי התחברות.'; $('evErr').hidden = false; }
+    function verify() {
+      loadAuth().then(function (A) { return A.verifyPhone(PHONE_WHY); }).then(function (ok) {
+        if (ok) evVerified = true;
+        paintLogin(false); if (!ok) checkVerified();
+      }, authFail);
+    }
+    f.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t) return;
+      if (t.id === 'evLogBtn') { var open = t.getAttribute('aria-expanded') !== 'true'; paintLogin(open); if (open) $('evLogGo').focus(); }
+      else if (t.id === 'evLogNo') { paintLogin(false); $('evLogBtn').focus(); }
+      else if (t.id === 'evLogGo') {
+        evSave(read());
+        try { sessionStorage.setItem(EV_LOGIN, '1'); } catch (er) {}
+        t.disabled = true;
+        loadAuth().then(function (A) { t.disabled = false; A.login('מה שמילאתם בטופס נשמר — אחרי ההתחברות חוזרים להזמנה.'); }, function () { t.disabled = false; authFail(); });
+      }
+      else if (t.id === 'evPhoneGo') verify();
+    });
+    /* auth.js מודיע על התחברות (גם אחרי חזרה מ-Google/Apple). אם ההתחברות התחילה מהטופס — חוזרים אליו וממשיכים לאימות טלפון */
+    document.addEventListener('shchuna:auth', function (e) {
+      var u = e.detail && e.detail.user, mine = false;
+      try { mine = sessionStorage.getItem(EV_LOGIN) === '1'; if (u) sessionStorage.removeItem(EV_LOGIN); } catch (er) {}
+      evVerified = null;
+      if (!u) { if (!sh.hidden) paintLogin(false); return; }
+      if (mine && sh.hidden && pickedItems().length) openForm();
+      if (!sh.hidden) { paintLogin(false); if (mine) verify(); else checkVerified(); }
+    });
+    // חזרה מ-Google/Apple: auth.js מחליף את הקוד בסשן ושולח shchuna:auth
+    try { if (new URLSearchParams(location.search).has('code') && sessionStorage.getItem(EV_LOGIN) === '1') loadAuth().catch(function () {}); } catch (er) {}
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var v = read(), err = '', today = ymdLocal(new Date()), g = Number(v.guests);
