@@ -360,3 +360,23 @@ a.phone { text-decoration: none; }
 .pmacts button, .pmacts a { flex: 1 1 0; min-height: 40px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .pmacts a { background: var(--wa); border-color: var(--wa); color: #fff; }
 .pagent { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; padding: 12px; border-radius: 12px; background: var(--soft-2); border: 1px solid var(--line); }
+
+/* ── קייטרינג: טופס פרטי אירוע לפני השליחה בוואטסאפ ── */
+.eform { background: #fff; border-radius: 18px; width: min(460px, 100%); max-height: calc(100vh - 48px); overflow: auto; padding: 18px 20px 20px; }
+.eform .eh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.eform h2 { margin: 0; font-size: 20px; color: var(--navy); }
+.eform .x { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--soft); font-size: 24px; line-height: 1; cursor: pointer; color: var(--ink-2); }
+.eform form { display: flex; flex-direction: column; gap: 10px; }
+.eform label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.eform input, .eform select, .eform textarea { font: inherit; font-weight: 400; font-size: 16px; min-height: 46px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); width: 100%; box-sizing: border-box; }
+.eform textarea { min-height: 80px; resize: vertical; }
+.eform .erow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.eform fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.eform legend { font-size: 14px; font-weight: 700; color: var(--ink-2); margin-bottom: 4px; padding: 0; width: 100%; }
+.eform .ck { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; font-size: 16px; color: var(--ink); min-height: 40px; }
+.eform .ck input { width: 20px; height: 20px; min-height: 0; }
+.eform .ehint { margin: 0; font-size: 13px; color: var(--ink-3); }
+.eform .ferr { margin: 0; color: #A0262B; font-weight: 700; font-size: 14px; }
+.eform .btn { width: 100%; margin-top: 4px; }
+.eform [hidden] { display: none; }
+@media (max-width: 640px) { .eform { border-radius: 0; max-height: none; min-height: 100%; } }

@@ -247,7 +247,79 @@
       picked.map(function (i, n) { return (n + 1) + '. ' + i.name + ' – ' + (i.price == null ? 'מחיר לפי פנייה' : fmt(i.eff) + U + (i.sale ? ' (מבצע)' : '')); }).join('\n') +
       '\nסה"כ משוער: ' + totalTxt + '\nתאריך מבוקש: \nמיקום: ';
     $('send').href = waUrl(msg);
+    if (C.event_form) { $('send').textContent = 'המשך להזמנה'; $('send').removeAttribute('target'); $('send').setAttribute('href', '#order'); }
     syncBar();
+  }
+
+  /* ── טופס פרטי אירוע (קייטרינג, bizcat_catalogs.event_form): ממלאים לפני השליחה, וכל הפרטים נכנסים להודעת הוואטסאפ.
+     שום דבר לא נשמר אצלנו; הטיוטה נשמרת רק בדפדפן של הלקוח, כדי שלא יאבד מה שמילא. ── */
+  var EV_KEY = 'bizcat_event_' + (location.pathname.split('/')[2] || '');
+  var EV_TYPES = ['שבת חתן', 'ברית', 'בר מצווה / בת מצווה', 'שבע ברכות', 'אירוע משפחתי', 'אירוע עסקי', 'אחר'];
+  function evLoad() { try { return JSON.parse(localStorage.getItem(EV_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function evSave(v) { try { localStorage.setItem(EV_KEY, JSON.stringify(v)); } catch (e) {} }
+  function ymdLocal(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function setupEventForm() {
+    var sh = document.createElement('div');
+    sh.className = 'shade'; sh.id = 'evShade'; sh.hidden = true;
+    sh.innerHTML = '<div class="dlg eform" role="dialog" aria-modal="true" aria-labelledby="evTitle">' +
+      '<div class="eh"><h2 id="evTitle">פרטי האירוע</h2><button type="button" class="x" id="evClose" aria-label="סגירה">×</button></div>' +
+      '<form id="evForm" novalidate><p class="ehint" id="evSum"></p>' +
+      '<label>שם <input name="name" maxlength="40" autocomplete="name"></label>' +
+      '<label>סוג האירוע <select name="type"><option value="">בחירה</option>' + EV_TYPES.map(function (t) { return '<option>' + t + '</option>'; }).join('') + '</select></label>' +
+      '<div class="erow"><label>תאריך * <input type="date" name="date" required></label><label>שעה <input type="time" name="time"></label></div>' +
+      '<label>מספר סועדים * <input type="number" name="guests" inputmode="numeric" min="1" max="5000" step="1" required></label>' +
+      '<fieldset><legend>משלוח או איסוף</legend><label class="ck"><input type="radio" name="how" value="משלוח" checked> משלוח</label><label class="ck"><input type="radio" name="how" value="איסוף עצמי"> איסוף עצמי</label></fieldset>' +
+      '<label id="evAddrL">כתובת למשלוח * <input name="addr" maxlength="120" autocomplete="street-address"></label>' +
+      '<label>הערות <textarea name="notes" rows="3" maxlength="500" placeholder="למשל: כשרות, מנות צמחוניות, אלרגיות"></textarea></label>' +
+      '<p class="ferr" id="evErr" role="alert" hidden></p>' +
+      '<button type="submit" class="btn btn-wa">שליחת ההזמנה בוואטסאפ</button>' +
+      '<p class="ehint">ההזמנה נשלחת כהודעה לעסק, והוא יחזור אליכם לאישור ולמחיר סופי.</p></form></div>';
+    document.querySelector('main').appendChild(sh);
+    var f = $('evForm');
+    function how() { return f.querySelector('[name=how]:checked').value; }
+    function syncHow() { $('evAddrL').hidden = how() !== 'משלוח'; }
+    f.addEventListener('change', syncHow);
+    f.addEventListener('input', function () { evSave(read()); $('evErr').hidden = true; });
+    function read() { return { name: f.name.value.trim(), type: f.type.value, date: f.date.value, time: f.time.value, guests: f.guests.value, how: how(), addr: f.addr.value.trim(), notes: f.notes.value.trim() }; }
+    function close() { sh.hidden = true; document.body.style.overflow = ''; }
+    $('evClose').addEventListener('click', close);
+    sh.addEventListener('click', function (e) { if (e.target === sh) close(); });
+    document.addEventListener('keydown', function (e) { if (!sh.hidden && e.key === 'Escape') close(); });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('#send') || !C.event_form) return;
+      e.preventDefault();
+      var v = evLoad(), today = ymdLocal(new Date());
+      f.date.min = today;
+      ['name', 'type', 'date', 'time', 'guests', 'addr', 'notes'].forEach(function (k) { if (v[k] != null) f[k].value = v[k]; });
+      if (v.how) f.querySelector('[name=how][value="' + v.how + '"]').checked = true;
+      if (f.date.value && f.date.value < today) f.date.value = '';
+      syncHow(); $('evErr').hidden = true;
+      var n = pickedItems().length;
+      $('evSum').textContent = (n === 1 ? 'מנה אחת נבחרה' : n + ' מנות נבחרו') + '. עוד כמה פרטים על האירוע, ונשלח את ההזמנה לעסק בוואטסאפ.';
+      sh.hidden = false; document.body.style.overflow = 'hidden';
+      setTimeout(function () { f.name.focus(); }, 30);
+    });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = read(), err = '', today = ymdLocal(new Date()), g = Number(v.guests);
+      if (!v.date) err = 'נא לבחור תאריך לאירוע';
+      else if (v.date < today) err = 'התאריך כבר עבר';
+      else if (!(g >= 1 && g <= 5000 && Math.round(g) === g)) err = 'נא לכתוב מספר סועדים';
+      else if (v.how === 'משלוח' && v.addr.length < 3) err = 'נא לכתוב כתובת למשלוח';
+      if (err) { $('evErr').textContent = err; $('evErr').hidden = false; return; }
+      var d = v.date.split('-'), picked = pickedItems(), total = 0, ask = 0;
+      picked.forEach(function (i) { if (i.price == null) ask++; else total += Number(i.eff); });
+      var U = C.price_unit ? ' ' + C.price_unit : '';
+      var msg = 'שלום, הגעתי מהקטלוג שלכם ב"שכונה" ואשמח להזמין.\n\n' +
+        '*פרטי האירוע*\n' + (v.name ? 'שם: ' + v.name + '\n' : '') + (v.type ? 'סוג האירוע: ' + v.type + '\n' : '') +
+        'תאריך: ' + d[2] + '.' + d[1] + '.' + d[0] + (v.time ? ', ' + v.time : '') + '\n' +
+        'מספר סועדים: ' + g + '\n' + v.how + (v.how === 'משלוח' ? ': ' + v.addr : '') + '\n' + (v.notes ? 'הערות: ' + v.notes + '\n' : '') +
+        '\n*המנות*\n' + picked.map(function (i, n) { return (n + 1) + '. ' + i.name + ' – ' + (i.price == null ? 'מחיר לפי פנייה' : fmt(i.eff) + U); }).join('\n') +
+        '\n\nסה"כ משוער לפי מחיר המנות: ' + fmt(total) + (ask ? ' + ' + (ask === 1 ? 'מנה אחת' : ask + ' מנות') + ' לפי פנייה' : '');
+      evSave(v); close();
+      var w = window.open(waUrl(msg), '_blank', 'noopener');
+      if (!w) location.href = waUrl(msg);
+    });
   }
   /* הרשימה: פס תחתון בטלפון, כרטיס צף בפינה במסך רחב. נפתחת בלחיצה ולא משנה את פריסת העמוד */
   function setupBar() {
@@ -401,7 +473,7 @@
       return closedCheck(row).then(function () {
         if (closedNow()) return showClosed();
         if (row.kind === 'properties') return startProps(row);
-        prepare(row); setupBar(); renderFrame(); renderCats(); renderGrid(); renderBar(); bind();
+        prepare(row); setupBar(); if (C.event_form) setupEventForm(); renderFrame(); renderCats(); renderGrid(); renderBar(); bind();
         $('state').hidden = true; $('siteView').hidden = false; syncBar();
         fromHash();
         if (WINDOWS.length) {   // העמוד נשאר פתוח עד כניסת השבת: נסגר לבד
