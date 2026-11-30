@@ -38,7 +38,7 @@
   var state = { tab: 'items', q: '', cat: '', edit: null, err: '', saved: '', arm: null, busy: false, up: '', catEdit: null };
 
   /* קטלוג מסוג "דירות" (עמוד מתווך): הנכסים אינם בטבלאות הקטלוג אלא באפליקציה. כאן רק מציגים אותם ומפנים לטופס הפרסום הקיים של האתר. */
-  var props = { sale: [], rent: [] }, propCid = '', team = [], joinCode = '';
+  var props = { sale: [], rent: [] }, propCid = '', team = [], joinCode = '', orders = [];
   function PROPS() { return !!C && C.kind === 'properties'; }
   var PTYPES = { apartment: 'דירה', cottage: 'קוטג׳', duplex: 'דופלקס', penthouse: 'פנטהאוז', gardenApartment: 'דירת גן', lot: 'מגרש', business: 'נכס מסחרי', other: 'נכס' };
   function $(id) { return document.getElementById(id); }
@@ -170,12 +170,104 @@
     return Promise.all([
       sb.from('bizcat_categories').select('*').eq('catalog_id', C.id),
       sb.from('bizcat_items').select('*').eq('catalog_id', C.id),
-      sb.from('bizcat_images').select('*').eq('catalog_id', C.id)
+      sb.from('bizcat_images').select('*').eq('catalog_id', C.id),
+      C.event_form ? sb.from('bizcat_orders').select('*').eq('catalog_id', C.id).order('event_date', { ascending: true }) : Promise.resolve({ data: [] })
     ]).then(function (rs) {
-      cats = ok(rs[0]).sort(bySort); items = ok(rs[1]); images = ok(rs[2]);
+      cats = ok(rs[0]).sort(bySort); items = ok(rs[1]); images = ok(rs[2]); orders = rs[3].error ? [] : rs[3].data || [];
       $('gate').hidden = true; $('adminView').hidden = false;
       render();
     });
+  }
+
+  /* ── לשונית הזמנות (קייטרינג, event_form): הזמנות של לקוחות מחוברים עם טלפון מאומת ──
+     בעל העסק כותב מחיר למנה; מספר המנות מגיע מהלקוח (אפשר לעדכן); תוספות מיוחדות מוסיף בעל העסק.
+     סה"כ = מחיר למנה × מנות + תוספות; יתרה = סה"כ − שולם. החישוב כאן, בזמן ההקלדה. */
+  var ST = { new: 'חדשה', done: 'טופלה', cancelled: 'בוטלה' };
+  var DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+  function todayYmd() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function dmy(ymd) { var p = String(ymd).split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
+  function dayName(ymd) { var p = String(ymd).split('-'); return DAYS[new Date(+p[0], +p[1] - 1, +p[2]).getDay()]; }
+  function money(n) { return Number(n || 0).toLocaleString('he-IL', { maximumFractionDigits: 2 }) + ' ₪'; }
+  function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(/[^\d.]/g, '')); return isFinite(n) ? n : null; }
+  function waPhone(p) { var d = String(p || '').replace(/\D/g, ''); return d.indexOf('0') === 0 ? '972' + d.slice(1) : d; }
+  function orderTotals(o) {
+    var ex = (o.extras || []).reduce(function (s, x) { return s + (num(x.amount) || 0); }, 0);
+    var hasPrice = num(o.price_per_portion) != null;
+    var total = hasPrice ? num(o.price_per_portion) * (num(o.portions) || 0) + ex : (ex || null);
+    return { extras: ex, total: total, balance: total == null ? null : total - (num(o.paid) || 0) };
+  }
+  function newOrders() { return orders.filter(function (o) { return o.status === 'new'; }).length; }
+  function loadOrders() { return sb.from('bizcat_orders').select('*').eq('catalog_id', C.id).order('event_date', { ascending: true }).then(function (r) { orders = ok(r) || []; }); }
+  function viewOrders() {
+    if (state.ord) return viewOrder();
+    var today = todayYmd(), all = state.ordAll;
+    var list = orders.filter(function (o) { return all || (o.event_date >= today && o.status !== 'cancelled'); });
+    return '<div class="atool"><div class="seg" role="group" aria-label="סינון הזמנות">' +
+      '<button type="button" class="btn-sm' + (all ? '' : ' primary') + '" data-ordall="0">קרובות</button><button type="button" class="btn-sm' + (all ? ' primary' : '') + '" data-ordall="1">הכל</button></div>' +
+      '<button type="button" class="btn-sm push" data-ordreload="1">רענון</button></div>' +
+      '<p class="info">הזמנות של לקוחות שמחוברים לשכונה עם טלפון מאומת. הזמנה של לקוח לא מחובר מגיעה רק בוואטסאפ.</p>' +
+      '<div class="atable">' + (list.length ? list.map(function (o) {
+        var t = orderTotals(o);
+        return '<button type="button" class="orow' + (o.status === 'new' ? ' isnew' : '') + '" data-ord="' + esc(o.id) + '">' +
+          '<span class="odate"><b>' + dmy(o.event_date) + '</b><small>יום ' + dayName(o.event_date) + (o.event_time ? ', ' + esc(o.event_time) : '') + '</small></span>' +
+          '<span class="owho"><b>' + esc(o.customer_name || 'ללא שם') + '</b><small>' + esc([o.event_type, o.guests + ' מנות', o.delivery].filter(Boolean).join(' · ')) + '</small></span>' +
+          '<span class="osum">' + (t.total != null ? money(t.total) : '<small>לא תומחר</small>') + '</span>' +
+          '<span class="ost st-' + o.status + '">' + ST[o.status] + '</span><span class="ono">#' + o.order_no + '</span></button>';
+      }).join('') : '<p class="aempty">' + (all ? 'עדיין אין הזמנות.' : 'אין הזמנות קרובות. "הכל" מציג גם הזמנות שעברו ובוטלו.') + '</p>') + '</div>';
+  }
+  function viewOrder() {
+    var o = orders.filter(function (x) { return x.id === state.ord; })[0];
+    if (!o) { state.ord = null; return viewOrders(); }
+    var d = state.ordDraft || (state.ordDraft = { status: o.status, price_per_portion: o.price_per_portion, portions: o.portions || o.guests, extras: (o.extras || []).slice(), paid: o.paid, owner_notes: o.owner_notes || '' });
+    var t = orderTotals(d), ph = o.customer_phone;
+    return (state.err ? '<p class="ferr" role="alert">' + esc(state.err) + '</p>' : '') +
+      '<div class="atool"><button type="button" class="btn-sm" data-ordback="1">→ כל ההזמנות</button><span class="ono push">הזמנה #' + o.order_no + '</span></div>' +
+      '<div class="ogrid"><section class="aform"><h2>' + esc(o.customer_name || 'ללא שם') + '</h2>' +
+      '<div class="oacts"><a class="btn-sm" href="tel:' + esc(ph) + '" dir="ltr">' + esc(ph) + '</a><a class="btn-sm wa" href="https://wa.me/' + esc(waPhone(ph)) + '" target="_blank" rel="noopener">וואטסאפ</a></div>' +
+      '<dl class="odl"><dt>תאריך</dt><dd>' + dmy(o.event_date) + ', יום ' + dayName(o.event_date) + (o.event_time ? ', ' + esc(o.event_time) : '') + '</dd>' +
+      (o.event_type ? '<dt>סוג האירוע</dt><dd>' + esc(o.event_type) + '</dd>' : '') +
+      '<dt>מנות שהלקוח ביקש</dt><dd>' + o.guests + '</dd><dt>' + esc(o.delivery) + '</dt><dd>' + esc(o.address || '—') + '</dd>' +
+      '<dt>נשלחה</dt><dd>' + new Date(o.created_at).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</dd></dl>' +
+      '<h3>המנות שנבחרו</h3><ul class="oitems">' + (o.items || []).map(function (i) { return '<li><span>' + esc(i.name) + '</span><small>' + (i.price == null ? 'לפי פנייה' : 'בסיס ' + money(i.price)) + '</small></li>'; }).join('') + '</ul>' +
+      (o.customer_notes ? '<h3>הערות הלקוח</h3><p class="onote">' + esc(o.customer_notes) + '</p>' : '') + '</section>' +
+      '<section class="aform"><h2>טיפול ותשלום</h2>' +
+      '<label for="oSt">מצב</label><select id="oSt">' + Object.keys(ST).map(function (k) { return '<option value="' + k + '"' + (d.status === k ? ' selected' : '') + '>' + ST[k] + '</option>'; }).join('') + '</select>' +
+      '<div class="orow2"><div><label for="oPrice">מחיר למנה (₪)</label><input id="oPrice" inputmode="decimal" dir="ltr" value="' + esc(d.price_per_portion == null ? '' : d.price_per_portion) + '"></div>' +
+      '<div><label for="oPort">מספר מנות</label><input id="oPort" inputmode="numeric" dir="ltr" value="' + esc(d.portions == null ? '' : d.portions) + '"></div></div>' +
+      '<span class="flabel">תוספות מיוחדות</span><div class="oextras">' + d.extras.map(function (x, i) {
+        return '<div class="oex"><input data-exl="' + i + '" maxlength="60" placeholder="למשל: מלצרים" value="' + esc(x.label || '') + '"><input data-exa="' + i + '" inputmode="decimal" dir="ltr" placeholder="₪" value="' + esc(x.amount == null ? '' : x.amount) + '"><button type="button" class="btn-sm danger" data-exdel="' + i + '" aria-label="הסרת תוספת">×</button></div>';
+      }).join('') + '</div>' + (d.extras.length < 20 ? '<button type="button" class="btn-sm" data-exadd="1">+ תוספת</button>' : '') +
+      '<div class="otot"><div><span>סה"כ לתשלום</span><b id="oTotal">' + (t.total == null ? '—' : money(t.total)) + '</b></div>' +
+      '<label for="oPaid">שולם (₪)</label><input id="oPaid" inputmode="decimal" dir="ltr" value="' + esc(d.paid == null ? '' : d.paid) + '">' +
+      '<div><span>יתרה</span><b id="oBal">' + (t.balance == null ? '—' : money(t.balance)) + '</b></div></div>' +
+      '<label for="oNotes">הערות שלי</label><textarea id="oNotes" rows="3" maxlength="1000">' + esc(d.owner_notes) + '</textarea>' +
+      '<div class="atool"><button type="button" class="btn-sm primary" data-ordsave="1"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'שומרים…' : 'שמירה') + '</button>' + (state.saved ? '<span class="saved">' + esc(state.saved) + '</span>' : '') + '</div>' +
+      '</section></div>';
+  }
+  function ordInput(e) {
+    var d = state.ordDraft, id = e.target.id, ds = e.target.dataset;
+    if (!d) return false;
+    if (id === 'oPrice') d.price_per_portion = e.target.value; else if (id === 'oPort') d.portions = e.target.value; else if (id === 'oPaid') d.paid = e.target.value;
+    else if (id === 'oNotes') d.owner_notes = e.target.value; else if (id === 'oSt') d.status = e.target.value;
+    else if (ds.exl != null) d.extras[+ds.exl].label = e.target.value; else if (ds.exa != null) d.extras[+ds.exa].amount = e.target.value;
+    else return false;
+    var t = orderTotals(d);
+    if ($('oTotal')) $('oTotal').textContent = t.total == null ? '—' : money(t.total);
+    if ($('oBal')) $('oBal').textContent = t.balance == null ? '—' : money(t.balance);
+    state.saved = '';
+    return true;
+  }
+  function saveOrder() {
+    var d = state.ordDraft, price = num(d.price_per_portion), port = num(d.portions), paid = num(d.paid);
+    if (String(d.price_per_portion || '').trim() && price == null) { state.err = 'מחיר למנה: מספר בלבד'; return render(); }
+    if (port != null && (port < 1 || port > 5000 || Math.round(port) !== port)) { state.err = 'מספר מנות: מספר שלם בין 1 ל-5000'; return render(); }
+    var ex = d.extras.filter(function (x) { return String(x.label || '').trim() || String(x.amount || '').trim(); }).map(function (x) { return { label: String(x.label || '').trim().slice(0, 60), amount: num(x.amount) || 0 }; });
+    state.err = ''; state.busy = true; render();
+    sb.from('bizcat_orders').update({ status: d.status, price_per_portion: price, portions: port, extras: ex, paid: paid, owner_notes: String(d.owner_notes || '').trim() || null, updated_at: new Date().toISOString() })
+      .eq('id', state.ord).select('*').single().then(function (r) {
+        var row = ok(r); orders = orders.map(function (o) { return o.id === row.id ? row : o; });
+        state.busy = false; state.ordDraft = null; state.saved = 'נשמר ✓'; render();
+      }).catch(function (e) { state.busy = false; fail(e); });
   }
 
   /* ── לשונית פריטים ── */
@@ -528,23 +620,32 @@
     tabCats.hidden = PROPS(); tabItems.firstChild.nodeValue = PROPS() ? 'נכסים ' : 'פריטים ';
     if (PROPS() && state.tab === 'cats') state.tab = 'items';
     var tabTeam = document.querySelector('.atabs [data-tab="team"]'); tabTeam.hidden = !PROPS(); if (!PROPS() && state.tab === 'team') state.tab = 'items';
+    var tabOrd = document.querySelector('.atabs [data-tab="orders"]'); tabOrd.hidden = !C.event_form; if (!C.event_form && state.tab === 'orders') state.tab = 'items';
+    $('tOrd').textContent = newOrders() ? '(' + newOrders() + ' חדשות)' : '(' + orders.length + ')';
     $('tTeam').textContent = '(' + team.length + ')';
     $('tItems').textContent = '(' + (PROPS() ? props.sale.length + props.rent.length : items.length) + ')'; $('tCats').textContent = '(' + cats.length + ')';
-    $('abody').innerHTML = state.tab === 'items' ? (PROPS() ? viewProps() : viewItems()) : state.tab === 'cats' ? viewCats() : state.tab === 'team' ? viewTeam() : viewSettings();
+    $('abody').innerHTML = state.tab === 'items' ? (PROPS() ? viewProps() : viewItems()) : state.tab === 'cats' ? viewCats() : state.tab === 'team' ? viewTeam() : state.tab === 'orders' ? viewOrders() : viewSettings();
     if (keep && $(keep) && $(keep).type !== 'file') { $(keep).focus(); try { if (pos != null) $(keep).setSelectionRange(pos, pos); } catch (e) {} }
   }
   function arm(key, fn) { if (state.arm !== key) { state.arm = key; render(); } else fn(); }
 
   document.addEventListener('click', function (e) {
     if (!C) return;
-    var t = e.target.closest('[data-tab],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
+    var t = e.target.closest('[data-tab],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
     if (!t || t.disabled) return;
     var d = t.dataset;
     if (d.reload) { state.err = ''; loadProps().then(function () { render(); toast('הרשימה עודכנה'); }).catch(fail); return; }
     if (d.joincopy) { try { navigator.clipboard.writeText(joinUrl()).then(function () { t.textContent = 'הועתק ✓'; }, function () { $('jLink').select(); }); } catch (err) { $('jLink').select(); } return; }
     if (d.joinrotate) { arm('rotate', rotateJoin); return; }
     if (d.memberdel) { arm('member:' + d.memberdel, function () { removeMember(d.memberdel); }); return; }
-    if (d.tab) { state.tab = d.tab; state.edit = null; state.err = ''; state.saved = ''; state.arm = null; state.catEdit = null; state.up = ''; render(); }
+    if (d.ord) { state.ord = d.ord; state.ordDraft = null; state.err = ''; state.saved = ''; render(); window.scrollTo(0, 0); return; }
+    if (d.ordback) { state.ord = null; state.ordDraft = null; state.err = ''; state.saved = ''; render(); return; }
+    if (d.ordall) { state.ordAll = d.ordall === '1'; render(); return; }
+    if (d.ordreload) { loadOrders().then(function () { render(); toast('ההזמנות עודכנו'); }).catch(fail); return; }
+    if (d.ordsave) { saveOrder(); return; }
+    if (d.exadd) { state.ordDraft.extras.push({ label: '', amount: '' }); render(); var l = document.querySelectorAll('[data-exl]'); if (l.length) l[l.length - 1].focus(); return; }
+    if (d.exdel) { state.ordDraft.extras.splice(+d.exdel, 1); render(); return; }
+    if (d.tab) { state.ord = null; state.ordDraft = null; state.tab = d.tab; state.edit = null; state.err = ''; state.saved = ''; state.arm = null; state.catEdit = null; state.up = ''; render(); }
     else if (d.new && items.length >= lim().items) { state.err = 'המסלול הבסיסי כולל עד ' + lim().items + ' פריטים. ' + UPSELL; render(); }
     else if (d.new) { state.edit = 'new'; state.err = ''; state.up = ''; render(); $('fName').focus(); window.scrollTo(0, 0); }
     else if (d.edit) { state.edit = d.edit; state.err = ''; state.arm = null; state.up = ''; render(); window.scrollTo(0, 0); }
@@ -579,7 +680,7 @@
     else if (id === 'catRename') { e.preventDefault(); renameCat(); }
     else if (id === 'setForm') { e.preventDefault(); if (!state.busy) saveSettings(); }
   });
-  document.addEventListener('input', function (e) { if (C && e.target.id === 'aq') { state.q = e.target.value; render(); } });
+  document.addEventListener('input', function (e) { if (!C) return; if (state.tab === 'orders' && ordInput(e)) return; if (e.target.id === 'aq') { state.q = e.target.value; render(); } });
   document.addEventListener('change', function (e) {
     if (!C) return;
     if (e.target.id === 'acat') { state.cat = e.target.value; render(); }
