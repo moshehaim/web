@@ -26,6 +26,7 @@ import { entityPage, detailPage } from './lib/entity-template.js';
 import { fetchDetails, shapeDetails, shabbatTimes, nextShabbat, closedWindows } from './lib/details.js';
 import { isIsraeliDST } from './lib/season.js';
 import { managePage } from './lib/manage-template.js';
+import { newPage } from './lib/new-template.js';
 import { compactHours, listPage, promosPage, realEstatePage, boardPage, lessonsPage, hallsPage, hostingPage, eduPage, parksPage, servicesPage, healthPage, eventsPage, happeningsPage } from './lib/list-template.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -179,7 +180,36 @@ function freshItems(dir, details, detRaw, hrefById) {
   return rows.filter((r) => !seen.has(r.h) && seen.add(r.h)).slice(0, 4);
 }
 
-const writeHome = (raw, dirRaw, lsRaw, moreRaw, synSlugs, detRaw) => {
+/** הנתונים לעמוד השכונה החדש. בלי טלפונים: כל פריט מקשר לעמוד המלא שלו */
+function newPageData(vm, raw, dir, ls, m, details, syns, synSlugs) {
+  const home = `/${HOME}/`;
+  const j = (...a) => a.filter(Boolean).join(' · ');
+  const c = raw.community;
+  const sh = c.latitude ? nextShabbat(c.latitude, c.longitude) : null;
+  const items = (x) => (x?.items || []);
+  const place = (l, fb) => items(l).map((x) => ({ t: x.name, who: x.group, sub: j(x.where, x.field), img: x.img || undefined, h: x.href || fb }));
+  return {
+    name: vm.name, alias: vm.alias, sub: j(vm.alias && vm.alias !== vm.name ? vm.alias : '', vm.city).replace(' · ', ', '),
+    home, cid: COMMUNITY_ID, lat: c.latitude ? +(+c.latitude).toFixed(3) : null, lng: c.longitude ? +(+c.longitude).toFixed(3) : null,
+    shabbat: sh ? { title: sh.title, candle: sh.candle.t, out: sh.havdalah.t, to: `${sh.havdalah.iso}T${sh.havdalah.t}:00`,
+      outLabel: sh.chag ? (sh.havdalah.d === 'מוצאי שבת' ? 'צאת שבת וחג' : 'צאת החג') : 'צאת שבת' } : null,
+    prayers: vm.prayers || [],
+    hoods: vm.hoods.filter((h) => h.current || h.href).map((h) => ({ n: h.name, h: h.current ? `${home}new/` : `${h.href}new/`, cur: h.current || undefined })),
+    promos: items(ls?.promos).filter((x) => x.href).map((x) => ({ t: x.title, who: x.provider || x.kind, sub: x.until, img: x.img || undefined, h: x.href })),
+    pros: items(dir?.pros).map((x) => ({ t: x.name, who: x.group, sub: x.field !== x.group ? x.field : '', img: x.img || undefined, rec: x.rec || 0, h: x.href })),
+    biz: items(dir?.biz).map((x) => ({ t: x.name, who: x.field || x.group, sub: x.where, img: x.img || undefined, h: x.href })),
+    re: items(ls?.realEstate).map((x) => ({ t: j(x.title, x.meta), who: x.kind, sub: x.street, price: x.price, img: x.img || undefined, h: x.href || `${home}realestate/` })),
+    board: items(ls?.board).filter((x) => x.key !== 'gmach').map((x) => ({ skn: x.group, t: x.t, sub: x.sub, tag: x.b, h: x.href || `${home}board/#${x.key}` })),
+    gmach: (details || []).filter((d) => d.boardKey === 'gmach' && d.href).map((d) => ({ t: d.name, who: (d.sections?.find((x) => x.chips)?.chips || []).join(', '), sub: d.where, h: d.href })),
+    syn: (syns || []).map((s) => ({ t: s.name, who: NUSACH[s.prayer_nusach] && s.prayer_nusach !== 'other' ? `נוסח ${NUSACH[s.prayer_nusach]}` : 'בית כנסת', sub: s.address || '', h: synSlugs?.[s.name] ? `/${SECTION}/${synSlugs[s.name]}/` : `/${SECTION}/` })),
+    lessons: items(m?.lessons).map((x) => ({ t: x.t, who: x.group, sub: j(x.sub, x.b), h: x.href || `${home}lessons/` })),
+    edu: place(m?.edu, `${home}education/`), health: place(m?.health, `${home}health/`), services: place(m?.services, `${home}services/`),
+    parks: place(m?.parks, `${home}parks/`), halls: [...place(m?.halls, `${home}halls/`), ...place(m?.hosting, `${home}hosting/`)],
+  };
+}
+
+const writeHome = (raw, dirRaw, lsRaw, moreRaw, synSlugs, detRaw, syns = []) => {
+  const NEW = { ls: null, m: null };
   // "אירועים" מופיע בשורת התחומים רק כשיש אירועים קרובים
   if (moreRaw?.events?.length) HIDDEN_NAV.delete('happenings'); else HIDDEN_NAV.add('happenings');
   // תחומים ריקים בשכונה: לא בשורת התחומים, לא באריחים, noindex ולא ב-sitemap.
@@ -271,7 +301,7 @@ const writeHome = (raw, dirRaw, lsRaw, moreRaw, synSlugs, detRaw) => {
 
   // 3. רשימות — עכשיו, כשלכל פריט יש קישור לעמוד המלא
   if (lsRaw) {
-    const ls = shapeListings(lsRaw, raw.community);
+    const ls = NEW.ls = shapeListings(lsRaw, raw.community);
     [ls.promos, ls.realEstate, ls.board].forEach((x) => link(x.items));
     const o = { base: BASE, home, cid: COMMUNITY_ID };
     write(path.join(HOME, 'promos', 'index.html'), listHtml('promos', promosPage(vm, ls, o)));
@@ -287,7 +317,7 @@ const writeHome = (raw, dirRaw, lsRaw, moreRaw, synSlugs, detRaw) => {
   }
   console.log(`  ${HOME}/pros/ · ${dir.pros.items.length}   ${HOME}/biz/ · ${dir.biz.items.length}`);
   if (moreRaw) {
-    const m = shapeMore(moreRaw, dir, synSlugs || {}, `${home}minyanim/`);
+    const m = NEW.m = shapeMore(moreRaw, dir, synSlugs || {}, `${home}minyanim/`);
     // שיעורים בחיפוש — לפי נושא, רב ובית כנסת
     for (const l of m.lessons.items) addSearch(l.t, 'שיעור', [l.group, l.sub].filter(Boolean).join(' · '), l.href || `${home}lessons/`, 3);
     [m.halls, m.hosting, m.edu, m.parks, m.services, m.health, m.events].forEach((x) => link(x.items));
@@ -298,6 +328,10 @@ const writeHome = (raw, dirRaw, lsRaw, moreRaw, synSlugs, detRaw) => {
     for (const [slug, fn] of Object.entries(pages)) write(path.join(HOME, slug, 'index.html'), listHtml(slug, fn(vm, m, o)));
     console.log(`  lessons · ${m.lessons.items.length}  halls · ${m.halls.items.length}  hosting · ${m.hosting.items.length}  education · ${m.edu.items.length}  parks · ${m.parks.items.length}  services · ${m.services.items.length}  events · ${m.events.items.length}`);
   }
+  // 4. עמוד השכונה החדש (בבדיקה): /<שכונה>/new/ — noindex
+  try {
+    write(path.join(HOME, 'new', 'index.html'), newPage(newPageData(vm, raw, dir, NEW.ls, NEW.m, allDetails, syns, synSlugs), { base: BASE }));
+  } catch (e) { console.error(`  ⚠ ${HOME}/new/ לא נבנה:`, e.message || e); }
   return vm;
 };
 
@@ -440,7 +474,7 @@ async function buildCommunity(db, urls) {
       fetchDetails(db, COMMUNITY_ID)]);
     // slugs של בתי הכנסת — לקישור משיעור לעמוד בית הכנסת
     const synSlugs = Object.fromEntries(syns.map((s) => [s.name, slugs.get(s.id, s.name)]));
-    vm = writeHome(home, dirRaw, lsRaw, moreRaw, synSlugs, detRaw);
+    vm = writeHome(home, dirRaw, lsRaw, moreRaw, synSlugs, detRaw, syns);
   }
   catch (e) { console.error(`  ⚠ ${HOME}/ לא נבנה:`, e.message || e); process.exitCode = 0; }
 
