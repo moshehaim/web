@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" data-bg="white">
+<html lang="he" dir="rtl" data-bg="pale">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,follow">
+<script>try{var b=new URLSearchParams(location.search).get("bg");if(/^(pale|warm|map|white)$/.test(b))document.documentElement.dataset.bg=b}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>נווה יעקב · שכונה</title>
 <meta name="description" content="נווה יעקב: מבצעים, בעלי מקצוע, עסקים, דירות, מודעות, גמ״חים ובתי כנסת מהשכונה.">
@@ -220,6 +221,16 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 18px}footer a{min-height:44px;displ
 
 
 /* ---- clean white background ---- */
+/* ---- page backgrounds (בבדיקה: ?bg=pale|warm|map|white) ---- */
+html[data-bg=pale]{--stone:#eef2f7;--stone2:#e2e8f0;--line:#dde3ec}
+html[data-bg=warm]{--stone:#f5f2ec;--stone2:#ebe6dc;--line:#e4dfd4}
+html[data-bg=map]{--stone:#eef2f7;--stone2:#e2e8f0;--line:#dde3ec}
+html[data-bg=map] body{background-color:#eef2f7;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='360' viewBox='0 0 520 360'%3E%3Cg fill='none' stroke='%23e3e9f2' stroke-width='12' stroke-linecap='round'%3E%3Cpath d='M-10 80 C100 50 180 120 290 90 S470 40 530 70'/%3E%3Cpath d='M-10 270 C110 240 210 300 320 260 S480 230 530 250'/%3E%3Cpath d='M150 -10 C135 110 185 210 160 370'/%3E%3Cpath d='M400 -10 C375 100 425 220 390 370'/%3E%3C/g%3E%3C/svg%3E");background-attachment:fixed}
+html:is([data-bg=pale],[data-bg=warm],[data-bg=map]) .hd,html:is([data-bg=pale],[data-bg=warm],[data-bg=map]) .tabs{background:rgba(255,255,255,.92)}
+html:is([data-bg=pale],[data-bg=warm],[data-bg=map]) .card,html:is([data-bg=pale],[data-bg=warm],[data-bg=map]) .list,html:is([data-bg=pale],[data-bg=warm],[data-bg=map]) .tl{box-shadow:0 0 0 1px var(--line),0 2px 6px -2px rgba(30,40,60,.08)}
+html:is([data-bg=pale],[data-bg=map]) .hero{background:linear-gradient(180deg,#e3ecf8,#eef2f7)}
+html[data-bg=warm] .hero{background:linear-gradient(180deg,#e9f0fa,#f5f2ec)}
+footer{background:#fff}
 html[data-bg=white]{--stone:#ffffff;--stone2:#f1f1ee}
 html[data-bg=white] body{background:#fff}
 html[data-bg=white] .card,html[data-bg=white] .list,html[data-bg=white] .tl{box-shadow:0 0 0 1px var(--line),0 1px 3px rgba(0,0,0,.04)}
