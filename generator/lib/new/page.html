@@ -124,7 +124,17 @@ main{padding-block:22px 120px}
 @media (hover:hover) and (pointer:fine){.card:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #d2cfc6,0 14px 28px rgba(0,0,0,.09)}.card:hover .pic img{transform:scale(1.03)}}
 .card:active{transform:scale(.985)}
 .pic{position:relative;overflow:hidden;background:var(--stone2)}
-.pic img{width:100%;height:100%;object-fit:cover;transition:transform 400ms var(--ease)}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 400ms var(--ease)}
+/* no picture: a tinted tile in the category colour with its icon (also shown if a picture fails to load) */
+.pic{background:color-mix(in srgb,var(--pc) 10%,#fff)}
+.ph-ic{position:absolute;inset:0;display:grid;place-items:center;color:color-mix(in srgb,var(--pc) 70%,#fff);background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--pc) 16%,#fff),transparent 62%)}
+.ph-ic svg{width:34%;height:34%;max-width:72px;max-height:72px;stroke-width:1.5}
+.row .av-ph{display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 12%,#fff);color:var(--pc)}
+.row .av-ph svg{width:21px;height:21px}
+.card.txt{background:color-mix(in srgb,var(--pc) 8%,#fff);box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 25%,#fff);padding:18px;gap:10px;min-height:170px;justify-content:space-between}
+.card.txt .tg{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--pc);color:#fff}
+.card.txt .tg svg{width:22px;height:22px}
+.more-h{font-size:1.2rem;margin:28px 0 10px}
 .r45{aspect-ratio:4/5}.r11{aspect-ratio:1}.r43{aspect-ratio:4/3}
 .cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:3px}
 .cb b{font-weight:700;font-size:16.5px;line-height:1.3}
@@ -367,14 +377,18 @@ function go(k,fromKey){tab=k;history.replaceState(null,'','#'+k);document.queryS
 /* ---------- pieces ---------- */
 const plate=(k,text,sm=true)=>`<span class="plate ${sm?'sm':''}" data-k="${k}">${esc(text)}</span>`;
 const ar=svg('arrow',18);
-const img=(x,cls='')=>x.img?`<img${cls?` class="${cls}"`:''} src="${esc(x.img)}" alt="${cls?'':esc(x.t)}" loading="lazy" decoding="async">`:'';
+const ICON={promos:'tag',pros:'wrench',biz:'store',re:'key',board:'brief',gmach:'heart',pray:'clock',edu:'school',health:'health',services:'civic',parks:'tree',halls:'hall'};
+const ph=k=>`<span class="ph-ic" aria-hidden="true">${svg(ICON[k]||'star',40,1.5)}</span>`;
+const fail=`onerror="this.remove()"`;
+const img=(x,cls='')=>x.img?`<img${cls?` class="${cls}"`:''} src="${esc(x.img)}" alt="${cls?'':esc(x.t)}" loading="lazy" decoding="async" ${fail}>`:'';
+const avatar=x=>`<span class="av av-ph" aria-hidden="true">${svg(ICON[x.k]||'star',21,1.8)}</span>`;
 const C={
-  promos:x=>x.img?`<a class="card" href="${esc(x.h)}" data-k="promos"><span class="pic r45">${img(x)}</span><span class="cb"><span class="who">${esc(x.who)}</span><b>${esc(x.t)}</b><small>${esc(x.sub||'')}</small></span></a>`
-    :`<a class="card txt" href="${esc(x.h)}" data-k="promos"><span class="cb" style="padding:0"><span class="who">${esc(x.who)}</span><b style="font-size:18px">${esc(x.t)}</b><small>${esc(x.sub||'')}</small></span></a>`,
-  pros:x=>`<a class="card" href="${esc(x.h)}" data-k="pros"><span class="pic r11">${x.img?img(x):`<span aria-hidden="true" style="display:grid;place-items:center;height:100%;color:var(--pc);font-family:var(--display);font-size:2.4rem">${esc(x.t.trim()[0]||'')}</span>`}${x.rec?`<span class="hearts" aria-label="${x.rec} המלצות">${svg('heart',14)}${x.rec}</span>`:''}</span><span class="cb"><b>${esc(x.t)}</b><span class="who">${esc(x.who)}</span></span></a>`,
-  re:x=>`<a class="card" href="${esc(x.h)}" data-k="re"><span class="pic r43">${img(x)}<span class="on-pic">${plate('re',x.who)}</span>${x.price?`<span class="price tnum">${esc(x.price)}</span>`:''}</span><span class="cb"><b>${esc(x.t)}</b><small>${esc(x.sub||'')}</small></span></a>`,
+  promos:x=>x.img?`<a class="card" href="${esc(x.h)}" data-k="promos"><span class="pic r45">${ph('promos')}${img(x)}</span><span class="cb"><span class="who">${esc(x.who)}</span><b>${esc(x.t)}</b><small>${esc(x.sub||'')}</small></span></a>`
+    :`<a class="card txt" href="${esc(x.h)}" data-k="promos"><span class="tg" aria-hidden="true">${svg('tag',22,2)}</span><span class="cb" style="padding:0"><span class="who">${esc(x.who)}</span><b style="font-size:19px">${esc(x.t)}</b><small>${esc(x.sub||'')}</small></span></a>`,
+  pros:x=>`<a class="card" href="${esc(x.h)}" data-k="pros"><span class="pic r11">${ph('pros')}${img(x)}${x.rec?`<span class="hearts" aria-label="${x.rec} המלצות">${svg('heart',14)}${x.rec}</span>`:''}</span><span class="cb"><b>${esc(x.t)}</b><span class="who">${esc(x.who)}</span></span></a>`,
+  re:x=>`<a class="card" href="${esc(x.h)}" data-k="re"><span class="pic r43">${ph('re')}${img(x)}<span class="on-pic">${plate('re',x.who)}</span>${x.price?`<span class="price tnum">${esc(x.price)}</span>`:''}</span><span class="cb"><b>${esc(x.t)}</b><small>${esc(x.sub||'')}</small></span></a>`,
 };
-const ROW=x=>`<a class="row" href="${esc(x.h)}" data-k="${x.k}">${img(x,'av')}<span class="t"><b>${esc(x.t)}</b><small>${esc([x.k==='board'?'':x.who,x.sub].filter(Boolean).join(' · '))}</small></span>${x.tag?`<span class="tag">${esc(x.tag)}</span>`:''}</a>`;
+const ROW=x=>`<a class="row" href="${esc(x.h)}" data-k="${x.k}">${x.img?img(x,'av'):avatar(x)}<span class="t"><b>${esc(x.t)}</b><small>${esc([x.k==='board'?'':x.who,x.sub].filter(Boolean).join(' · '))}</small></span>${x.tag?`<span class="tag">${esc(x.tag)}</span>`:''}</a>`;
 const filters=(k,opts)=>opts.length>1?`<div class="filters" role="group" aria-label="סינון">${[['','הכל'],...opts].map(([v,n])=>`<button class="f" type="button" data-f="${k}" data-v="${esc(v)}" aria-pressed="${(flt[k]||'')===v}">${esc(n)}</button>`).join('')}</div>`:'';
 const types=(l,key='who',max=8)=>{const c={};l.forEach(x=>{const v=x[key];if(v)c[v]=(c[v]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,max).map(([v])=>[v,v])};
 /* "הוספה" leads to the same forms as the rest of the site (js/auth.js) */
@@ -403,7 +417,8 @@ function render(){
   if(tab==='promos'){const l=byImg(DB.promos);
     h=head('promos','מבצעים בשכונה')+`<div class="grid">${l.slice(0,3).map(C.promos).join('')}${AD}${l.slice(3).map(C.promos).join('')}</div>`;}
   if(tab==='pros'){const l=DB.pros.filter(x=>!flt.pros||x.who===flt.pros).sort((a,b)=>(!!b.img)-(!!a.img)||(b.rec||0)-(a.rec||0));
-    h=head('pros','בעלי מקצוע מהשכונה',filters('pros',types(DB.pros)))+(l.length?`<div class="grid g5">${l.map(C.pros).join('')}</div>`:cols2(l));}
+    const wi=l.filter(x=>x.img),ni=l.filter(x=>!x.img);
+    h=head('pros','בעלי מקצוע מהשכונה',filters('pros',types(DB.pros)))+(wi.length?`<div class="grid g5">${wi.map(C.pros).join('')}</div>`:'')+(ni.length?(wi.length?`<h3 class="more-h">עוד בעלי מקצוע</h3>`:'')+cols2(ni):(wi.length?'':cols2([])));}
   if(tab==='biz'){const l=DB.biz.filter(x=>!flt.biz||x.who===flt.biz);
     h=head('biz','עסקים בשכונה',filters('biz',types(DB.biz)))+cols2(l);}
   if(tab==='re'){const l=DB.re.filter(x=>!flt.re||x.who===flt.re);
