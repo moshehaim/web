@@ -181,7 +181,7 @@ function freshItems(dir, details, detRaw, hrefById) {
 }
 
 /** הנתונים לעמוד השכונה החדש. בלי טלפונים: כל פריט מקשר לעמוד המלא שלו */
-function newPageData(vm, raw, dir, ls, m, details, syns, synSlugs) {
+function newPageData(vm, raw, dir, ls, m, details, syns, synSlugs, fresh = []) {
   const home = `/${HOME}/`;
   const j = (...a) => a.filter(Boolean).join(' · ');
   const c = raw.community;
@@ -194,6 +194,7 @@ function newPageData(vm, raw, dir, ls, m, details, syns, synSlugs) {
     shabbat: sh ? { title: sh.title, candle: sh.candle.t, out: sh.havdalah.t, to: `${sh.havdalah.iso}T${sh.havdalah.t}:00`,
       outLabel: sh.chag ? (sh.havdalah.d === 'מוצאי שבת' ? 'צאת שבת וחג' : 'צאת החג') : 'צאת שבת' } : null,
     prayers: vm.prayers || [],
+    fresh: fresh.map((r) => ({ k: r.k, t: r.n, img: r.img || undefined, h: r.h })),
     hoods: vm.hoods.filter((h) => h.current || h.href).map((h) => ({ n: h.name, h: h.current ? `${home}new/` : `${h.href}new/`, cur: h.current || undefined })),
     promos: items(ls?.promos).filter((x) => x.href).map((x) => ({ t: x.title, who: x.provider || x.kind, sub: x.until, img: x.img || undefined, h: x.href })),
     pros: items(dir?.pros).map((x) => ({ t: x.name, who: x.group, sub: x.field !== x.group ? x.field : '', img: x.img || undefined, rec: x.rec || 0, h: x.href })),
@@ -209,7 +210,7 @@ function newPageData(vm, raw, dir, ls, m, details, syns, synSlugs) {
 }
 
 const writeHome = (raw, dirRaw, lsRaw, moreRaw, synSlugs, detRaw, syns = []) => {
-  const NEW = { ls: null, m: null };
+  const NEW = { ls: null, m: null, fresh: [] };
   // "אירועים" מופיע בשורת התחומים רק כשיש אירועים קרובים
   if (moreRaw?.events?.length) HIDDEN_NAV.delete('happenings'); else HIDDEN_NAV.add('happenings');
   // תחומים ריקים בשכונה: לא בשורת התחומים, לא באריחים, noindex ולא ב-sitemap.
@@ -291,7 +292,7 @@ const writeHome = (raw, dirRaw, lsRaw, moreRaw, synSlugs, detRaw, syns = []) => 
   addSearch('שיעורי תורה', 'תחום', '', `${home}lessons/`, 1); addSearch('אירוח', 'תחום', '', `${home}halls/`, 1); addSearch('קופונים', 'תחום', '', `${home}promos/#coupons`, 1);
   // 0. עמוד הבית — אחרי שלכל ישות יש קישור (בשביל "חדש בשכונה")
   const shabbat = raw.community.latitude ? nextShabbat(raw.community.latitude, raw.community.longitude) : null;
-  write(path.join(HOME, 'index.html'), homePage(vm, { base: BASE, path: home, shabbat, fresh: dir ? freshItems(dir, allDetails, detRaw, hrefById) : [], discover: discoverItems(allDetails) }));
+  write(path.join(HOME, 'index.html'), homePage(vm, { base: BASE, path: home, shabbat, fresh: (NEW.fresh = dir ? freshItems(dir, allDetails, detRaw, hrefById) : []), discover: discoverItems(allDetails) }));
   // ניהול העסק (שלד; הלוגיקה ב-/js/manage.js) — noindex, לא ב-sitemap. עמוד אחד לכל האתר
   if (PRIMARY) write(path.join('my-business', 'index.html'), managePage(vm, { base: BASE, home }));
   // קטלוגים שסגורים בשבתות ובחגים קוראים מכאן את זמני הסגירה (ראו catalog/catalog.js)
@@ -330,7 +331,7 @@ const writeHome = (raw, dirRaw, lsRaw, moreRaw, synSlugs, detRaw, syns = []) => 
   }
   // 4. עמוד השכונה החדש (בבדיקה): /<שכונה>/new/ — noindex
   try {
-    write(path.join(HOME, 'new', 'index.html'), newPage(newPageData(vm, raw, dir, NEW.ls, NEW.m, allDetails, syns, synSlugs), { base: BASE }));
+    write(path.join(HOME, 'new', 'index.html'), newPage(newPageData(vm, raw, dir, NEW.ls, NEW.m, allDetails, syns, synSlugs, NEW.fresh), { base: BASE }));
   } catch (e) { console.error(`  ⚠ ${HOME}/new/ לא נבנה:`, e.message || e); }
   return vm;
 };

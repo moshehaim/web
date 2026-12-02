@@ -225,6 +225,30 @@ html[data-bg=white] body{background:#fff}
 html[data-bg=white] .card,html[data-bg=white] .list,html[data-bg=white] .tl{box-shadow:0 0 0 1px var(--line),0 1px 3px rgba(0,0,0,.04)}
 html[data-bg=white] .hd,html[data-bg=white] .tabs{background:rgba(255,255,255,.9)}
 
+/* ---- head of the page: a street sign on a pale map ---- */
+.hero{position:relative;background:linear-gradient(180deg,#e9f0fa,#f6f9fd);border-bottom:1px solid #dbe5f2;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.9;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='260' viewBox='0 0 420 260'%3E%3Cg fill='none' stroke='%23d2deef' stroke-width='10' stroke-linecap='round'%3E%3Cpath d='M-10 60 C80 40 140 90 230 70 S380 30 430 50'/%3E%3Cpath d='M-10 190 C90 170 170 210 260 185 S390 160 430 175'/%3E%3Cpath d='M120 -10 C110 80 150 150 130 270'/%3E%3Cpath d='M320 -10 C300 70 340 160 310 270'/%3E%3C/g%3E%3Cg fill='none' stroke='%23e1e9f5' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M20 120 C120 130 200 110 300 125 S400 120 430 118'/%3E%3Cpath d='M220 -10 C230 60 205 140 225 270'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-image:linear-gradient(to left,transparent 25%,#000 75%);mask-image:linear-gradient(to left,transparent 25%,#000 75%)}
+.hero .top{position:relative;padding-block:34px 30px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'who day' 'fresh day';align-items:start;gap:0 40px}
+.hero .who{grid-area:who}.hero .day{grid-area:day;align-self:center}.hero .fresh{grid-area:fresh}
+.sign{display:inline-block;background:var(--sign);color:#fff;border-radius:16px;padding:10px 26px 14px;box-shadow:inset 0 0 0 3px var(--sign),inset 0 0 0 5.5px rgba(255,255,255,.95),0 10px 24px -10px rgba(23,61,122,.45)}
+.sign h1{color:#fff}
+.hero .sub{color:var(--ink2);margin-top:10px}
+.fresh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.fresh>span{font-weight:700;font-size:15px;color:var(--ink2)}
+.fc{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:260px;padding:5px 14px 5px 6px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px #d6e0ee;font-size:15px;font-weight:600;transition:box-shadow 160ms ease}
+.fc:hover{box-shadow:0 0 0 1.5px var(--pc)}
+.fc img,.fc i{width:32px;height:32px;border-radius:50%;flex:none;object-fit:cover;background:var(--pc);display:grid;place-items:center;color:#fff}
+.fc i svg{width:17px;height:17px}
+.fc b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day{background:#fff;border-radius:18px;padding:16px 20px;box-shadow:0 0 0 1px #d6e0ee,0 8px 24px -14px rgba(23,61,122,.35);min-width:min(340px,100%)}
+.day .wx{box-shadow:none;background:#eef3fa;margin-top:10px}
+/* overview boxes carry their colour */
+.mini section{background:color-mix(in srgb,var(--pc) 7%,#fff);border-radius:calc(var(--r) + 4px);padding:12px 12px 14px;box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 22%,#fff)}
+.mini section .list{box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 16%,#fff)}
+.mini h3{padding:2px 4px 4px}
+
 @media (max-width:1080px){.mini{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.g5{grid-template-columns:repeat(4,minmax(0,1fr))}.acts .lbl{display:none}}
 @media (max-width:760px){
   .wrap{padding-inline:14px}
@@ -235,8 +259,9 @@ html[data-bg=white] .hd,html[data-bg=white] .tabs{background:rgba(255,255,255,.9
   .q label{height:44px;padding:0 12px}
   .res{top:50px}
   .acts .b-sign{display:none}.acts .b-post{padding:0 14px}
-  .top{padding-block:18px 14px;gap:12px;flex-wrap:nowrap}.top h1{font-size:clamp(1.8rem,8.5vw,2.4rem)}.top .sub{font-size:15px;margin-top:4px}
-  .day{flex:0 1 52%;font-size:13.5px;line-height:1.35}.day .d1{font-size:1.05rem;line-height:1.25}.wx{padding:4px 8px;gap:6px;font-size:13.5px}.wx b{font-size:1.1rem}.wx svg{width:20px;height:20px}
+  .hero .top{padding-block:18px 16px;gap:0 12px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:'who day' 'fresh fresh'}.hero .day{align-self:start}.sign{padding:6px 14px 9px;border-radius:12px}.day{padding:10px 12px;min-width:0}
+  .fresh{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding-inline:14px;scrollbar-width:none}.fresh>span{display:none}.fc{flex:none;max-width:200px}.hero::before{-webkit-mask-image:none;mask-image:none;opacity:.6}.top h1{font-size:clamp(1.8rem,8.5vw,2.4rem)}.top .sub{font-size:15px;margin-top:4px}
+  .day{font-size:13.5px;line-height:1.35}.day .d1{font-size:1.05rem;line-height:1.25}.wx{padding:4px 8px;gap:6px;font-size:13.5px}.wx b{font-size:1.1rem}.wx svg{width:20px;height:20px}
   .grid,.grid.g5{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .cols{grid-template-columns:1fr}.mini{grid-template-columns:1fr}
   .cb{padding:10px 11px 12px}.cb b{font-size:15.5px}
@@ -258,10 +283,11 @@ html[data-bg=white] .hd,html[data-bg=white] .tabs{background:rgba(255,255,255,.9
   <div class="acts"><a class="btn b-ghost" id="acct" href="/app/" aria-label="התחברות"><span id="i-us"></span><span class="lbl">התחברות</span></a><a class="btn b-post" href="/app/" id="postbtn" data-post="pick" data-c="__CID__"><span id="i-pl"></span>פרסום</a><a class="btn b-sign" href="/s/">הורדת האפליקציה</a></div>
 </div></header>
 
-<section class="wrap top" aria-labelledby="h-hood">
-  <div><h1 id="h-hood">__NAME__</h1><p class="sub">__SUB__</p></div>
+<section class="hero" aria-labelledby="h-hood"><div class="wrap top">
+  <div class="who"><span class="sign"><h1 id="h-hood">__NAME__</h1></span><p class="sub">__SUB__</p></div>
+  <div class="fresh" id="fresh" hidden></div>
   <aside class="day" aria-label="היום בשכונה"><p class="d1" id="hdate"></p><p class="d2" id="gdate"></p><p class="d3" id="shab"></p><p class="wx" id="wx" hidden></p></aside>
-</section>
+</div></section>
 
 <nav class="tabs" aria-label="תחומים"><div class="wrap" role="tablist" id="tabs" aria-label="תחומים בשכונה"></div></nav>
 <main class="wrap" id="main" tabindex="-1"></main>
@@ -308,6 +334,10 @@ const flt={};
  if(D.lat)fetch(`https://api.open-meteo.com/v1/forecast?latitude=${D.lat}&longitude=${D.lng}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FJerusalem&forecast_days=1`)
   .then(r=>r.ok?r.json():null).then(j=>{if(j&&j.current)show(j.current.temperature_2m,fromCode(j.current.weather_code),j.daily.temperature_2m_max[0],j.daily.temperature_2m_min[0],j.daily.precipitation_probability_max[0]);}).catch(()=>{});}
 
+/* ---------- recently added ---------- */
+{const KK={'מבצע':['promos','tag'],'עסק':['biz','store'],'בעל מקצוע':['pros','wrench'],'נדל״ן':['re','key'],'גמ״ח':['gmach','heart']};
+ const l=(D.fresh||[]).slice(0,4);if(l.length){const f=$('fresh');
+  f.innerHTML=`<span>נוסף לאחרונה:</span>`+l.map(x=>{const [k,i]=KK[x.k]||['board','brief'];return `<a class="fc" href="${esc(x.h)}" data-k="${k}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:`<i>${svg(i,17,2)}</i>`}<b>${esc(x.t)}</b><span class="sr"> (${esc(x.k)})</span></a>`}).join('');f.hidden=false;}}
 /* ---------- tabs (arrow keys move between them) ---------- */
 $('tabs').innerHTML=TABS.map(([k,n,i])=>`<button class="plate tab" role="tab" type="button" data-k="${k}" id="t-${k}" aria-controls="main" aria-selected="${k===tab}" tabindex="${k===tab?0:-1}">${svg(i,17,2)}${n}</button>`).join('');
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)go(b.dataset.k)});
