@@ -260,6 +260,9 @@ html[data-bg=white] .hd,html[data-bg=white] .tabs{background:rgba(255,255,255,.9
 .mini section .list{box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 16%,#fff)}
 .mini h3{padding:2px 4px 4px}
 
+.xw{display:none!important}
+/* wide screens: use the width instead of empty margins */
+@media (min-width:1500px){.wrap{max-width:1560px;padding-inline:40px}.grid{grid-template-columns:repeat(5,minmax(0,1fr))}.grid.g5{grid-template-columns:repeat(6,minmax(0,1fr))}.xw{display:flex!important}.mini{gap:20px}}
 @media (max-width:1080px){.mini{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.g5{grid-template-columns:repeat(4,minmax(0,1fr))}.acts .lbl{display:none}}
 @media (max-width:760px){
   .wrap{padding-inline:14px}
@@ -467,9 +470,9 @@ function render(){
   if(tab==='all'){
     const pros=[...DB.pros].sort((a,b)=>(!!b.img)-(!!a.img)||(b.rec||0)-(a.rec||0));
     h=`<h2 class="sr">הכל בשכונה</h2><div class="ov">
-    <section class="sec">${secHead('promos','מבצעים')}<div class="grid">${byImg(DB.promos).slice(0,3).map(C.promos).join('')}${AD}</div></section>
-    ${pros.length?`<section class="sec">${secHead('pros','בעלי מקצוע')}<div class="grid g5">${pros.slice(0,5).map(C.pros).join('')}</div></section>`:''}
-    ${DB.re.length?`<section class="sec">${secHead('re','דירות')}<div class="grid">${DB.re.slice(0,4).map(C.re).join('')}</div></section>`:''}
+    <section class="sec">${secHead('promos','מבצעים')}<div class="grid">${byImg(DB.promos).slice(0,4).map((x,i)=>i===3?C.promos(x).replace('<a class="card','<a class="xw card'):C.promos(x)).join('')}${AD}</div></section>
+    ${pros.length?`<section class="sec">${secHead('pros','בעלי מקצוע')}<div class="grid g5">${pros.slice(0,6).map((x,i)=>i===5?C.pros(x).replace('<a class="card','<a class="xw card'):C.pros(x)).join('')}</div></section>`:''}
+    ${DB.re.length?`<section class="sec">${secHead('re','דירות')}<div class="grid">${DB.re.slice(0,5).map((x,i)=>i===4?C.re(x).replace('<a class="card','<a class="xw card'):C.re(x)).join('')}</div></section>`:''}
     <div class="mini">${miniBox('biz','עסקים',byImg(DB.biz))}${miniBox('board','לוח השכונה',DB.board)}${miniBox('gmach','גמ״חים',DB.gmach)}</div>
     <div class="mini">${miniBox('pray','שיעורים',DB.lessons)}${miniBox('edu','גנים ובתי ספר',DB.edu.filter(x=>/בית ספר|מעון/.test(x.who)).concat(DB.edu.filter(x=>!/בית ספר|מעון/.test(x.who))))}${miniBox('health','בריאות',DB.health)}</div>
     <div class="mini">${miniBox('services','שירותי קהילה',DB.services)}${miniBox('parks','גני משחקים',byImg(DB.parks))}${miniBox('halls','אולמות ואירוח',DB.halls)}</div>
