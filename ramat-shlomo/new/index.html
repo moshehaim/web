@@ -78,7 +78,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:-.005em;text-
 .res .th{width:40px;height:40px;border-radius:9px;object-fit:cover;flex:none;background:var(--stone2)}
 
 /* top: the neighbourhood */
-.top{padding-block:30px 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
+.top{padding-block:30px 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
 .day{text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:15.5px;color:var(--muted)}
 .day .d1{font-family:var(--display);font-size:1.25rem;color:var(--ink)}
 .day .d3{color:var(--ink2)}
@@ -86,7 +86,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:-.005em;text-
 .wx{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:6px 12px 6px 10px;border-radius:12px;background:var(--paper);box-shadow:0 0 0 1px var(--line);color:var(--ink2)}
 .wx b{font-family:var(--display);font-weight:400;font-size:1.35rem;color:var(--ink)}
 .wx svg{width:26px;height:26px;color:var(--sign)}
-.top h1{font-size:clamp(2.6rem,5vw,4rem);line-height:1}
+.top h1{font-size:clamp(2.6rem,5vw,4rem);line-height:1}.top>div{min-width:0}
 .top .sub{color:var(--muted);font-size:17px;margin-top:6px}
 .now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .nw{background:var(--paper);border-radius:var(--r);box-shadow:0 0 0 1px var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:2px;transition:transform 200ms var(--ease),box-shadow 200ms var(--ease)}
@@ -235,7 +235,8 @@ html[data-bg=white] .hd,html[data-bg=white] .tabs{background:rgba(255,255,255,.9
   .q label{height:44px;padding:0 12px}
   .res{top:50px}
   .acts .b-sign{display:none}.acts .b-post{padding:0 14px}
-  .top{padding-block:20px 16px;gap:14px}.day{align-items:flex-start;text-align:start}
+  .top{padding-block:18px 14px;gap:12px;flex-wrap:nowrap}.top h1{font-size:clamp(1.8rem,8.5vw,2.4rem)}.top .sub{font-size:15px;margin-top:4px}
+  .day{flex:0 1 52%;font-size:13.5px;line-height:1.35}.day .d1{font-size:1.05rem;line-height:1.25}.wx{padding:4px 8px;gap:6px;font-size:13.5px}.wx b{font-size:1.1rem}.wx svg{width:20px;height:20px}
   .grid,.grid.g5{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .cols{grid-template-columns:1fr}.mini{grid-template-columns:1fr}
   .cb{padding:10px 11px 12px}.cb b{font-size:15.5px}
