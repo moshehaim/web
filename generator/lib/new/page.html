@@ -270,6 +270,24 @@ html[data-bg=white] .hd,html[data-bg=white] .tabs{background:rgba(255,255,255,.9
 .mini section .list{box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 16%,#fff)}
 .mini h3{padding:2px 4px 4px}
 
+/* people and businesses: compact directory cards, small picture beside the text */
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pc{display:flex;align-items:center;gap:14px;background:var(--paper);border-radius:var(--r);padding:12px 14px;box-shadow:0 0 0 1px var(--line);min-height:88px;transition:box-shadow 160ms ease,transform 160ms var(--ease)}
+@media (hover:hover) and (pointer:fine){.pc:hover{box-shadow:0 0 0 1.5px var(--pc),0 8px 18px -10px rgba(0,0,0,.18);transform:translateY(-1px)}}
+.pc .pi{position:relative;width:64px;height:64px;flex:none;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--pc) 10%,#fff)}
+.pc[data-k=pros] .pi{border-radius:50%}
+.pc .pi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pc .pi .ph-ic svg{width:28px;height:28px}
+.pc .t{min-width:0;display:flex;flex-direction:column;gap:2px}
+.pc b{font-size:17px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .who{color:var(--pc);font-weight:700;font-size:14.5px}
+.pc small{color:var(--ink2);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .rec{margin-inline-start:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:3px;color:#c4302b;font-weight:700;font-size:14px}
+.pc .rec svg{width:14px;height:14px;fill:currentColor}
+@media (min-width:1500px){.pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1080px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.ov .pgrid .pc:nth-child(n+5){display:none}.pgrid{grid-template-columns:1fr;gap:8px}.pc{min-height:76px;padding:10px 12px}.pc .pi{width:56px;height:56px}}
+
 .xw{display:none!important}
 /* wide screens: use the width instead of empty margins */
 @media (min-width:1500px){.wrap{max-width:1560px;padding-inline:40px}.grid{grid-template-columns:repeat(5,minmax(0,1fr))}.grid.g5{grid-template-columns:repeat(6,minmax(0,1fr))}.xw{display:flex!important}.mini{gap:20px}}
@@ -385,7 +403,7 @@ const avatar=x=>`<span class="av av-ph" aria-hidden="true">${svg(ICON[x.k]||'sta
 const C={
   promos:x=>x.img?`<a class="card" href="${esc(x.h)}" data-k="promos"><span class="pic r45">${ph('promos')}${img(x)}</span><span class="cb"><span class="who">${esc(x.who)}</span><b>${esc(x.t)}</b><small>${esc(x.sub||'')}</small></span></a>`
     :`<a class="card txt" href="${esc(x.h)}" data-k="promos"><span class="tg" aria-hidden="true">${svg('tag',22,2)}</span><span class="cb" style="padding:0"><span class="who">${esc(x.who)}</span><b style="font-size:19px">${esc(x.t)}</b><small>${esc(x.sub||'')}</small></span></a>`,
-  pros:x=>`<a class="card" href="${esc(x.h)}" data-k="pros"><span class="pic r11">${ph('pros')}${img(x)}${x.rec?`<span class="hearts" aria-label="${x.rec} המלצות">${svg('heart',14)}${x.rec}</span>`:''}</span><span class="cb"><b>${esc(x.t)}</b><span class="who">${esc(x.who)}</span></span></a>`,
+  pros:x=>`<a class="pc" href="${esc(x.h)}" data-k="${x.k||'pros'}"><span class="pi">${ph(x.k||'pros')}${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" decoding="async" ${fail}>`:''}</span><span class="t"><b>${esc(x.t)}</b><span class="who">${esc(x.who||'')}</span>${x.sub?`<small>${esc(x.sub)}</small>`:''}</span>${x.rec?`<span class="rec" aria-label="${x.rec} המלצות">${svg('heart',14)}${x.rec}</span>`:''}</a>`,
   re:x=>`<a class="card" href="${esc(x.h)}" data-k="re"><span class="pic r43">${ph('re')}${img(x)}<span class="on-pic">${plate('re',x.who)}</span>${x.price?`<span class="price tnum">${esc(x.price)}</span>`:''}</span><span class="cb"><b>${esc(x.t)}</b><small>${esc(x.sub||'')}</small></span></a>`,
 };
 const ROW=x=>`<a class="row" href="${esc(x.h)}" data-k="${x.k}">${x.img?img(x,'av'):avatar(x)}<span class="t"><b>${esc(x.t)}</b><small>${esc([x.k==='board'?'':x.who,x.sub].filter(Boolean).join(' · '))}</small></span>${x.tag?`<span class="tag">${esc(x.tag)}</span>`:''}</a>`;
@@ -408,7 +426,7 @@ function render(){
     const pros=[...DB.pros].sort((a,b)=>(!!b.img)-(!!a.img)||(b.rec||0)-(a.rec||0));
     h=`<h2 class="sr">הכל בשכונה</h2><div class="ov">
     <section class="sec">${secHead('promos','מבצעים')}<div class="grid">${byImg(DB.promos).slice(0,4).map((x,i)=>i===3?C.promos(x).replace('<a class="card','<a class="xw card'):C.promos(x)).join('')}${AD}</div></section>
-    ${pros.length?`<section class="sec">${secHead('pros','בעלי מקצוע')}<div class="grid g5">${pros.slice(0,6).map((x,i)=>i===5?C.pros(x).replace('<a class="card','<a class="xw card'):C.pros(x)).join('')}</div></section>`:''}
+    ${pros.length?`<section class="sec">${secHead('pros','בעלי מקצוע')}<div class="pgrid">${pros.slice(0,6).map(C.pros).join('')}</div></section>`:''}
     ${DB.re.length?`<section class="sec">${secHead('re','דירות')}<div class="grid">${DB.re.slice(0,5).map((x,i)=>i===4?C.re(x).replace('<a class="card','<a class="xw card'):C.re(x)).join('')}</div></section>`:''}
     <div class="mini">${miniBox('biz','עסקים',byImg(DB.biz))}${miniBox('board','לוח השכונה',DB.board)}${miniBox('gmach','גמ״חים',DB.gmach)}</div>
     <div class="mini">${miniBox('pray','שיעורים',DB.lessons)}${miniBox('edu','גנים ובתי ספר',DB.edu.filter(x=>/בית ספר|מעון/.test(x.who)).concat(DB.edu.filter(x=>!/בית ספר|מעון/.test(x.who))))}${miniBox('health','בריאות',DB.health)}</div>
@@ -417,10 +435,9 @@ function render(){
   if(tab==='promos'){const l=byImg(DB.promos);
     h=head('promos','מבצעים בשכונה')+`<div class="grid">${l.slice(0,3).map(C.promos).join('')}${AD}${l.slice(3).map(C.promos).join('')}</div>`;}
   if(tab==='pros'){const l=DB.pros.filter(x=>!flt.pros||x.who===flt.pros).sort((a,b)=>(!!b.img)-(!!a.img)||(b.rec||0)-(a.rec||0));
-    const wi=l.filter(x=>x.img),ni=l.filter(x=>!x.img);
-    h=head('pros','בעלי מקצוע מהשכונה',filters('pros',types(DB.pros)))+(wi.length?`<div class="grid g5">${wi.map(C.pros).join('')}</div>`:'')+(ni.length?(wi.length?`<h3 class="more-h">עוד בעלי מקצוע</h3>`:'')+cols2(ni):(wi.length?'':cols2([])));}
+    h=head('pros','בעלי מקצוע מהשכונה',filters('pros',types(DB.pros)))+(l.length?`<div class="pgrid">${l.map(C.pros).join('')}</div>`:cols2(l));}
   if(tab==='biz'){const l=DB.biz.filter(x=>!flt.biz||x.who===flt.biz);
-    h=head('biz','עסקים בשכונה',filters('biz',types(DB.biz)))+cols2(l);}
+    h=head('biz','עסקים בשכונה',filters('biz',types(DB.biz)))+(l.length?`<div class="pgrid">${l.map(C.pros).join('')}</div>`:cols2(l));}
   if(tab==='re'){const l=DB.re.filter(x=>!flt.re||x.who===flt.re);
     h=head('re','דירות בשכונה',filters('re',[['למכירה','למכירה'],['להשכרה','להשכרה']]))+(l.length?`<div class="grid">${l.map(C.re).join('')}</div>`:`<p class="empty">אין כרגע דירות ${esc(flt.re||'')} ב${esc(D.name)}.</p>`);}
   if(tab==='board'){const subs=[...new Set(DB.board.map(x=>x.skn))];
