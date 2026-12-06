@@ -279,7 +279,7 @@ html[data-bg=white] .hd,html[data-bg=white] .tabs{background:rgba(255,255,255,.9
 .hero::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.9;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='260' viewBox='0 0 420 260'%3E%3Cg fill='none' stroke='%23d2deef' stroke-width='10' stroke-linecap='round'%3E%3Cpath d='M-10 60 C80 40 140 90 230 70 S380 30 430 50'/%3E%3Cpath d='M-10 190 C90 170 170 210 260 185 S390 160 430 175'/%3E%3Cpath d='M120 -10 C110 80 150 150 130 270'/%3E%3Cpath d='M320 -10 C300 70 340 160 310 270'/%3E%3C/g%3E%3Cg fill='none' stroke='%23e1e9f5' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M20 120 C120 130 200 110 300 125 S400 120 430 118'/%3E%3Cpath d='M220 -10 C230 60 205 140 225 270'/%3E%3C/g%3E%3C/svg%3E");
   -webkit-mask-image:linear-gradient(to left,transparent 25%,#000 75%);mask-image:linear-gradient(to left,transparent 25%,#000 75%)}
-.hero .top{position:relative;padding-block:34px 30px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'who day' 'fresh day';align-items:start;gap:0 40px}
+.hero .top{position:relative;padding-block:34px 30px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'who day';align-items:center;gap:0 40px}
 .hero .who{grid-area:who}.hero .day{grid-area:day;align-self:center}.hero .fresh{grid-area:fresh}
 .sign{display:inline-block;background:var(--sign);color:#fff;border-radius:16px;padding:10px 26px 14px;box-shadow:inset 0 0 0 3px var(--sign),inset 0 0 0 5.5px rgba(255,255,255,.95),0 10px 24px -10px rgba(23,61,122,.45)}
 .sign h1{color:#fff}
@@ -313,6 +313,9 @@ html[data-bg=white] .hd,html[data-bg=white] .tabs{background:rgba(255,255,255,.9
 .pc .rec{margin-inline-start:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:3px;color:#c4302b;font-weight:700;font-size:14px}
 .pc .rec svg{width:14px;height:14px;fill:currentColor}
 @media (min-width:1500px){.pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1081px){.pgrid.fr{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pgrid.fr .pc{min-height:76px}.pgrid.fr .pi{width:52px;height:52px}
+@media (max-width:760px){.pgrid.fr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-14px;padding:2px 14px 6px;scrollbar-width:none}.pgrid.fr .pc{flex:0 0 78%;scroll-snap-align:start}}
 @media (max-width:1080px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.ov .pgrid .pc:nth-child(n+5){display:none}.pgrid{grid-template-columns:1fr;gap:8px}.pc{min-height:76px;padding:10px 12px}.pc .pi{width:56px;height:56px}}
 
@@ -329,7 +332,7 @@ html[data-bg=white] .hd,html[data-bg=white] .tabs{background:rgba(255,255,255,.9
   .q label{height:44px;padding:0 12px}
   .res{top:50px}
   .acts .b-sign{display:none}.acts .b-post{padding:0 14px}
-  .hero .top{padding-block:18px 16px;gap:0 12px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:'who day' 'fresh fresh'}.hero .day{align-self:start}.sign{padding:6px 14px 9px;border-radius:12px}.day{padding:10px 12px;min-width:0}
+  .hero .top{padding-block:18px 16px;gap:0 12px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:'who day'}.hero .day{align-self:start}.sign{padding:6px 14px 9px;border-radius:12px}.day{padding:10px 12px;min-width:0}
   .fresh{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding-inline:14px;scrollbar-width:none}.fresh>span{display:none}.fc{flex:none;max-width:200px}.hero::before{-webkit-mask-image:none;mask-image:none;opacity:.6}.top h1{font-size:clamp(1.8rem,8.5vw,2.4rem)}.top .sub{font-size:15px;margin-top:4px}
   .day{font-size:13.5px;line-height:1.35}.day .d1{font-size:1.05rem;line-height:1.25}.wx{padding:4px 8px;gap:6px;font-size:13.5px}.wx b{font-size:1.1rem}.wx svg{width:20px;height:20px}
   .grid,.grid.g5{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -385,7 +388,6 @@ footer{background:var(--navy)!important}
 
 <section class="hero" aria-labelledby="h-hood"><div class="wrap top">
   <div class="who"><span class="sign"><h1 id="h-hood">רמת שלמה</h1></span><p class="sub">ירושלים</p></div>
-  <div class="fresh" id="fresh" hidden></div>
   <aside class="day" aria-label="היום בשכונה"><p class="d1" id="hdate"></p><p class="d2" id="gdate"></p><p class="d3" id="shab"></p><p class="wx" id="wx" hidden></p></aside>
 </div></section>
 
@@ -533,10 +535,10 @@ const flt={};
  if(D.lat)fetch(`https://api.open-meteo.com/v1/forecast?latitude=${D.lat}&longitude=${D.lng}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FJerusalem&forecast_days=1`)
   .then(r=>r.ok?r.json():null).then(j=>{if(j&&j.current)show(j.current.temperature_2m,fromCode(j.current.weather_code),j.daily.temperature_2m_max[0],j.daily.temperature_2m_min[0],j.daily.precipitation_probability_max[0]);}).catch(()=>{});}
 
-/* ---------- recently added ---------- */
-{const KK={'מבצע':['promos','tag'],'עסק':['biz','store'],'בעל מקצוע':['pros','wrench'],'נדל״ן':['re','key'],'גמ״ח':['gmach','heart']};
- const l=(D.fresh||[]).slice(0,4);if(l.length){const f=$('fresh');
-  f.innerHTML=`<span>נוסף לאחרונה:</span>`+l.map(x=>{const [k,i]=KK[x.k]||['board','brief'];return `<a class="fc" href="${esc(x.h)}" data-k="${k}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:`<i>${svg(i,17,2)}</i>`}<b>${esc(x.t)}</b><span class="sr"> (${esc(x.k)})</span></a>`}).join('');f.hidden=false;}}
+/* ---------- recently added (shown in the overview) ---------- */
+const KK={'מבצע':'promos','עסק':'biz','בעל מקצוע':'pros','נדל״ן':'re','גמ״ח':'gmach'};
+const FRESH=(D.fresh||[]).slice(0,4).map(x=>({t:x.t,who:x.k,img:x.img,h:x.h,k:KK[x.k]||'board'}));
+
 /* ---------- tabs (arrow keys move between them) ---------- */
 $('tabs').innerHTML=TABS.map(([k,n,i])=>`<button class="plate tab" role="tab" type="button" data-k="${k}" id="t-${k}" aria-controls="main" aria-selected="${k===tab}" tabindex="${k===tab?0:-1}">${svg(i,17,2)}${n}</button>`).join('');
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)go(b.dataset.k)});
@@ -558,8 +560,7 @@ const fail=`onerror="this.remove()"`;
 const img=(x,cls='')=>x.img?`<img${cls?` class="${cls}"`:''} src="${esc(x.img)}" alt="${cls?'':esc(x.t)}" loading="lazy" decoding="async" ${fail}>`:'';
 const avatar=x=>`<span class="av av-ph" aria-hidden="true">${svg(ICON[x.k]||'star',21,1.8)}</span>`;
 const C={
-  promos:x=>x.img?`<a class="card" href="${esc(x.h)}" data-k="promos"><span class="pic r45">${ph('promos')}${img(x)}</span><span class="cb"><span class="who">${esc(x.who)}</span><b>${esc(x.t)}</b><small>${esc(x.sub||'')}</small></span></a>`
-    :`<a class="card txt" href="${esc(x.h)}" data-k="promos"><span class="tg" aria-hidden="true">${svg('tag',22,2)}</span><span class="cb" style="padding:0"><span class="who">${esc(x.who)}</span><b style="font-size:19px">${esc(x.t)}</b><small>${esc(x.sub||'')}</small></span></a>`,
+  promos:x=>`<a class="card" href="${esc(x.h)}" data-k="promos"><span class="pic r45">${ph('promos')}${img(x)}</span><span class="cb"><span class="who">${esc(x.who)}</span><b>${esc(x.t)}</b><small>${esc(x.sub||'')}</small></span></a>`,
   pros:x=>`<a class="pc" href="${esc(x.h)}" data-k="${x.k||'pros'}"><span class="pi">${ph(x.k||'pros')}${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" decoding="async" ${fail}>`:''}</span><span class="t"><b>${esc(x.t)}</b><span class="who">${esc(x.who||'')}</span>${x.sub?`<small>${esc(x.sub)}</small>`:''}</span>${x.rec?`<span class="rec" aria-label="${x.rec} המלצות">${svg('heart',14)}${x.rec}</span>`:''}</a>`,
   re:x=>`<a class="card" href="${esc(x.h)}" data-k="re"><span class="pic r43">${ph('re')}${img(x)}<span class="on-pic">${plate('re',x.who)}</span>${x.price?`<span class="price tnum">${esc(x.price)}</span>`:''}</span><span class="cb"><b>${esc(x.t)}</b><small>${esc(x.sub||'')}</small></span></a>`,
 };
@@ -582,6 +583,7 @@ function render(){
   if(tab==='all'){
     const pros=[...DB.pros].sort((a,b)=>(!!b.img)-(!!a.img)||(b.rec||0)-(a.rec||0));
     h=`<h2 class="sr">הכל בשכונה</h2><div class="ov">
+    ${FRESH.length?`<section class="sec"><div class="ph" data-k="all"><h2 class="sr">נוסף לאחרונה</h2>${plate('all','נוסף לאחרונה',false)}</div><div class="pgrid fr">${FRESH.map(C.pros).join('')}</div></section>`:''}
     <section class="sec">${secHead('promos','מבצעים')}<div class="grid">${byImg(DB.promos).slice(0,4).map((x,i)=>i===3?C.promos(x).replace('<a class="card','<a class="xw card'):C.promos(x)).join('')}${AD}</div></section>
     ${pros.length?`<section class="sec">${secHead('pros','בעלי מקצוע')}<div class="pgrid">${pros.slice(0,6).map(C.pros).join('')}</div></section>`:''}
     ${DB.re.length?`<section class="sec">${secHead('re','דירות')}<div class="grid">${DB.re.slice(0,5).map((x,i)=>i===4?C.re(x).replace('<a class="card','<a class="xw card'):C.re(x)).join('')}</div></section>`:''}
