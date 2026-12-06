@@ -317,6 +317,9 @@ html[data-bg=white] .hd,html[data-bg=white] .tabs{background:rgba(255,255,255,.9
 .pgrid.fr .pc{min-height:76px}.pgrid.fr .pi{width:52px;height:52px}
 @media (max-width:760px){.pgrid.fr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-14px;padding:2px 14px 6px;scrollbar-width:none}.pgrid.fr .pc{flex:0 0 78%;scroll-snap-align:start}}
 @media (max-width:1080px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* overview professionals: always full rows (6 = 3×2, 8 = 4×2 on wide screens, 4 on phones) */
+.ov8 .pc:nth-child(n+7){display:none}
+@media (min-width:1500px){.ov8 .pc:nth-child(n+7){display:flex}}
 @media (max-width:760px){.ov .pgrid .pc:nth-child(n+5){display:none}.pgrid{grid-template-columns:1fr;gap:8px}.pc{min-height:76px;padding:10px 12px}.pc .pi{width:56px;height:56px}}
 
 .xw{display:none!important}
@@ -508,7 +511,7 @@ function render(){
     h=`<h2 class="sr">הכל בשכונה</h2><div class="ov">
     ${FRESH.length?`<section class="sec"><div class="ph" data-k="all"><h2 class="sr">נוסף לאחרונה</h2>${plate('all','נוסף לאחרונה',false)}</div><div class="pgrid fr">${FRESH.map(C.pros).join('')}</div></section>`:''}
     <section class="sec">${secHead('promos','מבצעים')}<div class="grid">${byImg(DB.promos).slice(0,4).map((x,i)=>i===3?C.promos(x).replace('<a class="card','<a class="xw card'):C.promos(x)).join('')}${AD}</div></section>
-    ${pros.length?`<section class="sec">${secHead('pros','בעלי מקצוע')}<div class="pgrid">${pros.slice(0,6).map(C.pros).join('')}</div></section>`:''}
+    ${pros.length?`<section class="sec">${secHead('pros','בעלי מקצוע')}<div class="pgrid ov8">${pros.slice(0,8).map(C.pros).join('')}</div></section>`:''}
     ${DB.re.length?`<section class="sec">${secHead('re','דירות')}<div class="grid">${DB.re.slice(0,5).map((x,i)=>i===4?C.re(x).replace('<a class="card','<a class="xw card'):C.re(x)).join('')}</div></section>`:''}
     <div class="mini">${miniBox('biz','עסקים',byImg(DB.biz))}${miniBox('board','לוח השכונה',DB.board)}${miniBox('gmach','גמ״חים',DB.gmach)}</div>
     <div class="mini">${miniBox('pray','שיעורים',DB.lessons)}${miniBox('edu','גנים ובתי ספר',DB.edu.filter(x=>/בית ספר|מעון/.test(x.who)).concat(DB.edu.filter(x=>!/בית ספר|מעון/.test(x.who))))}${miniBox('health','בריאות',DB.health)}</div>
