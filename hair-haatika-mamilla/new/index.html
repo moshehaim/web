@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,follow">
-<script>try{var b=new URLSearchParams(location.search).get("bg");if(/^(pale|warm|map|white)$/.test(b))document.documentElement.dataset.bg=b}catch(e){}</script>
+<script>try{var b=new URLSearchParams(location.search).get("bg");if(/^(pale|cream|warm|map|white)$/.test(b))document.documentElement.dataset.bg=b}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>העיר העתיקה וממילא · שכונה</title>
 <meta name="description" content="העיר העתיקה וממילא (הרובע היהודי): מבצעים, בעלי מקצוע, עסקים, דירות, מודעות, גמ״חים ובתי כנסת מהשכונה.">
@@ -378,6 +378,12 @@ html[data-bg=pale]{--stone:#F6F7F9;--stone2:#EAF1FA;--line:#E3E8F0}
 .cl-app{background:linear-gradient(135deg,var(--navy2),var(--navy))}
 .cl-biz{background:var(--stone2);box-shadow:0 0 0 1px #d3e0f1}
 footer{background:var(--navy)!important}
+/* cream (בבדיקה: ?bg=cream) */
+html[data-bg=cream]{--stone:#FAF6EE;--stone2:#F3ECDF;--line:#E8DFCF}
+html[data-bg=cream] body{background:#FAF6EE}
+html[data-bg=cream] .hd,html[data-bg=cream] .tabs{background:rgba(255,253,249,.95)}
+html[data-bg=cream] .card,html[data-bg=cream] .list,html[data-bg=cream] .tl,html[data-bg=cream] .pc{box-shadow:0 0 0 1px var(--line),0 2px 6px -2px rgba(60,45,20,.08)}
+html[data-bg=cream] .cl-biz{background:#F3ECDF;box-shadow:0 0 0 1px #E3D8C3}
 </style>
 </head>
 <body>
