@@ -428,6 +428,21 @@ html[data-bg=cream] .cl-biz{background:#F3ECDF;box-shadow:0 0 0 1px #E3D8C3}
 .sign h1 .nm{background:linear-gradient(transparent 56%,rgba(140,203,242,.32) 56%,rgba(140,203,242,.32) 84%,transparent 84%);padding-inline:.06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .hero .sub{margin-top:12px;font-size:17px}
 @media (max-width:760px){.sign h1{font-size:clamp(1.9rem,8.6vw,2.5rem)}}
+
+/* ==== airy overview: intro line, category tiles ==== */
+.hero .lede{margin-top:14px;max-width:34em;color:rgba(255,255,255,.88);font-size:18px;line-height:1.55}
+.ov>.sec{padding-block:48px}
+.ov>.sec.s-tiles{padding-top:28px;padding-bottom:20px}
+.s-tiles .sh h2{font-size:1.35rem}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:118px;padding:16px 10px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #E6E9EF,0 6px 16px -12px rgba(23,47,87,.3);text-align:center;transition:transform 180ms var(--ease),box-shadow 180ms ease}
+.tile .ti{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--pc) 12%,#fff);color:var(--pc);transition:background-color 180ms ease,color 180ms ease}
+.tile b{font-size:15.5px;line-height:1.25;font-weight:700;color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.tile:hover{transform:translateY(-2px);box-shadow:0 0 0 1.5px var(--pc),0 12px 22px -14px rgba(23,47,87,.35)}.tile:hover .ti{background:var(--pc);color:#fff}}
+.tile:active{transform:scale(.97)}
+@media (max-width:1080px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){.hero .top{grid-template-columns:1fr!important;grid-template-areas:'who' 'day'!important;gap:16px!important}.hero .day{width:100%}.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile{min-height:96px;padding:12px 6px;gap:8px;border-radius:14px}.tile .ti{width:42px;height:42px;border-radius:13px}.tile .ti svg{width:22px;height:22px}.tile b{font-size:13.5px}.hero .lede{font-size:15.5px;margin-top:10px}.ov>.sec{padding-block:32px}.ov>.sec.s-tiles{padding-top:20px}}
+@media (prefers-reduced-motion:reduce){.tile,.tile .ti{transition:none}.tile:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -440,7 +455,7 @@ html[data-bg=cream] .cl-biz{background:#F3ECDF;box-shadow:0 0 0 1px #E3D8C3}
 </div></header>
 
 <section class="hero" aria-labelledby="h-hood"><div class="wrap top">
-  <div class="who"><span class="sign"><h1 id="h-hood"><span class="nm">קרית יובל והסביבה</span></h1></span><p class="sub">ירושלים</p></div>
+  <div class="who"><span class="sign"><h1 id="h-hood"><span class="nm">קרית יובל והסביבה</span></h1></span><p class="sub">ירושלים</p><p class="lede">מה שקורה בקרית יובל והסביבה, במקום אחד: מבצעים מהעסקים, בעלי מקצוע מהשכונה, דירות, מודעות וזמני תפילה.</p></div>
   <aside class="day" aria-label="היום בשכונה"><p class="d1" id="hdate"></p><p class="d2" id="gdate"></p><p class="d3" id="shab"></p><p class="wx" id="wx" hidden></p></aside>
 </div></section>
 
@@ -636,6 +651,7 @@ function render(){
   if(tab==='all'){
     const pros=[...DB.pros].sort((a,b)=>(!!b.img)-(!!a.img)||(b.rec||0)-(a.rec||0));
     h=`<h2 class="sr">הכל בשכונה</h2><div class="ov">
+    <section class="sec s-tiles" aria-labelledby="tiles-h"><div class="sh" data-k="all"><h2 id="tiles-h">מה מחפשים?</h2></div><nav class="tiles" aria-label="תחומים בשכונה">${TABS.filter(t=>t[0]!=='all').map(([k,n,i])=>`<a class="tile" href="#${k}" data-go="${k}" data-k="${k}"><span class="ti" aria-hidden="true">${svg(i,26,1.8)}</span><b>${n}</b></a>`).join('')}</nav></section>
     ${FRESH.length?`<section class="sec s-fresh">${secHead('all','נוסף לאחרונה',false)}<div class="pgrid fr">${FRESH.map(C.pros).join('')}</div></section>`:''}
     <section class="sec band">${secHead('promos','מבצעים')}<div class="grid">${byImg(DB.promos).slice(0,4).map((x,i)=>i===3?C.promos(x).replace('<a class="card','<a class="xw card'):C.promos(x)).join('')}${AD}</div></section>
     ${pros.length?`<section class="sec">${secHead('pros','בעלי מקצוע')}<div class="pgrid ov8">${pros.slice(0,8).map(C.pros).join('')}</div></section>`:''}
