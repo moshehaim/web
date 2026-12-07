@@ -388,6 +388,39 @@ html[data-bg=cream] body{background:#FAF6EE}
 html[data-bg=cream] .hd,html[data-bg=cream] .tabs{background:rgba(255,253,249,.95)}
 html[data-bg=cream] .card,html[data-bg=cream] .list,html[data-bg=cream] .tl,html[data-bg=cream] .pc{box-shadow:0 0 0 1px var(--line),0 2px 6px -2px rgba(60,45,20,.08)}
 html[data-bg=cream] .cl-biz{background:#F3ECDF;box-shadow:0 0 0 1px #E3D8C3}
+
+/* ==== flow & hierarchy (critique pass) ==== */
+.ov{gap:0}
+.ov>.sec{padding-block:36px}
+.ov>.sec:first-of-type{padding-top:8px}
+.ov>.sec.band{background:#F5F8FF;box-shadow:0 0 0 100vmax #F5F8FF;clip-path:inset(0 -100vmax)}
+.ov>.sec.s-fresh{padding-bottom:28px}
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.sh h2{display:flex;align-items:center;gap:12px;font-size:clamp(1.45rem,2.2vw,1.85rem);line-height:1.15;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.sh .si{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--pc);color:#fff;flex:none}
+.sh .si svg{width:20px;height:20px}
+.sh .more{font-size:16px}
+.s-fresh .sh h2{font-size:1.25rem}.s-fresh .sh .si{width:30px;height:30px;border-radius:9px}.s-fresh .sh .si svg{width:16px;height:16px}
+/* directory boxes: white cards, colour only in the icon */
+.mini{gap:18px}
+.dir .mini+.mini{margin-top:18px}
+.mini section.box{background:#fff;border-radius:18px;padding:16px 16px 10px;box-shadow:0 0 0 1px #E6E9EF,0 6px 18px -12px rgba(23,47,87,.25)}
+.mini section.box .list{box-shadow:none;background:transparent}
+.mini section.box .list .row{padding-inline:4px}
+.mini .box h3{display:flex;align-items:center;gap:10px;font-size:1.15rem;font-weight:800;margin-bottom:6px;padding:0}
+.mini .box h3 .si{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--pc) 12%,#fff);color:var(--pc)}
+.mini .box h3 .si svg{width:17px;height:17px}
+/* tabs: calm, colour only in the icon until chosen */
+.tab{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px #DCE2EC;font-family:'Assistant',system-ui,sans-serif;font-weight:700;font-size:15.5px}
+.tab svg{color:var(--pc)}
+.tab[aria-selected=true]{background:var(--pc);color:#fff;box-shadow:none}
+.tab[aria-selected=true] svg{color:#fff}
+@media (hover:hover) and (pointer:fine){.tab[aria-selected=false]:hover{box-shadow:inset 0 0 0 1.5px var(--pc);background:#fff}}
+/* quieter no-picture tiles */
+.ph-ic{background:repeating-linear-gradient(35deg,color-mix(in srgb,var(--pc) 4%,transparent) 0 9px,transparent 9px 22px)}
+.pic,.pc .pi{background:linear-gradient(135deg,color-mix(in srgb,var(--pc) 6%,#fff),color-mix(in srgb,var(--pc) 13%,#fff))}
+.ph-ic svg{width:18%;height:18%}
+@media (max-width:760px){.ov>.sec{padding-block:26px}.sh{margin-bottom:14px}.sh .si{width:32px;height:32px}.sh .more{font-size:15px}}
 </style>
 </head>
 <body>
@@ -586,8 +619,8 @@ const ADDL={promos:'פרסום מבצע',pros:'הצטרפות כבעל מקצו�
 const head=(k,title,extra='')=>`<div class="ph"><h2>${title}</h2>${extra}${ADD[k]?`<a class="btn b-line add" ${ADD[k]}>${svg('plus',18,2.4)}${ADDL[k]}</a>`:''}</div>`;
 const AD=`<a class="ad" href="/app/"><span class="plate sm" style="--pc:#8a5a00">מקום לפרסומת</span><b>העסק שלכם כאן, מול השכונה</b><small>מודעה בין המבצעים של ${esc(D.name)}.</small><span class="go">לפרטים ←</span></a>`;
 const cols2=l=>{if(!l.length)return `<p class="empty">אין כאן עדיין פריטים ב${esc(D.name)}.</p>`;const h=Math.ceil(l.length/2);return `<div class="cols"><div class="list">${l.slice(0,h).map(ROW).join('')}</div>${l.length>1?`<div class="list">${l.slice(h).map(ROW).join('')}</div>`:''}</div>`};
-const secHead=(k,title)=>`<div class="ph" data-k="${k}"><h2 class="sr">${esc(title)}</h2>${plate(k,title,false)}<a class="more" href="#${k}" data-go="${k}">לכל ${esc(title)} ${ar}</a></div>`;
-const miniBox=(k,title,l,n=4)=>l.length?`<section data-k="${k}"><h3>${plate(k,title)}<a class="more" href="#${k}" data-go="${k}">הכל<span class="sr"> ${esc(title)}</span> ${ar}</a></h3><div class="list">${l.slice(0,n).map(ROW).join('')}</div></section>`:'';
+const secHead=(k,title,more=true)=>`<div class="sh" data-k="${k}"><h2><span class="si" aria-hidden="true">${svg(ICON[k]||'star',20,2)}</span>${esc(title)}</h2>${more?`<a class="more" href="#${k}" data-go="${k}">${({pros:'לכל בעלי המקצוע',promos:'לכל המבצעים',re:'לכל הדירות'})[k]||'לכל '+esc(title)} ${ar}</a>`:''}</div>`;
+const miniBox=(k,title,l,n=4)=>l.length?`<section class="box" data-k="${k}"><h3><span class="si" aria-hidden="true">${svg(ICON[k]||'star',17,2)}</span>${esc(title)}<a class="more" href="#${k}" data-go="${k}">הכל<span class="sr"> ${esc(title)}</span> ${ar}</a></h3><div class="list">${l.slice(0,n).map(ROW).join('')}</div></section>`:'';
 const byImg=l=>[...l].sort((a,b)=>(!!b.img)-(!!a.img));
 
 /* ---------- views ---------- */
@@ -596,13 +629,13 @@ function render(){
   if(tab==='all'){
     const pros=[...DB.pros].sort((a,b)=>(!!b.img)-(!!a.img)||(b.rec||0)-(a.rec||0));
     h=`<h2 class="sr">הכל בשכונה</h2><div class="ov">
-    ${FRESH.length?`<section class="sec"><div class="ph" data-k="all"><h2 class="sr">נוסף לאחרונה</h2>${plate('all','נוסף לאחרונה',false)}</div><div class="pgrid fr">${FRESH.map(C.pros).join('')}</div></section>`:''}
-    <section class="sec">${secHead('promos','מבצעים')}<div class="grid">${byImg(DB.promos).slice(0,4).map((x,i)=>i===3?C.promos(x).replace('<a class="card','<a class="xw card'):C.promos(x)).join('')}${AD}</div></section>
+    ${FRESH.length?`<section class="sec s-fresh">${secHead('all','נוסף לאחרונה',false)}<div class="pgrid fr">${FRESH.map(C.pros).join('')}</div></section>`:''}
+    <section class="sec band">${secHead('promos','מבצעים')}<div class="grid">${byImg(DB.promos).slice(0,4).map((x,i)=>i===3?C.promos(x).replace('<a class="card','<a class="xw card'):C.promos(x)).join('')}${AD}</div></section>
     ${pros.length?`<section class="sec">${secHead('pros','בעלי מקצוע')}<div class="pgrid ov8">${pros.slice(0,8).map(C.pros).join('')}</div></section>`:''}
-    ${DB.re.length?`<section class="sec">${secHead('re','דירות')}<div class="grid">${DB.re.slice(0,5).map((x,i)=>i===4?C.re(x).replace('<a class="card','<a class="xw card'):C.re(x)).join('')}</div></section>`:''}
-    <div class="mini">${miniBox('biz','עסקים',byImg(DB.biz))}${miniBox('board','לוח השכונה',DB.board)}${miniBox('gmach','גמ״חים',DB.gmach)}</div>
+    ${DB.re.length?`<section class="sec band">${secHead('re','דירות')}<div class="grid">${DB.re.slice(0,5).map((x,i)=>i===4?C.re(x).replace('<a class="card','<a class="xw card'):C.re(x)).join('')}</div></section>`:''}
+    <section class="sec dir"><div class="sh" data-k="all"><h2><span class="si" aria-hidden="true">${svg('star',20,2)}</span>עוד בשכונה</h2></div><div class="mini">${miniBox('biz','עסקים',byImg(DB.biz))}${miniBox('board','לוח השכונה',DB.board)}${miniBox('gmach','גמ״חים',DB.gmach)}</div>
     <div class="mini">${miniBox('pray','שיעורים',DB.lessons)}${miniBox('edu','גנים ובתי ספר',DB.edu.filter(x=>/בית ספר|מעון/.test(x.who)).concat(DB.edu.filter(x=>!/בית ספר|מעון/.test(x.who))))}${miniBox('health','בריאות',DB.health)}</div>
-    <div class="mini">${miniBox('services','שירותי קהילה',DB.services)}${miniBox('parks','גני משחקים',byImg(DB.parks))}${miniBox('halls','אולמות ואירוח',DB.halls)}</div>
+    <div class="mini">${miniBox('services','שירותי קהילה',DB.services)}${miniBox('parks','גני משחקים',byImg(DB.parks))}${miniBox('halls','אולמות ואירוח',DB.halls)}</div></section>
     </div>`;}
   if(tab==='promos'){const l=byImg(DB.promos);
     h=head('promos','מבצעים בשכונה')+`<div class="grid">${l.slice(0,3).map(C.promos).join('')}${AD}${l.slice(3).map(C.promos).join('')}</div>`;}
