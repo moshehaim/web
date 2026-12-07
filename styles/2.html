@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סגנון 2 · כמו אפליקציה</title>
+<link rel="icon" href="/app_icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7fc;--ink:#0f1b33;--ink2:#5b6782;--blue:#2459d6;--blue2:#e8efff;--yellow:#ffd15c;--r:22px;--f:'Rubik',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+.w{max-width:1120px;margin-inline:auto;padding-inline:20px}
+/* hero */
+.hero{background:radial-gradient(120% 90% at 85% 0%,#5b8cff 0%,#2459d6 45%,#1a3f9e 100%);color:#fff;padding:18px 0 90px;border-radius:0 0 36px 36px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}.logo img{width:36px;height:36px;border-radius:10px}
+.bar nav{display:flex;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border-radius:999px;font-weight:600;background:rgba(255,255,255,.16)}
+.pill.y{background:var(--yellow);color:var(--ink)}
+.hi{margin-top:34px;text-align:center}
+.hi p{opacity:.85;font-size:16px}
+.hi h1{font-size:clamp(2.2rem,6vw,3.6rem);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-top:6px}
+.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chips span{background:rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;font-size:14px}
+.search{margin:24px auto 0;max-width:640px;display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border-radius:18px;padding:0 18px;min-height:60px;box-shadow:0 20px 40px -18px rgba(0,0,0,.45)}
+.search input{flex:1;border:0;font:inherit;font-size:17px;background:none;outline:none;min-height:56px}
+.search svg{color:var(--ink2)}
+/* cats */
+.cats{margin-top:-58px;position:relative}
+.cats .row{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.cat{flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:8px;width:104px;padding:14px 8px;background:#fff;border-radius:20px;box-shadow:0 10px 24px -16px rgba(15,27,51,.35);font-weight:600;font-size:14px;text-align:center;line-height:1.2;transition:transform 160ms ease}
+.cat i{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--c);color:#fff}
+@media (hover:hover){.cat:hover{transform:translateY(-3px)}}
+/* sections */
+.sec{margin-top:30px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.sh h2{font-size:1.4rem;font-weight:800}
+.sh a{color:var(--blue);font-weight:600}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:none}
+.card{flex:0 0 250px;scroll-snap-align:start;background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 10px 26px -18px rgba(15,27,51,.4)}
+.card .p{aspect-ratio:4/5;background:linear-gradient(135deg,#e8efff,#d4e0ff);position:relative;overflow:hidden}
+.card .p img{width:100%;height:100%;object-fit:cover}
+.card .p .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--blue)}
+.card .b{padding:12px 14px 16px}
+.card small{color:var(--ink2);font-size:13px}
+.card b{display:block;font-weight:700;line-height:1.3;margin-top:2px}
+.list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.li{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 8px 20px -16px rgba(15,27,51,.35)}
+.li .av{width:52px;height:52px;border-radius:50%;flex:none;overflow:hidden;background:var(--blue2);display:grid;place-items:center;color:var(--blue)}
+.li .av img{width:100%;height:100%;object-fit:cover}
+.li b{display:block;font-weight:700}.li small{color:var(--ink2)}
+.li .rec{margin-inline-start:auto;color:#e0453a;font-weight:700;font-size:14px}
+.re .card{flex-basis:280px}.re .card .p{aspect-ratio:4/3}
+.price{position:absolute;bottom:10px;right:10px;background:rgba(15,27,51,.85);color:#fff;font-weight:700;padding:4px 10px;border-radius:10px;font-size:14px}
+.today{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tbox{background:#fff;border-radius:var(--r);padding:16px 18px;box-shadow:0 10px 26px -18px rgba(15,27,51,.4)}
+.tbox h3{font-size:1.05rem;margin-bottom:8px}
+.tbox li{list-style:none;display:flex;gap:12px;padding:6px 0}
+.tbox li b{font-variant-numeric:tabular-nums;color:var(--blue);min-width:52px}
+.tbox.sh2{background:linear-gradient(135deg,#1a3f9e,#2459d6);color:#fff}
+.cta{margin:40px 0 50px;background:var(--ink);color:#fff;border-radius:28px;padding:28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.cta img{width:64px;height:64px;border-radius:16px}
+.cta h2{font-size:1.5rem}.cta p{opacity:.8}
+.cta .pill{margin-inline-start:auto}
+foot{display:block}
+.foot{text-align:center;color:var(--ink2);font-size:14px;padding-bottom:40px}
+@media (max-width:760px){.list{grid-template-columns:1fr}.today{grid-template-columns:1fr}.bar nav .hm{display:none}.card{flex-basis:72%}.re .card{flex-basis:80%}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="w">
+  <div class="bar"><a class="logo" href="/"><img src="/app_icon.png" alt="">שכונה</a><nav><a class="pill hm" id="acct" href="/app/">התחברות</a><a class="pill y" id="post" href="/app/">+ פרסום</a></nav></div>
+  <div class="hi"><p id="greet"></p><h1 id="nm"></h1><div class="chips" id="chips"></div>
+  <form class="search" role="search" action="#" onsubmit="location.href=window.D.home+'new/';return false"><span id="si"></span><label class="sr" for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">חיפוש בשכונה</label><input id="q" type="search" placeholder="מה מחפשים? חשמלאי, דירה, מניין מנחה…"></form></div>
+</div></header>
+<main class="w" id="main"></main>
+<script src="/styles/shared.js"></script>
+<script>
+const COL={promos:'#e4572e',pros:'#7c4dcc',biz:'#2459d6',re:'#a0632b',board:'#16a34a',gmach:'#db2777',pray:'#0e7490',edu:'#0284c7',health:'#dc2626',services:'#0f766e',parks:'#4d7c0f',halls:'#7c3aed'};
+boot(({D,S,esc,svg,img,heb,greg,sh,next,fresh,go,weather,byImg,CATS,ICON,pros})=>{
+  const p=document.getElementById('post');p.dataset.post='pick';p.dataset.c=D.cid;
+  document.getElementById('greet').textContent=S.greet?S.greet():'';
+  document.getElementById('nm').textContent=D.name;
+  document.getElementById('si').innerHTML=svg('search',22);
+  const chips=[heb,greg];if(sh)chips.push(`${sh.title.replace(/^שבת /,'')} · נרות ${sh.candle}`);
+  document.getElementById('chips').innerHTML=chips.map(c=>`<span>${esc(c)}</span>`).join('')+'<span id="wx" hidden></span>';
+  const card=(x,k)=>`<a class="card" href="${esc(x.h)}"><div class="p">${x.img?img(x):`<span class="ph">${svg(ICON[k],40,1.6)}</span>`}${x.price?`<span class="price">${esc(x.price)}</span>`:''}</div><div class="b"><small>${esc(x.who||'')}</small><b>${esc(x.t)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</div></a>`;
+  const li=(x,k)=>`<a class="li" href="${esc(x.h)}"><span class="av">${x.img?img(x):svg(ICON[k],24)}</span><span><b>${esc(x.t)}</b><small>${esc(x.who||'')}</small></span>${x.rec?`<span class="rec">♥ ${x.rec}</span>`:''}</a>`;
+  document.getElementById('main').innerHTML=`
+  <nav class="cats" aria-label="תחומים"><div class="row">${CATS.map(([k,n])=>`<a class="cat" href="${go(k)}" style="--c:${COL[k]}"><i>${svg(ICON[k],24,2)}</i>${n}</a>`).join('')}</div></nav>
+  <section class="sec"><div class="sh"><h2>היום בשכונה</h2></div><div class="today">
+    <div class="tbox"><h3>המניינים הבאים</h3><ul>${next.length?next.map(x=>`<li><b>${x.c}</b><span>${esc(x.t)} · ${esc(x.n)}</span></li>`).join(''):'<li>אין עוד מניינים היום</li>'}</ul></div>
+    <div class="tbox sh2"><h3>נוסף לאחרונה</h3><ul>${fresh.map(x=>`<li><a href="${esc(x.h)}">${esc(x.t)} <small style="opacity:.75">· ${esc(x.k)}</small></a></li>`).join('')}</ul></div>
+  </div></section>
+  <section class="sec"><div class="sh"><h2>מבצעים</h2><a href="${go('promos')}">הכל</a></div><div class="rail">${byImg(D.promos).slice(0,8).map(x=>card(x,'promos')).join('')}</div></section>
+  <section class="sec"><div class="sh"><h2>בעלי מקצוע</h2><a href="${go('pros')}">הכל</a></div><div class="list">${pros.slice(0,6).map(x=>li(x,'pros')).join('')}</div></section>
+  <section class="sec re"><div class="sh"><h2>דירות</h2><a href="${go('re')}">הכל</a></div><div class="rail">${D.re.slice(0,8).map(x=>card(x,'re')).join('')}</div></section>
+  <section class="sec"><div class="sh"><h2>עסקים</h2><a href="${go('biz')}">הכל</a></div><div class="list">${byImg(D.biz).slice(0,6).map(x=>li(x,'biz')).join('')}</div></section>
+  <section class="cta"><img src="/app_icon.png" alt=""><div><h2>יותר נוח באפליקציה</h2><p>התראות על מבצעים ומודעות חדשות מ${esc(D.name)}.</p></div><a class="pill y" href="/s/">הורדה בחינם</a></section>
+  <p class="foot">© <span data-yr></span> שכונה · <a href="/accessibility.html">הצהרת נגישות</a> · <a href="/privacy.html">פרטיות</a> · <a href="/app/">רישום עסק בחינם</a></p>`;
+  weather(w=>{const e=document.getElementById('wx');e.textContent=`${w.t}° ${w.txt}`;e.hidden=false});
+});
+</script>
+<script src="/js/auth.js?v=10" defer></script>
+</body>
+</html>

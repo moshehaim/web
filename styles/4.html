@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סגנון 4 · נועז</title>
+<link rel="icon" href="/app_icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--stone:#f1ebdd;--ink:#14120f;--blue:#1f4f9c;--yellow:#ffcf3f;--red:#d6402b;--d:'Secular One',sans-serif;--f:'Assistant',system-ui,sans-serif;--sh:5px 5px 0 var(--ink)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--stone);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.w{max-width:1200px;margin-inline:auto;padding-inline:22px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:10px}
+.logo{font-family:var(--d);font-size:26px;display:flex;align-items:center;gap:10px}.logo img{width:38px;height:38px;border:2px solid var(--ink);border-radius:10px}
+.top nav{display:flex;gap:10px}
+.b{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border:2.5px solid var(--ink);font-weight:800;background:#fff;box-shadow:3px 3px 0 var(--ink);transition:transform 120ms,box-shadow 120ms}
+.b:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.b.y{background:var(--yellow)}.b.k{background:var(--ink);color:#fff}
+/* hero */
+.hero{padding:30px 0 44px;display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:end}
+.sign{background:var(--blue);color:#fff;border-radius:18px;padding:26px 34px 30px;box-shadow:inset 0 0 0 5px var(--blue),inset 0 0 0 9px #fff,var(--sh);display:inline-block}
+.sign small{font-weight:700;opacity:.9;font-size:16px}
+.sign h1{font-family:var(--d);font-weight:400;font-size:clamp(3rem,9vw,7rem);line-height:.95}
+.daybox{border:2.5px solid var(--ink);background:#fff;box-shadow:var(--sh);padding:18px 20px}
+.daybox b{font-family:var(--d);font-size:1.6rem;font-weight:400;display:block;line-height:1.15}
+.daybox p{font-weight:600}
+.daybox .wx{display:inline-block;margin-top:10px;background:var(--yellow);border:2px solid var(--ink);padding:2px 10px;font-weight:800}
+/* marquee of categories */
+.cats{border-block:2.5px solid var(--ink);background:var(--yellow);overflow-x:auto;scrollbar-width:none}
+.cats .row{display:flex;white-space:nowrap}
+.cats a{font-family:var(--d);font-size:1.3rem;padding:12px 22px;border-inline-start:2.5px solid var(--ink)}
+.cats a:first-child{border:0}
+.cats a:hover{background:var(--ink);color:var(--yellow)}
+/* numbered sections */
+.sec{padding:50px 0 10px}
+.sh{display:flex;align-items:flex-end;gap:16px;margin-bottom:20px}
+.sh .num{font-family:var(--d);font-size:clamp(3.4rem,8vw,5.6rem);line-height:.8;color:transparent;-webkit-text-stroke:2.5px var(--ink)}
+.sh h2{font-family:var(--d);font-weight:400;font-size:clamp(2rem,4vw,3rem);line-height:1}
+.sh a{margin-inline-start:auto;font-weight:800;border-bottom:3px solid var(--red)}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.c{background:#fff;border:2.5px solid var(--ink);box-shadow:var(--sh);transition:transform 140ms,box-shadow 140ms;display:flex;flex-direction:column}
+@media (hover:hover){.c:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink)}}
+.c .p{aspect-ratio:1;border-bottom:2.5px solid var(--ink);background:repeating-linear-gradient(45deg,#ffe8a3 0 12px,#fff3cc 12px 24px);position:relative;overflow:hidden}
+.c .p img{width:100%;height:100%;object-fit:cover}
+.c .p .ph{position:absolute;inset:0;display:grid;place-items:center}
+.c .p .ph svg{width:56px;height:56px}
+.c .tx{padding:12px 14px 14px}
+.c small{font-weight:700;color:var(--red)}
+.c b{display:block;font-weight:800;line-height:1.25}
+.re .c .p{aspect-ratio:4/3;background:repeating-linear-gradient(45deg,#d9e6f7 0 12px,#eef4fc 12px 24px)}
+.price{position:absolute;bottom:10px;right:10px;background:var(--ink);color:#fff;font-weight:800;padding:2px 10px}
+.rows{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2.5px solid var(--ink);background:#fff;box-shadow:var(--sh)}
+.r{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:2px solid var(--ink);border-inline-start:2px solid var(--ink)}
+.r:nth-child(3n+1){border-inline-start:0}
+.r .av{width:48px;height:48px;border:2px solid var(--ink);border-radius:50%;overflow:hidden;flex:none;background:var(--yellow);display:grid;place-items:center}
+.r .av img{width:100%;height:100%;object-fit:cover}
+.r small{display:block;font-weight:600;color:#5a544a}
+.r:hover{background:var(--yellow)}
+.end{margin:60px 0 40px;background:var(--blue);color:#fff;border:2.5px solid var(--ink);box-shadow:var(--sh);padding:34px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+.end h2{font-family:var(--d);font-weight:400;font-size:clamp(2rem,4vw,3rem);line-height:1}
+.end .bs{display:flex;gap:10px;flex-wrap:wrap}
+.end .b{color:var(--ink)}
+.foot{padding-bottom:40px;font-weight:600}
+@media (max-width:860px){.hero{grid-template-columns:1fr}.g{grid-template-columns:1fr 1fr;gap:12px}.rows{grid-template-columns:1fr}.r{border-inline-start:0!important}.end{grid-template-columns:1fr}.top nav .hm{display:none}.sign{padding:18px 22px 22px}}
+</style>
+</head>
+<body>
+<div class="w"><header class="top"><a class="logo" href="/"><img src="/app_icon.png" alt="">שכונה</a><nav><a class="b hm" id="acct" href="/app/">התחברות</a><a class="b y" id="post" href="/app/">+ פרסום</a></nav></header></div>
+<main id="main"></main>
+<script src="/styles/shared.js"></script>
+<script>
+boot(({D,esc,svg,img,heb,greg,sh,next,fresh,go,weather,byImg,CATS,ICON,pros})=>{
+  const p=document.getElementById('post');p.dataset.post='pick';p.dataset.c=D.cid;
+  const C=(x,k)=>`<a class="c" href="${esc(x.h)}"><div class="p">${x.img?img(x):`<span class="ph">${svg(ICON[k],56,1.6)}</span>`}${x.price?`<span class="price">${esc(x.price)}</span>`:''}</div><div class="tx"><small>${esc(x.who||'')}</small><b>${esc(x.t)}</b></div></a>`;
+  const R=(x,k)=>`<a class="r" href="${esc(x.h)}"><span class="av">${x.img?img(x):svg(ICON[k],22,2)}</span><span><b>${esc(x.t)}</b><small>${esc(x.who||'')}</small></span></a>`;
+  let i=0;const N=()=>String(++i).padStart(2,'0');
+  document.getElementById('main').innerHTML=`
+  <div class="w"><section class="hero"><div><div class="sign"><small>${esc(D.sub)}</small><h1>${esc(D.name)}</h1></div></div>
+   <aside class="daybox"><b>${esc(heb)}</b><p>${esc(greg)}</p>${sh?`<p>${esc(sh.title)} · נרות ${sh.candle} · ${sh.outLabel} ${sh.out}</p>`:''}${next[0]?`<p>המניין הבא: ${next[0].c} ${esc(next[0].t)}, ${esc(next[0].n)}</p>`:''}<span class="wx" id="wx" hidden></span></aside></section></div>
+  <nav class="cats" aria-label="תחומים"><div class="row">${CATS.map(([k,n])=>`<a href="${go(k)}">${n}</a>`).join('')}</div></nav>
+  <div class="w">
+   <section class="sec"><div class="sh"><span class="num" aria-hidden="true">${N()}</span><h2>נוסף לאחרונה</h2></div><div class="rows">${fresh.map(x=>R(x,x.kk)).join('')}</div></section>
+   <section class="sec"><div class="sh"><span class="num" aria-hidden="true">${N()}</span><h2>מבצעים</h2><a href="${go('promos')}">לכל המבצעים</a></div><div class="g">${byImg(D.promos).slice(0,4).map(x=>C(x,'promos')).join('')}</div></section>
+   <section class="sec"><div class="sh"><span class="num" aria-hidden="true">${N()}</span><h2>בעלי מקצוע</h2><a href="${go('pros')}">לכל בעלי המקצוע</a></div><div class="rows">${pros.slice(0,6).map(x=>R(x,'pros')).join('')}</div></section>
+   <section class="sec re"><div class="sh"><span class="num" aria-hidden="true">${N()}</span><h2>דירות</h2><a href="${go('re')}">לכל הדירות</a></div><div class="g">${D.re.slice(0,4).map(x=>C(x,'re')).join('')}</div></section>
+   <section class="sec"><div class="sh"><span class="num" aria-hidden="true">${N()}</span><h2>עסקים</h2><a href="${go('biz')}">לכל העסקים</a></div><div class="rows">${byImg(D.biz).slice(0,6).map(x=>R(x,'biz')).join('')}</div></section>
+   <section class="end"><div><h2>השכונה שלך. באפליקציה.</h2><p>מבצעים, מודעות וזמני תפילה מ${esc(D.name)}.</p></div><div class="bs"><a class="b y" href="/s/">הורדת האפליקציה</a><a class="b" href="/app/">רישום עסק בחינם</a></div></section>
+   <p class="foot">© <span data-yr></span> שכונה · <a href="/accessibility.html">הצהרת נגישות</a> · <a href="/privacy.html">פרטיות</a></p>
+  </div>`;
+  weather(w=>{const e=document.getElementById('wx');e.textContent=`${w.t}° · ${w.txt}`;e.hidden=false});
+});
+</script>
+<script src="/js/auth.js?v=10" defer></script>
+</body>
+</html>

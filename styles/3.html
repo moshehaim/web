@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סגנון 3 · בנטו</title>
+<link rel="icon" href="/app_icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0f3;--ink:#101828;--ink2:#5d6677;--navy:#172f57;--sky:#8ccbf2;--yellow:#ffd15c;--r:26px;--f:'Heebo',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
+:focus-visible{outline:3px solid #2a6fb8;outline-offset:2px;border-radius:10px}
+.w{max-width:1240px;margin-inline:auto;padding-inline:20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px}.logo img{width:34px;height:34px;border-radius:10px}
+.top nav{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:14px;font-weight:700;background:#fff}
+.btn.y{background:var(--yellow)}.btn.n{background:var(--navy);color:#fff}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:minmax(120px,auto);gap:14px}
+.t{border-radius:var(--r);padding:22px;background:#fff;position:relative;overflow:hidden}
+.t h2{font-size:1.15rem;font-weight:800;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
+.t h2 a{font-size:14px;font-weight:600;color:var(--ink2)}
+.name{grid-column:span 7;grid-row:span 2;background:var(--navy);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:30px}
+.name::after{content:'';position:absolute;inset:auto 0 0 0;height:55%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 200' preserveAspectRatio='none'%3E%3Cpath d='M0 200V140h40v-40h50v60h30V80h60v50h30V60h60v60h40V90h50v40h40V40h70v100h40V90h50v50h40V70h60v130z' fill='%23213e6e'/%3E%3C/svg%3E") bottom/100% 100% no-repeat;pointer-events:none}
+.name>*{position:relative;z-index:1}
+.name small{color:var(--sky);font-weight:700;letter-spacing:.04em}
+.name h1{font-size:clamp(2.6rem,6vw,4.8rem);font-weight:900;line-height:.95;letter-spacing:-.03em;margin:6px 0 10px}
+.name p{opacity:.85;max-width:30em}
+.date{grid-column:span 5;background:#fff}
+.date b{font-size:1.5rem;font-weight:800;display:block;line-height:1.2}
+.date span{color:var(--ink2)}
+.wx{grid-column:span 2;background:linear-gradient(160deg,#bfe3fa,#8ccbf2);display:flex;flex-direction:column;justify-content:space-between}
+.wx b{font-size:2.6rem;font-weight:900;line-height:1}
+.shab{grid-column:span 3;background:#2b1b4f;color:#fff}
+.shab b{display:block;font-size:1.05rem}.shab .n{font-size:2rem;font-weight:900;color:var(--yellow)}
+.mins{grid-column:span 4}
+.mins li{list-style:none;display:flex;gap:12px;padding:5px 0;border-bottom:1px solid #eef0f3}
+.mins li b{font-variant-numeric:tabular-nums;min-width:50px}
+.post{grid-column:span 3;background:var(--yellow);display:flex;flex-direction:column;justify-content:space-between}
+.post b{font-size:1.5rem;font-weight:900;line-height:1.1}
+.fresh{grid-column:span 5}
+.fresh a{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eef0f3}
+.fresh a span{color:var(--ink2);font-size:14px;white-space:nowrap}
+.cats{grid-column:span 12;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;background:transparent;padding:0}
+.cat{background:#fff;border-radius:18px;padding:14px;display:flex;align-items:center;gap:10px;font-weight:700;min-height:64px}
+.cat i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--c);color:#fff;flex:none}
+.promoBig{grid-column:span 6;grid-row:span 3;padding:0}
+.promoBig img,.promo img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.cap{position:absolute;inset:auto 0 0 0;padding:20px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff}
+.cap small{opacity:.85}.cap b{display:block;font-size:1.25rem;line-height:1.2}
+.promo{grid-column:span 3;grid-row:span 2;padding:0;background:#fde4d8}
+.promo .ph{position:absolute;inset:0;display:grid;place-items:center;color:#c2410c}
+.pros{grid-column:span 6;grid-row:span 3}
+.pr{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #eef0f3}
+.pr .av{width:44px;height:44px;border-radius:50%;background:#ede7fb;overflow:hidden;flex:none;display:grid;place-items:center;color:#6b4aa8}
+.pr .av img{width:100%;height:100%;object-fit:cover}
+.pr small{color:var(--ink2);display:block}
+.re{grid-column:span 3;grid-row:span 2;padding:0;background:#f3e8dc}
+.re .tag{position:absolute;top:14px;right:14px;background:#fff;border-radius:10px;padding:2px 10px;font-weight:800;font-size:14px}
+.foot{grid-column:span 12;background:var(--navy);color:#fff;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.foot h2{font-size:1.6rem}.foot p{opacity:.8}.foot .btn{margin-inline-start:auto}
+@media (max-width:1000px){.bento{grid-template-columns:repeat(6,1fr)}.name{grid-column:span 6}.date,.fresh,.mins{grid-column:span 6}.wx,.shab,.post{grid-column:span 2}.cats{grid-column:span 6;grid-template-columns:repeat(3,1fr)}.promoBig,.pros{grid-column:span 6}.promo,.re{grid-column:span 3}.foot{grid-column:span 6}}
+@media (max-width:620px){.bento{grid-template-columns:repeat(2,1fr);gap:10px}.name,.date,.fresh,.mins,.cats,.promoBig,.pros,.foot{grid-column:span 2}.wx,.shab{grid-column:span 1}.post{grid-column:span 2}.promo,.re{grid-column:span 1}.cats{grid-template-columns:1fr 1fr}.top nav .hm{display:none}.promoBig{grid-row:span 3}}
+</style>
+</head>
+<body>
+<div class="w"><header class="top"><a class="logo" href="/"><img src="/app_icon.png" alt="">שכונה</a><nav><a class="btn hm" id="acct" href="/app/">התחברות</a><a class="btn n" href="/s/">האפליקציה</a></nav></header>
+<main class="bento" id="main"></main><p style="text-align:center;color:#5d6677;font-size:14px;padding:30px 0">© <span data-yr></span> שכונה · <a href="/accessibility.html">הצהרת נגישות</a> · <a href="/privacy.html">פרטיות</a></p></div>
+<script src="/styles/shared.js"></script>
+<script>
+const COL={promos:'#e4572e',pros:'#7c4dcc',biz:'#244782',re:'#a0632b',board:'#16a34a',gmach:'#db2777',pray:'#0e7490',edu:'#0284c7',health:'#dc2626',services:'#0f766e',parks:'#4d7c0f',halls:'#7c3aed'};
+boot(({D,esc,svg,img,heb,greg,sh,next,fresh,go,weather,byImg,CATS,ICON,pros})=>{
+  const pr=byImg(D.promos);
+  const tile=(x,cls,k)=>`<a class="t ${cls}" href="${esc(x.h)}">${x.img?img(x):`<span class="ph">${svg(ICON[k],48,1.4)}</span>`}${k==='re'&&x.price?`<span class="tag">${esc(x.price)}</span>`:''}<div class="cap"><small>${esc(x.who||'')}</small><b>${esc(x.t)}</b></div></a>`;
+  document.getElementById('main').innerHTML=`
+  <section class="t name"><small>${esc(D.sub)}</small><h1>${esc(D.name)}</h1><p>מה שקורה בשכונה, במקום אחד.</p></section>
+  <section class="t date"><b>${esc(heb)}</b><span>${esc(greg)}</span></section>
+  <section class="t wx" id="wx"><span>מזג אוויר</span><b>&nbsp;</b><span id="wxt">ירושלים</span></section>
+  ${sh?`<section class="t shab"><b>${esc(sh.title)}</b><span class="n">${sh.candle}</span><span> הדלקת נרות · ${sh.outLabel} ${sh.out}</span></section>`:`<section class="t shab"><b>זמני תפילה</b></section>`}
+  <a class="t post" href="/app/" id="post"><span>יש לכם מה לפרסם?</span><b>פרסום בשכונה ←</b></a>
+  <section class="t mins"><h2>המניינים הבאים <a href="${D.home}minyanim/">הכל</a></h2><ul>${next.length?next.map(x=>`<li><b>${x.c}</b><span>${esc(x.t)} · ${esc(x.n)}</span></li>`).join(''):'<li>אין עוד מניינים היום</li>'}</ul></section>
+  <section class="t fresh"><h2>נוסף לאחרונה</h2>${fresh.map(x=>`<a href="${esc(x.h)}"><b>${esc(x.t)}</b><span>${esc(x.k)}</span></a>`).join('')}</section>
+  <nav class="cats" aria-label="תחומים">${CATS.map(([k,n])=>`<a class="cat" href="${go(k)}" style="--c:${COL[k]}"><i>${svg(ICON[k],20,2)}</i>${n}</a>`).join('')}</nav>
+  ${pr[0]?tile(pr[0],'promoBig','promos'):''}
+  <section class="t pros"><h2>בעלי מקצוע <a href="${go('pros')}">הכל</a></h2>${pros.slice(0,6).map(x=>`<a class="pr" href="${esc(x.h)}"><span class="av">${x.img?img(x):svg('wrench',20)}</span><span><b>${esc(x.t)}</b><small>${esc(x.who||'')}</small></span></a>`).join('')}</section>
+  ${pr.slice(1,3).map(x=>tile(x,'promo','promos')).join('')}
+  ${D.re.slice(0,2).map(x=>tile(x,'re','re')).join('')}
+  <section class="t foot"><img src="/app_icon.png" alt="" width="60" height="60" style="border-radius:16px"><div><h2>השכונה בכיס</h2><p>מבצעים, מודעות וזמני תפילה באפליקציה.</p></div><a class="btn y" href="/s/">הורדה בחינם</a></section>`;
+  const p=document.getElementById('post');p.dataset.post='pick';p.dataset.c=D.cid;
+  weather(w=>{const e=document.getElementById('wx');e.querySelector('b').textContent=w.t+'°';document.getElementById('wxt').textContent=`${w.txt} · ${w.lo}°–${w.hi}°`});
+});
+</script>
+<script src="/js/auth.js?v=10" defer></script>
+</body>
+</html>

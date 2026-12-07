@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סגנון 5 · חם וקהילתי</title>
+<link rel="icon" href="/app_icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#fff7ec;--sand:#f6e7d2;--ink:#2d2219;--ink2:#6e5f51;--terra:#c8553d;--olive:#5f7a3a;--sky:#7fb7d9;--r:28px;--d:'Varela Round','Rubik',sans-serif;--f:'Rubik',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--f);font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--terra);outline-offset:3px;border-radius:12px}
+.w{max-width:1140px;margin-inline:auto;padding-inline:22px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:10px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--d);font-size:22px}.logo img{width:38px;height:38px;border-radius:12px}
+.top nav{display:flex;gap:8px}
+.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font-weight:500;background:#fff;box-shadow:0 1px 0 rgba(45,34,25,.06),0 0 0 1px #efdcc4}
+.pill.t{background:var(--terra);color:#fff;box-shadow:none}
+/* hero */
+.hero{position:relative;padding:40px 0 70px;text-align:center}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.55;z-index:-1}
+.b1{width:380px;height:380px;background:#ffd9b8;top:-80px;right:-60px}
+.b2{width:300px;height:300px;background:#d6ead0;top:60px;left:-80px}
+.b3{width:180px;height:180px;background:#cfe6f5;bottom:0;right:35%}
+.hero small{font-size:16px;color:var(--terra);font-weight:500}
+.hero h1{font-family:var(--d);font-weight:400;font-size:clamp(2.8rem,8vw,5.4rem);line-height:1;margin:10px 0 14px}
+.hero p.lede{color:var(--ink2);font-size:19px;max-width:30em;margin-inline:auto}
+.facts{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:22px}
+.facts span{background:#fff;border-radius:999px;padding:7px 16px;box-shadow:0 0 0 1px #efdcc4;font-size:15px}
+.facts span b{color:var(--terra)}
+.wave{display:block;width:100%;height:40px;color:var(--sand)}
+.band{background:var(--sand)}
+/* tiles */
+.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;padding:30px 0 10px}
+.cat{background:#fff;border-radius:22px;padding:16px 8px;text-align:center;font-weight:500;font-size:15px;line-height:1.25;transition:transform 180ms ease}
+.cat i{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 8px;border-radius:18px 18px 18px 6px;background:var(--c);color:#fff}
+@media (hover:hover){.cat:hover{transform:translateY(-3px) rotate(-1deg)}}
+.sec{padding:46px 0}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+.sh h2{font-family:var(--d);font-weight:400;font-size:clamp(1.7rem,3.4vw,2.3rem)}
+.sh a{color:var(--terra);font-weight:500}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.c{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 14px 30px -22px rgba(80,50,20,.45);transition:transform 200ms ease}
+@media (hover:hover){.c:hover{transform:translateY(-4px)}}
+.c .p{aspect-ratio:1;background:#fbe3d6;position:relative;overflow:hidden;border-radius:var(--r) var(--r) 0 0}
+.c .p img{width:100%;height:100%;object-fit:cover}
+.c .p .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--terra)}
+.c .tx{padding:14px 16px 18px}.c small{color:var(--ink2)}.c b{display:block;font-weight:500;line-height:1.35;font-size:17px}
+.re .c .p{aspect-ratio:4/3;background:#e4ecda}.re .c .p .ph{color:var(--olive)}
+.price{position:absolute;bottom:12px;right:12px;background:#fff;color:var(--ink);border-radius:999px;padding:2px 12px;font-weight:700}
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pp{display:flex;align-items:center;gap:14px;background:#fff;border-radius:22px;padding:14px 16px}
+.pp .av{width:58px;height:58px;border-radius:50%;overflow:hidden;flex:none;background:#efe4fb;display:grid;place-items:center;color:#7c4dcc}
+.pp .av img{width:100%;height:100%;object-fit:cover}
+.pp small{display:block;color:var(--ink2)}
+.pp .h{margin-inline-start:auto;color:var(--terra);font-weight:700}
+.today{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card2{background:#fff;border-radius:var(--r);padding:20px 22px}
+.card2 h3{font-family:var(--d);font-weight:400;font-size:1.35rem;margin-bottom:8px}
+.card2 li{list-style:none;display:flex;gap:12px;padding:6px 0;border-bottom:1px dashed #ecd9c0}
+.card2 li b{color:var(--olive);min-width:50px;font-variant-numeric:tabular-nums}
+.end{background:var(--terra);color:#fff;border-radius:36px;padding:38px;margin:40px 0;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.end img{width:72px;height:72px;border-radius:20px}
+.end h2{font-family:var(--d);font-weight:400;font-size:2rem}
+.end .pill{margin-inline-start:auto;color:var(--ink)}
+.foot{color:var(--ink2);font-size:14px;padding-bottom:40px;text-align:center}
+@media (max-width:860px){.cats{grid-template-columns:repeat(3,1fr)}.g{grid-template-columns:1fr 1fr;gap:12px}.people,.today{grid-template-columns:1fr}.top nav .hm{display:none}}
+</style>
+</head>
+<body>
+<div class="w"><header class="top"><a class="logo" href="/"><img src="/app_icon.png" alt="">שכונה</a><nav><a class="pill hm" id="acct" href="/app/">התחברות</a><a class="pill t" id="post" href="/app/">פרסום בשכונה</a></nav></header></div>
+<main id="main"></main>
+<script src="/styles/shared.js"></script>
+<script>
+const COL={promos:'#c8553d',pros:'#7c4dcc',biz:'#2f6fae',re:'#9a6b3c',board:'#5f7a3a',gmach:'#c0397a',pray:'#2a7f86',edu:'#3b82c4',health:'#d0453a',services:'#3c8a77',parks:'#6b8e23',halls:'#8b5cc4'};
+boot(({D,esc,svg,img,heb,greg,sh,next,fresh,go,weather,byImg,CATS,ICON,pros})=>{
+  const p=document.getElementById('post');p.dataset.post='pick';p.dataset.c=D.cid;
+  const C=(x,k)=>`<a class="c" href="${esc(x.h)}"><div class="p">${x.img?img(x):`<span class="ph">${svg(ICON[k],48,1.5)}</span>`}${x.price?`<span class="price">${esc(x.price)}</span>`:''}</div><div class="tx"><small>${esc(x.who||'')}</small><b>${esc(x.t)}</b></div></a>`;
+  const wave=`<svg class="wave" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V18c120-18 240-18 360 0s240 18 360 0 240-18 360 0 240 18 360 0v22z" fill="currentColor"/></svg>`;
+  document.getElementById('main').innerHTML=`
+  <section class="hero"><div class="w" style="position:relative"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+   <small>${esc(D.sub)}</small><h1>${esc(D.name)}</h1><p class="lede">מה שקורה בשכונה, במקום אחד: מבצעים מהעסקים, בעלי מקצוע מהשכונה, דירות, מודעות וזמני תפילה.</p>
+   <div class="facts"><span>${esc(heb)}</span><span>${esc(greg)}</span>${sh?`<span>${esc(sh.title)} · נרות <b>${sh.candle}</b></span>`:''}<span id="wx" hidden></span></div></div></section>
+  ${wave}<div class="band"><div class="w">
+   <nav class="cats" aria-label="תחומים">${CATS.map(([k,n])=>`<a class="cat" href="${go(k)}" style="--c:${COL[k]}"><i>${svg(ICON[k],24,2)}</i>${n}</a>`).join('')}</nav>
+   <section class="sec"><div class="today">
+    <div class="card2"><h3>היום בבתי הכנסת</h3><ul>${next.length?next.map(x=>`<li><b>${x.c}</b><span>${esc(x.t)} · ${esc(x.n)}</span></li>`).join(''):'<li>אין עוד מניינים היום</li>'}</ul></div>
+    <div class="card2"><h3>נוסף לאחרונה</h3><ul>${fresh.map(x=>`<li><a href="${esc(x.h)}">${esc(x.t)} <small style="color:#6e5f51">· ${esc(x.k)}</small></a></li>`).join('')}</ul></div>
+   </div></section>
+   <section class="sec" style="padding-top:0"><div class="sh"><h2>מבצעים בשכונה</h2><a href="${go('promos')}">לכל המבצעים ←</a></div><div class="g">${byImg(D.promos).slice(0,4).map(x=>C(x,'promos')).join('')}</div></section>
+  </div></div>
+  <svg class="wave" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true" style="transform:scaleY(-1)"><path d="M0 40V18c120-18 240-18 360 0s240 18 360 0 240-18 360 0 240 18 360 0v22z" fill="#f6e7d2"/></svg>
+  <div class="w">
+   <section class="sec"><div class="sh"><h2>השכנים המקצוענים</h2><a href="${go('pros')}">לכל בעלי המקצוע ←</a></div><div class="people">${pros.slice(0,6).map(x=>`<a class="pp" href="${esc(x.h)}"><span class="av">${x.img?img(x):svg('wrench',24)}</span><span><b>${esc(x.t)}</b><small>${esc(x.who||'')}</small></span>${x.rec?`<span class="h">♥ ${x.rec}</span>`:''}</a>`).join('')}</div></section>
+   <section class="sec re"><div class="sh"><h2>דירות בשכונה</h2><a href="${go('re')}">לכל הדירות ←</a></div><div class="g">${D.re.slice(0,4).map(x=>C(x,'re')).join('')}</div></section>
+   <section class="end"><img src="/app_icon.png" alt=""><div><h2>השכונה שלך, גם בטלפון</h2><p>מבצעים, מודעות וזמני תפילה מ${esc(D.name)}.</p></div><a class="pill" href="/s/">הורדת האפליקציה</a></section>
+   <p class="foot">© <span data-yr></span> שכונה · <a href="/app/">רישום עסק בחינם</a> · <a href="/accessibility.html">הצהרת נגישות</a> · <a href="/privacy.html">פרטיות</a></p>
+  </div>`;
+  weather(w=>{const e=document.getElementById('wx');e.textContent=`${w.t}° ${w.txt}`;e.hidden=false});
+});
+</script>
+<script src="/js/auth.js?v=10" defer></script>
+</body>
+</html>
