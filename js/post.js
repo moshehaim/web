@@ -4,7 +4,7 @@
  *   אבידות    — AddLostAndFoundScreen: insert ל-lost_and_found, ואז תמונה ב-images/lost_and_found/{id}/0.jpg ועדכון image_url
  * המודעה מופיעה באפליקציה מיד, ובאתר בבנייה הבאה (פעם בשעה). עריכה ומחיקה — באפליקציה. */
 (function () {
-  var BUCKET = 'images', MAX_SIDE = 1920, QUALITY = 0.85, DOWNLOAD = '/b/';
+  var BUCKET = 'images', MAX_SIDE = 1080, QUALITY = 0.75, DOWNLOAD = '/b/';
   var CATS = [
     ['clothing', 'ביגוד והנעלה'], ['sports', 'ספורט ופנאי'], ['tech', 'מובייל ומחשבים'], ['electronics', 'מוצרי חשמל'],
     ['furniture', 'ריהוט ועיצוב'], ['baby', 'תינוקות'], ['other', 'שונות']

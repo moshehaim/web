@@ -451,16 +451,16 @@
     });
   }
 
-  // כיווץ כמו באפליקציה (1920px, איכות 85, JPEG)
+  // כיווץ כמו באפליקציה (1080px, איכות 75, JPEG) — 8.12.2026: הוקטן מ-1920/85 לחיסכון בתעבורה
   function toJpeg(fileObj, maxPx) {
     return new Promise(function (res, rej) {
       var url = URL.createObjectURL(fileObj), im = new Image();
       im.onload = function () {
-        var max = maxPx || 1920, w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        var max = maxPx || 1080, w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h));
         var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
         var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
         URL.revokeObjectURL(url);
-        c.toBlob(function (b) { b ? res(b) : rej(new Error('blob')); }, 'image/jpeg', 0.85);
+        c.toBlob(function (b) { b ? res(b) : rej(new Error('blob')); }, 'image/jpeg', 0.75);
       };
       im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('img')); };
       im.src = url;

@@ -423,7 +423,7 @@
   }
   function uploadOne(itemId, file, order) {
     var base = C.id + '/' + itemId + '/' + uuid(), bucket = sb.storage.from(BUCKET);
-    return Promise.all([scale(file, 1600, 0.82), scale(file, 520, 0.78)]).then(function (bl) {
+    return Promise.all([scale(file, 1080, 0.75), scale(file, 520, 0.75)]).then(function (bl) {
       return Promise.all([
         bucket.upload(base + '.jpg', bl[0], { contentType: 'image/jpeg', upsert: false }),
         bucket.upload(base + '_t.jpg', bl[1], { contentType: 'image/jpeg', upsert: false })
@@ -600,7 +600,7 @@
     if (!/^image\//.test(file.type)) { toast('נא לבחור קובץ תמונה'); return; }
     var path = C.id + '/_hero/' + uuid() + '.jpg', bucket = sb.storage.from(BUCKET), old = C.hero_image_url;
     toast('מעלים את התמונה…');
-    scale(file, 1920, 0.8).then(function (b) { return bucket.upload(path, b, { contentType: 'image/jpeg', upsert: false }); })
+    scale(file, 1080, 0.75).then(function (b) { return bucket.upload(path, b, { contentType: 'image/jpeg', upsert: false }); })
       .then(function (r) { ok(r); return setHero(bucket.getPublicUrl(path).data.publicUrl, old); }).then(function () { toast('תמונת הפתיחה עודכנה ✓'); })
       .catch(function () { toast('ההעלאה נכשלה. נסו שוב.'); });
   }
