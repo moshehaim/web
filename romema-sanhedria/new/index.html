@@ -421,6 +421,13 @@ html[data-bg=cream] .cl-biz{background:#F3ECDF;box-shadow:0 0 0 1px #E3D8C3}
 .pic,.pc .pi{background:linear-gradient(135deg,color-mix(in srgb,var(--pc) 6%,#fff),color-mix(in srgb,var(--pc) 13%,#fff))}
 .ph-ic svg{width:18%;height:18%}
 @media (max-width:760px){.ov>.sec{padding-block:26px}.sh{margin-bottom:14px}.sh .si{width:32px;height:32px}.sh .more{font-size:15px}}
+
+/* the name: no box, set like the existing pages (white type, sky marker) */
+.sign{background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important;display:block}
+.sign h1{color:#fff!important;font-size:clamp(2.4rem,5.2vw,4.4rem);line-height:1.05;letter-spacing:-.01em}
+.sign h1 .nm{background:linear-gradient(transparent 56%,rgba(140,203,242,.32) 56%,rgba(140,203,242,.32) 84%,transparent 84%);padding-inline:.06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hero .sub{margin-top:12px;font-size:17px}
+@media (max-width:760px){.sign h1{font-size:clamp(1.9rem,8.6vw,2.5rem)}}
 </style>
 </head>
 <body>
@@ -433,7 +440,7 @@ html[data-bg=cream] .cl-biz{background:#F3ECDF;box-shadow:0 0 0 1px #E3D8C3}
 </div></header>
 
 <section class="hero" aria-labelledby="h-hood"><div class="wrap top">
-  <div class="who"><span class="sign"><h1 id="h-hood">רוממה וסנהדריה</h1></span><p class="sub">ירושלים</p></div>
+  <div class="who"><span class="sign"><h1 id="h-hood"><span class="nm">רוממה וסנהדריה</span></h1></span><p class="sub">ירושלים</p></div>
   <aside class="day" aria-label="היום בשכונה"><p class="d1" id="hdate"></p><p class="d2" id="gdate"></p><p class="d3" id="shab"></p><p class="wx" id="wx" hidden></p></aside>
 </div></section>
 
