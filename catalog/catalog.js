@@ -47,7 +47,8 @@
   function bySort(a, b) { return (a.sort_order - b.sort_order) || (a.created_at < b.created_at ? -1 : 1); }
 
   var C = null, cats = [], items = [], catById = {}, itemById = {};
-  var state = { cat: ALL, q: '', picked: [], open: null, img: 0 };
+  var state = { cat: ALL, q: '', picked: [], open: null, img: 0, menu: 'event' };
+  var MENUS = { event: 'תפריט אירועים', shabbat: 'תפריט שבת' }, HAS_SHABBAT = false;
   var LIST_KEY = '', PLAN = 'plus';
   /* מה כלול בכל מסלול (אותם מספרים גם ב-manage.js) */
   var LIMITS = { basic: { items: 40, images: 3 }, plus: { items: 100000, images: 6 } };
@@ -128,6 +129,11 @@
     items = items.slice(0, LIMITS[PLAN].items);
     itemById = {}; items.forEach(function (i) { itemById[i.id] = i; });
     cats = cats.filter(function (c) { return items.some(function (i) { return i.category_id === c.id; }); });
+    /* תפריט שבת (קייטרינג): קטגוריות עם menu = 'shabbat'. בלי קטגוריות כאלה — תפריט אחד, כמו היום */
+    cats.forEach(function (c) { c.menu = c.menu === 'shabbat' && row.event_form ? 'shabbat' : 'event'; });
+    HAS_SHABBAT = cats.some(function (c) { return c.menu === 'shabbat'; }) && cats.some(function (c) { return c.menu === 'event'; });
+    if (!HAS_SHABBAT) { cats.forEach(function (c) { c.menu = 'event'; }); }
+    else { try { var mq = new URLSearchParams(location.search).get('menu'); if (mq === 'shabbat') state.menu = 'shabbat'; } catch (e) {} }
     LIST_KEY = 'bizcat-list-' + row.slug;
     try { var s = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); if (Array.isArray(s)) state.picked = s.filter(function (id) { return itemById[id]; }); } catch (e) {}
   }
@@ -143,7 +149,7 @@
     clearTimeout(liveT); l.textContent = '';
     liveT = setTimeout(function () { l.textContent = msg; }, 60);
   }
-  var FOCUS_KEYS = ['data-add', 'data-cat', 'data-open', 'data-remove', 'data-img', 'data-pimg', 'data-popen', 'data-ptab', 'data-pf', 'data-pclear', 'data-pagent'];
+  var FOCUS_KEYS = ['data-add', 'data-cat', 'data-menu', 'data-open', 'data-remove', 'data-img', 'data-pimg', 'data-popen', 'data-ptab', 'data-pf', 'data-pclear', 'data-pagent'];
   /* מריץ fn (שמצייר מחדש חלק מהעמוד) ומחזיר את הפוקוס לאותו כפתור בציור החדש. fallback: אלמנט לפוקוס אם הכפתור נעלם */
   function keepFocus(fn, fallback) {
     var a = document.activeElement, sel = null;
@@ -210,6 +216,7 @@
     $('preview').hidden = C.is_published !== false;
     /* פס הדגמה: רק בקטלוג ההדגמה, עם מעבר בין שני המסלולים */
     if (C.is_demo || C.slug === 'demo') { $('demoBar').hidden = false; $('demoBar').innerHTML = 'זו <b>הדגמה</b> של קטלוג בשכונה. העסק והפריטים לדוגמה בלבד.' +
+      (C.event_form ? ' מסלול: <b>' + (C.orders_managed ? 'עם ניהול הזמנות' : 'וואטסאפ') + '</b>.' : '') +
       (C.kind === 'properties' ? '' : '<a href="/catalog/manage/?demo=' + encodeURIComponent(C.slug) + '">לראות את מסך הניהול ←</a>'); }
     /* פתיחה כהה וממורכזת: בפלטת קרם־זהב, או כשהעסק העלה תמונת פתיחה */
     var hero = document.querySelector('.banner'), img = C.hero_image_url || '';
@@ -229,11 +236,24 @@
   }
 
   /* ── רשימות ── */
+  function menuCats() { return cats.filter(function (c) { return c.menu === state.menu; }); }
+  function inMenu(it) { return it.cat.menu === state.menu; }
+  function renderMenus() {
+    var box = $('menus');
+    if (!HAS_SHABBAT) { if (box) box.hidden = true; return; }
+    if (!box) { box = document.createElement('div'); box.id = 'menus'; box.className = 'menus'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'בחירת תפריט'); $('cats').parentNode.insertBefore(box, $('cats')); }
+    box.hidden = false;
+    box.innerHTML = ['event', 'shabbat'].map(function (m) {
+      var n = state.picked.filter(function (id) { var it = itemById[id]; return it && it.cat.menu === m; }).length;
+      return '<button type="button" data-menu="' + m + '" aria-pressed="' + (state.menu === m) + '">' + MENUS[m] + (n ? ' <span class="mbadge">' + n + '<span class="sr"> נבחרו</span></span>' : '') + '</button>';
+    }).join('');
+  }
   function renderCats() {
+    renderMenus();
     var html = '<button type="button" class="tile" data-cat="' + ALL + '" aria-pressed="' + (state.cat === ALL) + '"><span class="disc" style="background:var(--soft)">' + icon('הכל') + '</span>הכל</button>';
     if (items.some(function (i) { return i.sale; })) html += '<button type="button" class="tile sale" data-cat="' + SALE + '" aria-pressed="' + (state.cat === SALE) + '"><span class="disc">' + ico(ICON_SALE) + '</span>מבצעים</button>';
     else if (state.cat === SALE) state.cat = ALL;
-    html += cats.map(function (c) {
+    html += menuCats().map(function (c) {
       /* תמונת הקטגוריה: התמונה הראשית של הפריט הראשון בקטגוריה שיש לו תמונה. אין כזה: אייקון */
       var first = items.filter(function (i) { return i.category_id === c.id && i.images.length; })[0], im = first && first.images[0];
       return '<button type="button" class="tile" data-cat="' + c.id + '" aria-pressed="' + (c.id === state.cat) + '"><span class="disc' + (im ? ' photo' : '') + '" style="background:' + c.tint + '">' +
@@ -260,13 +280,13 @@
   function renderGrid() {
     var q = state.q.trim().toLowerCase(), W = C.items_word || 'פריטים';
     var list = items.filter(function (it) {
-      return (state.cat === ALL || (state.cat === SALE ? it.sale : it.category_id === state.cat)) &&
+      return inMenu(it) && (state.cat === ALL || (state.cat === SALE ? it.sale : it.category_id === state.cat)) &&
         (!q || it.name.toLowerCase().indexOf(q) >= 0 || it.desc.toLowerCase().indexOf(q) >= 0 || it.cat.name.toLowerCase().indexOf(q) >= 0);
     });
-    var feat = items.filter(function (i) { return i.is_featured; });
+    var feat = items.filter(function (i) { return i.is_featured && inMenu(i); });
     $('featuredSec').hidden = !!q || state.cat !== ALL || !feat.length;
     $('featured').innerHTML = feat.map(cardHTML).join('');
-    $('heading').textContent = q ? 'תוצאות עבור "' + state.q.trim() + '"' : state.cat === ALL ? 'כל ה' + W : state.cat === SALE ? 'מבצעים' : catById[state.cat].name;
+    $('heading').textContent = q ? 'תוצאות עבור "' + state.q.trim() + '"' : state.cat === ALL ? (HAS_SHABBAT ? MENUS[state.menu] : 'כל ה' + W) : state.cat === SALE ? 'מבצעים' : catById[state.cat].name;
     $('count').textContent = list.length === 1 ? 'פריט אחד' : list.length + ' פריטים'; lastCount = list.length;
     $('grid').innerHTML = list.length ? list.map(cardHTML).join('')
       : '<p class="empty">' + (items.length ? 'לא נמצאו פריטים. נסו מילה אחרת, או כתבו לנו בוואטסאפ ונבדוק.' : 'הקטלוג עדיין ריק. בקרוב יופיעו כאן פריטים.') + '</p>';
@@ -299,7 +319,7 @@
   /* ── טופס פרטי אירוע (קייטרינג, bizcat_catalogs.event_form): ממלאים לפני השליחה, וכל הפרטים נכנסים להודעת הוואטסאפ.
      שום דבר לא נשמר אצלנו; הטיוטה נשמרת רק בדפדפן של הלקוח, כדי שלא יאבד מה שמילא. ── */
   var EV_KEY = 'bizcat_event_' + (location.pathname.split('/')[2] || '');
-  var EV_TYPES = ['שבת חתן', 'ברית', 'בר מצווה / בת מצווה', 'שבע ברכות', 'אירוע משפחתי', 'אירוע עסקי', 'אחר'];
+  var EV_TYPES = ['אוכל לשבת', 'שבת חתן', 'ברית', 'בר מצווה / בת מצווה', 'שבע ברכות', 'אירוע משפחתי', 'אירוע עסקי', 'אחר'];
   function evLoad() { try { return JSON.parse(localStorage.getItem(EV_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function evSave(v) { try { localStorage.setItem(EV_KEY, JSON.stringify(v)); } catch (e) {} }
   function ymdLocal(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -352,6 +372,7 @@
       syncHow(); clearErr();
       var a = document.activeElement; evOpener = a && a !== document.body ? a : null;
       var n = pickedItems().length;
+      if (!f.type.value && HAS_SHABBAT && n && pickedItems().every(function (i) { return i.cat.menu === 'shabbat'; })) f.type.value = 'אוכל לשבת';
       $('evSum').textContent = (n === 1 ? 'מנה אחת נבחרה' : n + ' מנות נבחרו') + '. עוד כמה פרטים על האירוע, ונשלח את ההזמנה לעסק.';
       paintLogin(false); checkVerified();
       sh.hidden = false; document.body.style.overflow = 'hidden';
@@ -366,6 +387,11 @@
     /* ── התחברות מתוך הטופס: כפתור, ובלחיצה הסבר מה כוללת ההתחברות. auth.js נטען רק כשצריך ── */
     var evVerified = null;   // null = לא ידוע (מניחים שכן; השרת בודק בכל מקרה)
     function paintLogin(infoOpen) {
+      if (!C.orders_managed) {   // מסלול וואטסאפ: אין שמירה אצל העסק ולכן אין התחברות
+        $('evLogin').hidden = true;
+        $('evMode').textContent = 'ההזמנה נשלחת לעסק בוואטסאפ, והעסק יחזור אליכם לאישור ולמחיר.';
+        return;
+      }
       var tok = sessionToken(), box = $('evLogin'), st = !tok ? 'out' : evVerified === false ? 'phone' : 'in';
       box.hidden = false; box.className = 'elog ' + st;
       if (st === 'out') {
@@ -391,6 +417,7 @@
     }
     function tokenUid(tok) { try { return JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || null; } catch (e) { return null; } }
     function checkVerified() {
+      if (!C.orders_managed) return;
       var tok = sessionToken(), uid = tok && tokenUid(tok);
       if (!uid || evVerified === true) return;
       fetch(SB_URL + '/rest/v1/userdata?select=is_verified,owner_phone&user_id=eq.' + encodeURIComponent(uid), { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + tok } })
@@ -459,7 +486,13 @@
           '*פרטי האירוע*\n' + (v.name ? 'שם: ' + v.name + '\n' : '') + (v.type ? 'סוג האירוע: ' + v.type + '\n' : '') +
           'תאריך: ' + d[2] + '.' + d[1] + '.' + d[0] + (v.time ? ', ' + v.time : '') + '\n' +
           'מספר מנות: ' + g + '\n' + v.how + (v.how === 'משלוח' ? ': ' + v.addr : '') + '\n' + (v.notes ? 'הערות: ' + v.notes + '\n' : '') +
-          '\n*המנות*\n' + picked.map(function (i, n) { return (n + 1) + '. ' + i.name + (i.price == null ? '' : ' (מחיר בסיס ' + fmt(i.eff) + U + ')'); }).join('\n');
+          '\n*המנות*\n' + lines(picked);
+      };
+      var line = function (i, n) { return (n + 1) + '. ' + i.name + (i.price == null ? '' : ' (מחיר בסיס ' + fmt(i.eff) + U + ')'); };
+      var lines = function (list) {
+        var mixed = HAS_SHABBAT && list.some(function (i) { return i.cat.menu === 'shabbat'; }) && list.some(function (i) { return i.cat.menu === 'event'; });
+        if (!mixed) return list.map(line).join('\n');
+        return ['event', 'shabbat'].map(function (m) { return '_' + MENUS[m] + '_\n' + list.filter(function (i) { return i.cat.menu === m; }).map(line).join('\n'); }).join('\n\n');
       };
       evSave(v);
       /* החלון לוואטסאפ נפתח עכשיו, בתוך הלחיצה (אחרת חוסם החלונות עוצר אותו), והכתובת נקבעת אחרי השמירה */
@@ -470,7 +503,7 @@
         close();
         if (no) { state.picked = []; savePicks(); renderGrid(); renderBar(); }
       };
-      var tok = sessionToken();
+      var tok = C.orders_managed ? sessionToken() : null;
       if (!tok) return go(null);
       var btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'שולחים…';
       fetch(SB_URL + '/rest/v1/rpc/bizcat_place_order', {
@@ -562,7 +595,7 @@
   /* ── אירועים ── */
   function bind() {
     document.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-go],[data-cat],[data-add],[data-open],[data-remove],[data-img]');
+      var t = e.target.closest('[data-go],[data-menu],[data-cat],[data-add],[data-open],[data-remove],[data-img]');
       if (!t) return;
       var d = t.dataset;
       if (d.go) {
@@ -571,6 +604,7 @@
         if (d.go === 'top') { window.scrollTo({ top: 0, behavior: SMOOTH }); if (t.id !== 'logoLink') $('logoLink').focus({ preventScroll: true }); }
         else goTo($(d.go));
       }
+      else if (d.menu) { keepFocus(function () { state.menu = d.menu; state.cat = ALL; renderCats(); renderGrid(); }); announce(MENUS[d.menu] + ': ' + countTxt(lastCount)); }
       else if (d.cat) { keepFocus(function () { state.cat = d.cat; renderCats(); renderGrid(); }); announce($('heading').textContent + ': ' + countTxt(lastCount)); }
       else if (d.add) toggle(d.add);
       else if (d.remove) toggle(d.remove);

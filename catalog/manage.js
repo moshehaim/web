@@ -28,6 +28,11 @@
   var BUCKET = 'catalog';
   /* מה כלול בכל מסלול (אותם מספרים גם ב-catalog.js). קטלוג בלי עמודת plan נחשב מורחב. */
   var LIMITS = { basic: { items: 40, images: 3 }, plus: { items: 100000, images: 6 } };
+  /* מסלול ניהול הזמנות (קייטרינג): נקבע מהשרת */
+  function ORD() { return !!(C && C.event_form && C.orders_managed); }
+  /* תפריט שבת: רק בקטלוג עם טופס אירוע */
+  function MENUS_ON() { return !!(C && C.event_form); }
+  var MENU_NAME = { event: 'אירועים', shabbat: 'שבת' };
   function PLUS() { return !C || C.plan !== 'basic'; }
   /* עמודת מחיר המבצע קיימת במסד? (לפני העדכון במסד השדה פשוט לא מוצג) */
   /* מבצעים כבויים כרגע (הוחלט 15.11). כדי להחזיר: true כאן וב-catalog.js. */
@@ -171,7 +176,7 @@
       sb.from('bizcat_categories').select('*').eq('catalog_id', C.id),
       sb.from('bizcat_items').select('*').eq('catalog_id', C.id),
       sb.from('bizcat_images').select('*').eq('catalog_id', C.id),
-      C.event_form ? sb.from('bizcat_orders').select('*').eq('catalog_id', C.id).order('event_date', { ascending: true }) : Promise.resolve({ data: [] })
+      ORD() ? sb.from('bizcat_orders').select('*').eq('catalog_id', C.id).order('event_date', { ascending: true }) : Promise.resolve({ data: [] })
     ]).then(function (rs) {
       cats = ok(rs[0]).sort(bySort); items = ok(rs[1]); images = ok(rs[2]); orders = rs[3].error ? [] : rs[3].data || [];
       $('gate').hidden = true; $('adminView').hidden = false;
@@ -479,15 +484,21 @@
             '<label class="sr" for="catName">שם הקטגוריה</label><input id="catName" maxlength="40" value="' + esc(c.name) + '">' +
             '<span class="cacts"><button type="submit" class="mini">שמירה</button><button type="button" class="mini" data-catcancel="1">ביטול</button></span></form>';
         }
-        return '<div class="crow"><span class="cdot" style="background:' + TINTS[n % TINTS.length] + '"></span><span class="cn">' + esc(c.name) + '</span>' +
+        var mn = c.menu === 'shabbat' ? 'shabbat' : 'event';
+        return '<div class="crow"><span class="cdot" style="background:' + TINTS[n % TINTS.length] + '"></span><span class="cn">' + esc(c.name) +
+          (MENUS_ON() ? ' <span class="mtag' + (mn === 'shabbat' ? ' sh' : '') + '">' + MENU_NAME[mn] + '</span>' : '') + '</span>' +
           '<span class="cc">' + (cnt === 1 ? 'פריט אחד' : cnt + ' פריטים') + '</span><span class="cacts">' +
           '<button type="button" class="mini" data-catup="' + c.id + '" aria-label="הזזה למעלה: ' + esc(c.name) + '"' + (n === 0 ? ' disabled' : '') + '>▲</button>' +
           '<button type="button" class="mini" data-catdown="' + c.id + '" aria-label="הזזה למטה: ' + esc(c.name) + '"' + (n === cats.length - 1 ? ' disabled' : '') + '>▼</button>' +
           '<button type="button" class="mini" data-catedit="' + c.id + '">שינוי שם</button>' +
+          (MENUS_ON() ? '<button type="button" class="mini" data-catmenu="' + c.id + '">העברה לתפריט ' + MENU_NAME[mn === 'shabbat' ? 'event' : 'shabbat'] + '</button>' : '') +
           (cnt === 0 ? '<button type="button" class="mini danger" data-catdel="' + c.id + '">' + (state.arm === 'cat:' + c.id ? 'למחוק?' : 'מחיקה') + '</button>' : '') +
           '</span></div>';
       }).join('') || '<p class="aempty">עדיין אין קטגוריות.</p>') + '</div>' +
-      '<form class="cadd" id="catForm"><label for="newCat">קטגוריה חדשה</label><input id="newCat" maxlength="40" placeholder="למשל: עמדות צילום" autocomplete="off"><button class="btn-sm primary" type="submit">הוספה</button></form>' +
+      '<form class="cadd" id="catForm"><label for="newCat">קטגוריה חדשה</label><input id="newCat" maxlength="40" placeholder="' + (MENUS_ON() ? 'למשל: סלטים לשבת' : 'למשל: עמדות צילום') + '" autocomplete="off">' +
+      (MENUS_ON() ? '<label class="sr" for="newCatMenu">תפריט</label><select id="newCatMenu"><option value="event">תפריט אירועים</option><option value="shabbat">תפריט שבת</option></select>' : '') +
+      '<button class="btn-sm primary" type="submit">הוספה</button></form>' +
+      (MENUS_ON() ? '<p class="hint">לכל קטגוריה בוחרים תפריט: אירועים או שבת. כשיש קטגוריות בשני התפריטים, בעמוד מופיעים שני כפתורים — "תפריט אירועים" ו"תפריט שבת".</p>' : '') +
       '<p class="hint">סדר הקטגוריות כאן הוא הסדר שבו הן מופיעות בעמוד. קטגוריה אפשר למחוק רק כשאין בה פריטים.</p>';
   }
   function catNameError(name, exceptId) {
@@ -498,7 +509,9 @@
   function addCat() {
     var name = $('newCat').value.trim(); state.err = catNameError(name, null);
     if (state.err) return render();
-    sb.from('bizcat_categories').insert({ catalog_id: C.id, name: name, sort_order: nextOrder(cats) }).select().single().then(function (r) { cats.push(ok(r)); render(); $('newCat').focus(); }).catch(fail);
+    var ins = { catalog_id: C.id, name: name, sort_order: nextOrder(cats) };
+    if (MENUS_ON() && $('newCatMenu') && $('newCatMenu').value === 'shabbat') ins.menu = 'shabbat';
+    sb.from('bizcat_categories').insert(ins).select().single().then(function (r) { cats.push(ok(r)); render(); $('newCat').focus(); }).catch(fail);
   }
   function renameCat() {
     var id = state.catEdit, name = $('catName').value.trim(); state.err = catNameError(name, id);
@@ -620,7 +633,7 @@
     tabCats.hidden = PROPS(); tabItems.firstChild.nodeValue = PROPS() ? 'נכסים ' : 'פריטים ';
     if (PROPS() && state.tab === 'cats') state.tab = 'items';
     var tabTeam = document.querySelector('.atabs [data-tab="team"]'); tabTeam.hidden = !PROPS(); if (!PROPS() && state.tab === 'team') state.tab = 'items';
-    var tabOrd = document.querySelector('.atabs [data-tab="orders"]'); tabOrd.hidden = !C.event_form; if (!C.event_form && state.tab === 'orders') state.tab = 'items';
+    var tabOrd = document.querySelector('.atabs [data-tab="orders"]'); tabOrd.hidden = !ORD(); if (!ORD() && state.tab === 'orders') state.tab = 'items';
     $('tOrd').textContent = newOrders() ? '(' + newOrders() + ' חדשות)' : '(' + orders.length + ')';
     $('tTeam').textContent = '(' + team.length + ')';
     $('tItems').textContent = '(' + (PROPS() ? props.sale.length + props.rent.length : items.length) + ')'; $('tCats').textContent = '(' + cats.length + ')';
@@ -631,7 +644,7 @@
 
   document.addEventListener('click', function (e) {
     if (!C) return;
-    var t = e.target.closest('[data-tab],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
+    var t = e.target.closest('[data-tab],[data-catmenu],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
     if (!t || t.disabled) return;
     var d = t.dataset;
     if (d.reload) { state.err = ''; loadProps().then(function () { render(); toast('הרשימה עודכנה'); }).catch(fail); return; }
@@ -658,6 +671,10 @@
     else if (d.imgfirst) makeFirst(d.imgfirst);
     else if (d.catup) moveCat(d.catup, -1);
     else if (d.catdown) moveCat(d.catdown, 1);
+    else if (d.catmenu) {
+      var cm = catOf(d.catmenu), to = cm.menu === 'shabbat' ? 'event' : 'shabbat';
+      sb.from('bizcat_categories').update({ menu: to }).eq('id', cm.id).then(function (r) { ok(r); cm.menu = to; render(); var b = document.querySelector('[data-catmenu="' + cm.id + '"]'); if (b) b.focus(); }).catch(fail);
+    }
     else if (d.catedit) { state.catEdit = d.catedit; state.err = ''; render(); $('catName').focus(); }
     else if (d.catcancel) { state.catEdit = null; state.err = ''; render(); }
     else if (d.catdel) arm('cat:' + d.catdel, function () { deleteCat(d.catdel); });

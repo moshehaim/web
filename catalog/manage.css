@@ -206,3 +206,7 @@ label.aimg.add input { position: absolute; inset: 0; opacity: 0; cursor: pointer
   .orow { grid-template-columns: 86px minmax(0, 1fr) auto; row-gap: 4px; }
   .orow .osum, .orow .ono { display: none; }
 }
+/* תפריט שבת בקייטרינג */
+.mtag { display: inline-block; margin-inline-start: 6px; padding: 1px 8px; border-radius: 999px; background: #EEF4FF; color: #12305E; font-size: 12px; font-weight: 800; vertical-align: middle; }
+.mtag.sh { background: #FFF4D6; color: #5B4300; }
+.cadd select { height: 40px; border-radius: 10px; border: 1px solid #C9D1DC; padding: 0 8px; font: inherit; }

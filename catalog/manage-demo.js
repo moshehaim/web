@@ -27,9 +27,24 @@
         });
         delete c.bizcat_categories; delete c.bizcat_items;
         T.bizcat_catalogs.push(c);
+        if (c.event_form && c.orders_managed) demoOrders(c);
       });
   }
 
+  /* מסלול ניהול הזמנות: שתי הזמנות לדוגמה, כדי שאפשר יהיה לראות את לשונית ההזמנות */
+  function demoOrders(c) {
+    function day(n) { var d = new Date(Date.now() + n * 864e5); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+    function pick(names) { return names.map(function (n) { var i = T.bizcat_items.filter(function (x) { return x.name === n; })[0]; return i && { id: i.id, name: i.name, price: i.price }; }).filter(Boolean); }
+    var fri = new Date(); fri.setDate(fri.getDate() + ((5 - fri.getDay() + 7) % 7 || 7));
+    var friY = fri.getFullYear() + '-' + ('0' + (fri.getMonth() + 1)).slice(-2) + '-' + ('0' + fri.getDate()).slice(-2), now = new Date().toISOString();
+    T.bizcat_orders.push(
+      { id: uid(), order_no: 12, catalog_id: c.id, user_id: 'demo-a', customer_name: 'משפחת לוי', customer_phone: '050-0000000', event_type: 'ברית', event_date: day(12), event_time: '11:30',
+        guests: 60, delivery: 'משלוח', address: 'אולם לדוגמה, ירושלים', customer_notes: '10 מנות צמחוניות.', items: pick(['סלט ירקות עשיר', 'חומוס ביתי', 'עוף שלם בתנור', 'אורז לבן', 'מגש קינוחים אישיים']),
+        status: 'new', owner_notes: null, price_per_portion: null, portions: 60, extras: [], paid: null, created_at: now, updated_at: now },
+      { id: uid(), order_no: 11, catalog_id: c.id, user_id: 'demo-b', customer_name: 'רחל כהן', customer_phone: '052-0000000', event_type: 'אוכל לשבת', event_date: friY, event_time: '12:00',
+        guests: 8, delivery: 'איסוף עצמי', address: null, customer_notes: null, items: pick(['חלה מתוקה גדולה', 'חריימה', 'חמין', 'סלט ביצים']),
+        status: 'new', owner_notes: 'מקדמה התקבלה בטלפון.', price_per_portion: 95, portions: 8, extras: [{ label: 'משלוח', amount: 0 }], paid: 300, created_at: now, updated_at: now });
+  }
   function from(t) {
     var q = { f: [], op: 'select', p: null, one: false, ord: null };
     var api = {
