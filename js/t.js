@@ -77,13 +77,14 @@
   if (document.readyState === 'complete') setTimeout(view, 0); else window.addEventListener('load', function () { setTimeout(view, 0); });
 
   var lastT = null, lastAt = 0;
-  // לחיצות הורדה: חנויות, /b/ (מפנה לחנות), והאתר הדינמי /app/
+  // לחיצות הורדה: חנויות, /b/ ו-/s/ (מפנים לחנות), והאתר הדינמי /app/
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     var h = a.href || '', t = null;
     if (/apps\.apple\.com/.test(h)) t = 'ios';
     else if (/play\.google\.com/.test(h)) t = 'android';
     else if (/^https?:\/\/[^/]*shchuna\.co\.il\/b\/?(\?|#|$)/.test(h) || a.getAttribute('href') === '/b/') t = 'b';
+    else if (/^https?:\/\/[^/]*shchuna\.co\.il\/s\/?(\?|#|$)/.test(h) || a.getAttribute('href') === '/s/') t = 's'; // עמוד ההורדה (מזהה מכשיר ומפנה לחנות)
     else if (/^https?:\/\/[^/]*shchuna\.co\.il\/app\//.test(h) || /^\/app\//.test(a.getAttribute('href') || '')) {
       if (a.hasAttribute('data-post') || a.hasAttribute('data-coupon') || a.hasAttribute('data-rec')) return; // נתפס ע"י auth.js
       t = a.classList.contains('a-book') || a.classList.contains('e-book') ? 'book' : 'webapp';

@@ -301,6 +301,8 @@ ${o.api ? `<script>window.__SB=${JSON.stringify(o.api).replace(/</g, '\\u003c')}
 `;
 }
 
+/** ", ירושלים" אחרי שם השכונה, אלא אם העיר היא השכונה עצמה (גבעת זאב) */
+const cty = (vm) => (vm.city && ![vm.name, vm.alias].map((x) => String(x || '').trim()).includes(String(vm.city).trim()) ? `, ${vm.city}` : '');
 const where = (vm) => `${vm.name}${vm.alias ? ` (${vm.alias})` : ''}`;
 
 export function listPage(vm, dir, kind, { base, home, api }) {
@@ -311,8 +313,8 @@ export function listPage(vm, dir, kind, { base, home, api }) {
     base, home, api, slug: kind, label, groups: data.groups,
     title: `${label} ב${where(vm)} — שכונה`,
     desc: isPro
-      ? `בעלי מקצוע ב${where(vm)}, ${vm.city}: ${data.groups.slice(0, 5).join(', ')} ועוד — עם טלפון ו-WhatsApp.`
-      : `עסקים ב${where(vm)}, ${vm.city}: ${data.groups.slice(0, 5).join(', ')} ועוד — עם טלפון, WhatsApp וניווט.`,
+      ? `בעלי מקצוע ב${where(vm)}${cty(vm)}: ${data.groups.slice(0, 5).join(', ')} ועוד — עם טלפון ו-WhatsApp.`
+      : `עסקים ב${where(vm)}${cty(vm)}: ${data.groups.slice(0, 5).join(', ')} ועוד — עם טלפון, WhatsApp וניווט.`,
     tabs: `<nav class="dir-tabs" aria-label="סוג"><a href="${home}pros/"${isPro ? ' aria-current="page"' : ''}>בעלי מקצוע</a><a href="${home}biz/"${!isPro ? ' aria-current="page"' : ''}>עסקים</a></nav>`,
     placeholder: isPro ? 'חשמלאי, אינסטלטור, מורה פרטי…' : 'מכולת, קצבייה, מתנות…',
     cards: data.items.map((p) => card(p, kind)).join('\n'),
@@ -353,7 +355,7 @@ export function promosPage(vm, ls, { base, home }) {
   return collectionPage(vm, {
     base, home, slug: 'promos', label: 'מבצעים וקופונים', groups: [],
     title: `מבצעים וקופונים ב${where(vm)} — שכונה`,
-    desc: `מבצעים וקופונים מעסקי ${where(vm)}, ${vm.city}.`,
+    desc: `מבצעים וקופונים מעסקי ${where(vm)}${cty(vm)}.`,
     placeholder: 'שם עסק או מבצע…',
     cards: row('מבצעים', 'promos-row', promos) + (promos.length && coupons.length ? '\n' : '') + row('קופונים', 'coupons', coupons),
     emptyText: 'אין כרגע מבצעים או קופונים פעילים',
@@ -367,7 +369,7 @@ export function realEstatePage(vm, ls, { base, home, cid }) {
   return collectionPage(vm, {
     base, home, slug: 'realestate', label: 'נדל״ן', groups: d.groups,
     title: `נדל״ן ב${where(vm)} — דירות למכירה ולהשכרה | שכונה`,
-    desc: `דירות למכירה ולהשכרה ב${where(vm)}, ${vm.city} — עם תמונות, מחיר, חדרים וקומה.`,
+    desc: `דירות למכירה ולהשכרה ב${where(vm)}${cty(vm)} — עם תמונות, מחיר, חדרים וקומה.`,
     placeholder: 'רחוב, מספר חדרים, סוג נכס…',
     cards: d.items.map((r) => mediaCard({ ...r }, { tag: r.kind, price: r.price, lines: [r.meta, r.street], cta: 'לפרטים ויצירת קשר באפליקציה' })).join('\n'),
     emptyText: 'אין כרגע נכסים',
@@ -408,7 +410,7 @@ export function lessonsPage(vm, m, { base, home }) {
   return collectionPage(vm, {
     base, home, slug: 'lessons', label: 'שיעורי תורה', groups: d.groups, gridClass: 'brows',
     title: `שיעורי תורה ב${where(vm)} — שכונה`,
-    desc: `שיעורי תורה בבתי הכנסת ב${where(vm)}, ${vm.city} — לפי יום ושעה, עם שם המעביר ובית הכנסת.`,
+    desc: `שיעורי תורה בבתי הכנסת ב${where(vm)}${cty(vm)} — לפי יום ושעה, עם שם המעביר ובית הכנסת.`,
     placeholder: 'נושא, שם הרב, בית כנסת…', cards: d.items.map(row).join('\n'), emptyText: 'אין כרגע שיעורים',
     join: '<b>מעבירים שיעור? <span class="em">הוסיפו אותו.</span></b><span>כל משתמש רשום יכול להוסיף ולעדכן שיעורים באפליקציה.</span>',
     joinCta: 'להוספת שיעור',
@@ -422,7 +424,7 @@ export function hallsPage(vm, m, { base, home, api }) {
   const groups = [...(halls.length ? ['אולמות'] : []), ...m.hosting.groups];
   return collectionPage(vm, {
     base, home, api, slug: 'halls', label: 'אולמות ואירוח', groups,
-    title: `אולמות ואירוח ב${where(vm)} — שכונה`, desc: `אולמות לאירועים ולשמחות ומקומות אירוח לשבת ב${where(vm)}, ${vm.city} — קיבולת, קייטרינג ונגישות.`,
+    title: `אולמות ואירוח ב${where(vm)} — שכונה`, desc: `אולמות לאירועים ולשמחות ומקומות אירוח לשבת ב${where(vm)}${cty(vm)} — קיבולת, קייטרינג ונגישות.`,
     placeholder: 'שם אולם, מקום אירוח או רחוב…', emptyText: 'אין כרגע אולמות או מקומות אירוח',
     cards: dirCards(halls) + '\n' + hosting.map((h) => mediaCard(h, { lines: h.lines, cta: 'לפרטים ויצירת קשר באפליקציה' })).join('\n'),
     join: '<b>יש לכם אולם או מקום אירוח? <span class="em">הוסיפו אותו.</span></b><span>פרופיל עם תמונות, קיבולת ויצירת קשר.</span>', joinCta: 'להוספה',
@@ -433,7 +435,7 @@ export function hostingPage(vm, m, { base, home }) {
   const d = m.hosting;
   return collectionPage(vm, {
     base, home, slug: 'hosting', label: 'אירוח', groups: d.groups,
-    title: `אירוח ב${where(vm)} — שכונה`, desc: `מקומות אירוח לשבת ולאירועים ב${where(vm)}, ${vm.city}.`,
+    title: `אירוח ב${where(vm)} — שכונה`, desc: `מקומות אירוח לשבת ולאירועים ב${where(vm)}${cty(vm)}.`,
     placeholder: 'שם או רחוב…', emptyText: 'אין כרגע מקומות אירוח',
     cards: d.items.map((h) => mediaCard(h, { lines: h.lines, cta: 'לפרטים ויצירת קשר באפליקציה' })).join('\n'),
     join: '<b>מארחים בשכונה? <span class="em">הוסיפו את המקום.</span></b><span>מודעה עם תמונות שמגיעה לשכנים ולאורחים שלהם.</span>', joinCta: 'להוספת מקום אירוח',
@@ -445,7 +447,7 @@ export function eduPage(vm, m, { base, home, api }) {
   return collectionPage(vm, {
     base, home, api, slug: 'education', label: 'מוסדות חינוך', groups: d.groups,
     title: `מוסדות חינוך ב${where(vm)} — גנים, מעונות ובתי ספר | שכונה`,
-    desc: `גני ילדים, מעונות, משפחתונים, בתי ספר וישיבות ב${where(vm)}, ${vm.city}.`,
+    desc: `גני ילדים, מעונות, משפחתונים, בתי ספר וישיבות ב${where(vm)}${cty(vm)}.`,
     placeholder: 'שם גן, בית ספר או רחוב…', cards: dirCards(d.items), emptyText: 'אין כרגע מוסדות',
     join: '<b>מנהלים מוסד? <span class="em">עדכנו את הפרטים.</span></b><span>טלפון, גילאים ותמונה — דרך האפליקציה.</span>', joinCta: 'לעדכון פרטים',
   });
@@ -455,7 +457,7 @@ export function parksPage(vm, m, { base, home, api }) {
   const d = m.parks;
   return collectionPage(vm, {
     base, home, api, slug: 'parks', label: 'גנים ופארקים', groups: d.groups,
-    title: `גנים ופארקים ב${where(vm)} — שכונה`, desc: `גני משחקים, פארקים ומתחמי כושר ב${where(vm)}, ${vm.city} — עם ניווט.`,
+    title: `גנים ופארקים ב${where(vm)} — שכונה`, desc: `גני משחקים, פארקים ומתחמי כושר ב${where(vm)}${cty(vm)} — עם ניווט.`,
     placeholder: 'שם גן או רחוב…', cards: dirCards(d.items), emptyText: 'אין כרגע גנים',
     join: '<b>מכירים גן שחסר? <span class="em">הוסיפו אותו.</span></b><span>כל משתמש רשום יכול להוסיף גן ותמונה באפליקציה.</span>', joinCta: 'להוספת גן',
   });
@@ -466,7 +468,7 @@ export function servicesPage(vm, m, { base, home, api }) {
   return collectionPage(vm, {
     base, home, api, slug: 'services', label: 'שירותי קהילה', groups: d.groups,
     title: `שירותי קהילה ב${where(vm)} — מקוואות, דואר, כספומטים | שכונה`,
-    desc: `מקוואות, סניפי דואר, כספומטים, מרכזים קהילתיים ודפיברילטורים ב${where(vm)}, ${vm.city}.`,
+    desc: `מקוואות, סניפי דואר, כספומטים, מרכזים קהילתיים ודפיברילטורים ב${where(vm)}${cty(vm)}.`,
     placeholder: 'מקווה, דואר, כספומט…', cards: dirCards(d.items), emptyText: 'אין כרגע שירותים',
     join: '<b>חסר שירות ברשימה? <span class="em">הוסיפו אותו.</span></b><span>כל משתמש רשום יכול להוסיף באפליקציה.</span>', joinCta: 'להוספה',
   });
@@ -477,7 +479,7 @@ export function healthPage(vm, m, { base, home, api }) {
   return collectionPage(vm, {
     base, home, api, slug: 'health', label: 'בריאות', groups: d.groups,
     title: `מוסדות בריאות ב${where(vm)} — מרפאות, בתי מרקחת, טיפות חלב | שכונה`,
-    desc: `מרפאות, קופות חולים, בתי מרקחת, טיפות חלב ומוקדים ב${where(vm)}, ${vm.city}.`,
+    desc: `מרפאות, קופות חולים, בתי מרקחת, טיפות חלב ומוקדים ב${where(vm)}${cty(vm)}.`,
     placeholder: 'מרפאה, בית מרקחת…', cards: dirCards(d.items), emptyText: 'אין כרגע מוסדות בריאות',
     join: '<b>חסר מוסד ברשימה? <span class="em">הוסיפו אותו.</span></b><span>כל משתמש רשום יכול להוסיף באפליקציה.</span>', joinCta: 'להוספה',
   });
@@ -488,7 +490,7 @@ export function eventsPage(vm, m, { base, home, api }) {
   return collectionPage(vm, {
     base, home, api, slug: 'events', label: 'הכל לאירוע', groups: d.groups,
     title: `הכל לאירוע ב${where(vm)} — אולמות, ציוד וצלמים | שכונה`,
-    desc: `אולמות, ציוד לאירועים, צלמים, הפעלות וקייטרינג ב${where(vm)}, ${vm.city}.`,
+    desc: `אולמות, ציוד לאירועים, צלמים, הפעלות וקייטרינג ב${where(vm)}${cty(vm)}.`,
     placeholder: 'אולם, צלם, ציוד…', cards: dirCards(d.items), emptyText: 'אין כרגע ספקים',
     join: '<b>נותנים שירות לאירועים? <span class="em">תופיעו כאן, בחינם.</span></b><span>פרופיל עם תמונה, טלפון ו-WhatsApp.</span>', joinCta: 'להרשמת עסק בחינם',
   });
@@ -498,7 +500,7 @@ export function happeningsPage(vm, m, { base, home }) {
   const d = m.happenings;
   return collectionPage(vm, {
     base, home, slug: 'happenings', label: 'אירועים', groups: [],
-    title: `אירועים ב${where(vm)} — שכונה`, desc: `אירועים קרובים ב${where(vm)}, ${vm.city}.`,
+    title: `אירועים ב${where(vm)} — שכונה`, desc: `אירועים קרובים ב${where(vm)}${cty(vm)}.`,
     placeholder: 'שם אירוע או מקום…', emptyText: 'אין כרגע אירועים קרובים',
     cards: d.items.map((e) => mediaCard(e, { lines: e.lines, cta: 'לפרטים באפליקציה' })).join('\n'),
     join: '<b>מארגנים אירוע בשכונה? <span class="em">פרסמו אותו.</span></b><span>האירוע יופיע כאן ובאפליקציה.</span>', joinCta: 'לפרסום אירוע',

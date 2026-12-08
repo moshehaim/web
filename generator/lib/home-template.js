@@ -758,7 +758,7 @@ export function siteFooter() {
 <span class="c">© שכונה, כל הזכויות שמורות</span>
 </div></footer>
 <script src="/js/auth.js?v=10" defer></script>
-<script src="/js/t.js?v=5" defer></script>`;
+<script src="/js/t.js?v=6" defer></script>`;
 }
 
 function shabbatCard(sh) {
@@ -800,7 +800,7 @@ export function homePage(vm, { base, path: pagePath, shabbat = null, fresh = [],
   vm.fresh = fresh;
   const url = `${base}${pagePath}`;
   const title = `${vm.name}${vm.alias ? ` (${vm.alias})` : ''} · שכונה | מניינים, עסקים, גמ״חים ומבצעים`;
-  const desc = `כל מה שקורה ב${vm.name}${vm.alias ? ` (${vm.alias})` : ''}, ${vm.city}: זמני תפילה, בעלי מקצוע, עסקים, מבצעים, נדל״ן, דרושים, יד שנייה וגמ״חים. הכול מעודכן על ידי השכנים.`;
+  const desc = `כל מה שקורה ב${vm.name}${vm.alias ? ` (${vm.alias})` : ''}${vm.city && String(vm.city).trim() !== String(vm.name).trim() ? `, ${vm.city}` : ''}: זמני תפילה, בעלי מקצוע, עסקים, מבצעים, נדל״ן, דרושים, יד שנייה וגמ״חים. הכול מעודכן על ידי השכנים.`;
 
   return `${pageHead({ title, desc, url, base })}<a href="#main" class="sr">דלג לתוכן</a>
 

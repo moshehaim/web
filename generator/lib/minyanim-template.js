@@ -100,12 +100,16 @@ const nav = (home) => navChips(home, 'minyanim');
 
 const appCta = `<div class="app-cta"><div style="min-width:0;flex:1 1 300px"><b>המניין הקרוב אליך, עכשיו</b><span>באפליקציה: כל המניינים לפי מרחק ולפי השעה, בלחיצה אחת.</span></div><a class="pill btn-dark" href="/s/">להורדת האפליקציה</a></div>`;
 
+/** שם המקום בלי כפילות: "גבעת זאב" ולא "גבעת זאב, גבעת זאב" כשהשכונה והעיר באותו שם */
+const sameAs = (a, b) => String(a || '').trim() === String(b || '').trim();
+const where = (vm, sep = ', ') => `${vm.name}${vm.alias && !sameAs(vm.alias, vm.name) ? ` (${vm.alias})` : ''}${vm.city && !sameAs(vm.city, vm.name) && !sameAs(vm.city, vm.alias) ? `${sep}${vm.city}` : ''}`;
+
 /* ── אינדקס ───────────────────────────────────────────────────── */
 
 export function minyanimIndexPage({ vm, home, synagogues, today, base }) {
   const url = `${base}${SECTION}`;
-  const title = `מניינים וזמני תפילה ב${vm.name}${vm.alias ? ` (${vm.alias})` : ''} — ${vm.city} | שכונה`;
-  const desc = `זמני תפילה בבתי הכנסת ב${vm.name}${vm.alias ? ` (${vm.alias})` : ''}, ${vm.city} — שחרית, מנחה וערבית, לפי נוסח וכתובת, והמניין הבא בתור.`;
+  const title = `זמני תפילה ומניינים היום ב${where(vm, ' — ')} | שכונה`;
+  const desc = `זמני תפילה היום בבתי הכנסת ב${where(vm)}: שחרית, מנחה וערבית, לפי נוסח וכתובת, והמניין הבא בתור.`;
   const nusachim = [...new Set(synagogues.map(nusachOf).filter(Boolean))];
   const slugByName = Object.fromEntries(synagogues.map((s) => [s.name, s.slug]));
 
@@ -226,8 +230,8 @@ ${groups[type].map((p) => {
 
   const types = order.filter((t) => TYPES.includes(t));
   const desc = prayers.length
-    ? `זמני תפילה ב${syn.name}${syn.address ? `, ${syn.address}` : ''} — ${types.join(', ')}. ${vm.name}${vm.alias ? ` (${vm.alias})` : ''}, ${vm.city}.`
-    : `${syn.name}${syn.address ? `, ${syn.address}` : ''} — בית כנסת ב${vm.name}, ${vm.city}.`;
+    ? `זמני תפילה ב${syn.name}${syn.address ? `, ${syn.address}` : ''} — ${types.join(', ')}. ${where(vm)}.`
+    : `${syn.name}${syn.address ? `, ${syn.address}` : ''} — בית כנסת ב${where(vm)}.`;
 
   const jsonld = {
     '@context': 'https://schema.org', '@type': 'PlaceOfWorship', name: syn.name, url,
@@ -235,7 +239,7 @@ ${groups[type].map((p) => {
     ...(syn.latitude && { geo: { '@type': 'GeoCoordinates', latitude: syn.latitude, longitude: syn.longitude } }),
   };
 
-  return `${pageHead({ title: `זמני תפילה ב${syn.name} — ${vm.name}, ${vm.city} | שכונה`, desc, url, base, css: CSS })}<a href="#times" class="sr">דלג לזמנים</a>
+  return `${pageHead({ title: `זמני תפילה ב${syn.name} — ${where(vm)} | שכונה`, desc, url, base, css: CSS })}<a href="#times" class="sr">דלג לזמנים</a>
 
 ${siteHeader(vm, home, nav(home))}
 

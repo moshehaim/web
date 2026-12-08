@@ -137,7 +137,7 @@ export function detailPage(vm, e, { base, home, kind, listLabel, ldType, listHre
   const url = `${base}${home}${kind}/${encodeURIComponent(e.slug)}/`;
   const d = e.detail || {};
   const title = `${e.name} — ${e.field || e.kicker || e.group} ב${vm.name} | שכונה`;
-  const desc = (d.desc ? d.desc.replace(/\s+/g, ' ').slice(0, 150) : `${e.name}, ${e.field || e.kicker || e.group} ב${vm.name}, ${vm.city}.`) +
+  const desc = (d.desc ? d.desc.replace(/\s+/g, ' ').slice(0, 150) : `${e.name}, ${e.field || e.kicker || e.group} ב${vm.name}${vm.city && String(vm.city).trim() !== String(vm.name).trim() ? `, ${vm.city}` : ''}.`) +
     (e.phone ? ' טלפון, WhatsApp ושעות פעילות.' : '');
   const maps = d.lat && d.lng ? `https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}` : null;
 
