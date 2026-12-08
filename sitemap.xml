@@ -758,7 +758,6 @@
   <url><loc>https://shchuna.co.il/gilo/realestate/%D7%93%D7%99%D7%A8%D7%94-2-%D7%97%D7%93%D7%A8%D7%99%D7%9D-%D7%91%D7%94%D7%90%D7%A4%D7%A8%D7%A1%D7%9E%D7%95%D7%9F/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/gilo/promos/%D7%A9%D7%9B%D7%A4%D7%95%D7%9C-%D7%A9%D7%9C%D7%98-%D7%9C%D7%A8%D7%9B%D7%91/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/gilo/promos/100-%D7%A9%D7%A7%D7%9C-%D7%A4%D7%97%D7%95%D7%AA-%D7%9E%D7%94%D7%9E%D7%97%D7%99%D7%A8-%D7%94%D7%A0%D7%9E%D7%95%D7%9A-%D7%91%D7%A9%D7%95%D7%A7/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://shchuna.co.il/gilo/promos/15-%D7%94%D7%A0%D7%97%D7%94/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/gilo/board/%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%90%D7%A4%D7%9C%D7%99%D7%A7%D7%A6%D7%99%D7%94/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/gilo/board/%D7%AA%D7%9E%D7%99-4-%D7%90%D7%93%D7%92-%D7%A4%D7%9C%D7%95%D7%A1/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/gilo/board/%D7%92%D7%9E%D7%97-%D7%95%D7%A8%D7%9E%D7%95%D7%A7%D7%A1-%E2%80%94-%D7%A0%D7%92%D7%93-%D7%AA%D7%95%D7%9C%D7%A2%D7%99%D7%9D/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
@@ -1825,7 +1824,6 @@
   <url><loc>https://shchuna.co.il/pisgat-zeev/realestate/%D7%93%D7%99%D7%A8%D7%AA-%D7%92%D7%9F-5-%D7%97%D7%93%D7%A8%D7%99%D7%9D-%D7%91%D7%96%D7%90%D7%91-%D7%A9%D7%A8%D7%A3/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/realestate/%D7%93%D7%99%D7%A8%D7%AA-%D7%92%D7%9F-5-%D7%97%D7%93%D7%A8%D7%99%D7%9D-%D7%91%D7%97%D7%99%D7%99%D7%9D-%D7%92%D7%91%D7%A8%D7%99%D7%94%D7%95/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/realestate/%D7%A7%D7%95%D7%98%D7%92-5-%D7%97%D7%93%D7%A8%D7%99%D7%9D-%D7%91%D7%94%D7%92%D7%93%D7%95%D7%93-%D7%94%D7%97%D7%9E%D7%99%D7%A9%D7%99/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://shchuna.co.il/pisgat-zeev/promos/%D7%A2%D7%99%D7%A6%D7%95%D7%91-%D7%9E%D7%92%D7%A9%D7%99-%D7%A4%D7%99%D7%A8%D7%95%D7%AA/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/promos/15-%D7%9C%D7%AA%D7%95%D7%A9%D7%91%D7%99-%D7%A4%D7%A1%D7%92%D7%AA-%D7%96%D7%90%D7%91-%D7%95%D7%9C%D7%A2%D7%95%D7%A7%D7%91%D7%95%D7%AA-%D7%91%D7%A1%D7%98%D7%98%D7%95%D7%A1/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/board/%D7%92%D7%9E%D7%97-%D7%9E%D7%A9%D7%98%D7%97%D7%99-%D7%92%D7%A8%D7%95%D7%9F/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/board/%D7%90%D7%91%D7%99%D7%A8%D7%9F/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
@@ -6119,7 +6117,6 @@
   <url><loc>https://shchuna.co.il/armon-hanatziv/</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
   <url><loc>https://shchuna.co.il/armon-hanatziv/pros/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://shchuna.co.il/armon-hanatziv/biz/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://shchuna.co.il/armon-hanatziv/promos/</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://shchuna.co.il/armon-hanatziv/realestate/</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://shchuna.co.il/armon-hanatziv/lessons/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/armon-hanatziv/education/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -6239,6 +6236,4 @@
   <url><loc>https://shchuna.co.il/armon-hanatziv/realestate/%D7%93%D7%99%D7%A8%D7%94-6-%D7%97%D7%93%D7%A8%D7%99%D7%9D-%D7%91%D7%90%D7%93%D7%9D/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/armon-hanatziv/realestate/%D7%93%D7%99%D7%A8%D7%AA-%D7%92%D7%9F-4-%D7%97%D7%93%D7%A8%D7%99%D7%9D-%D7%91%D7%90%D7%9C%D7%99%D7%94%D7%95-%D7%91%D7%99%D7%AA-%D7%A6%D7%95%D7%A8%D7%99/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/armon-hanatziv/realestate/%D7%93%D7%99%D7%A8%D7%94-4-%D7%97%D7%93%D7%A8%D7%99%D7%9D-%D7%91%D7%92%D7%A8%D7%A9%D7%95%D7%9F-%D7%90%D7%91%D7%A0%D7%A8/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://shchuna.co.il/armon-hanatziv/promos/%D7%9E%D7%91%D7%A6%D7%A2-%D7%9C%D7%97%D7%95%D7%A8%D7%A3/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://shchuna.co.il/armon-hanatziv/promos/%D7%9C%D7%9C%D7%90-%D7%A9%D7%9D/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
 </urlset>
