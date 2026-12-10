@@ -67,8 +67,8 @@
   }
   const MINYANIM = D.home + 'minyanim/', APP = '/s/';
   const STORES = {
-    ios: 'https://apps.apple.com/il/app/id6785217131',
-    android: 'https://play.google.com/store/apps/details?id=com.shchuna.app',
+    ios: 'https://apps.apple.com/il/app/id6785217131?pt=129097185&ct=seo-' + (D.home || '').split('/').filter(Boolean).pop() + '&mt=8',
+    android: 'https://play.google.com/store/apps/details?id=com.shchuna.app&referrer=utm_source%3Dseo-' + (D.home || '').split('/').filter(Boolean).pop() + '%26utm_medium%3Dseo',
   };
   const hoodName = (h) => h.n.split(' ').slice(0, 3).join(' ');
 

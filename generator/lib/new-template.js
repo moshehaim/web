@@ -17,7 +17,8 @@ const safeJson = (o) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/[\u2
 export function newPage(D, { base }) {
   const title = `${D.name} · שכונה`;
   const desc = `${D.name}${D.alias ? ` (${D.alias})` : ''}: מבצעים, בעלי מקצוע, עסקים, דירות, מודעות, גמ״חים ובתי כנסת מהשכונה.`;
-  const vals = { __TITLE__: title, __DESC__: desc, __CANON__: `${base}${D.home}`, __NAME__: D.name, __SUB__: D.sub, __CID__: D.cid };
+  const slug = 'seo-' + String(D.home || '').split('/').filter(Boolean).pop();
+  const vals = { __IOS__: `https://apps.apple.com/il/app/id6785217131?pt=129097185&ct=${slug}&mt=8`, __AND__: `https://play.google.com/store/apps/details?id=com.shchuna.app&referrer=utm_source%3D${slug}%26utm_medium%3Dseo`, __TITLE__: title, __DESC__: desc, __CANON__: `${base}${D.home}`, __NAME__: D.name, __SUB__: D.sub, __CID__: D.cid };
   let html = PAGE;
   for (const [k, v] of Object.entries(vals)) html = html.split(k).join(escAttr(v));
   // אחרי ההחלפות: הנתונים עצמם יכולים להכיל כל טקסט
