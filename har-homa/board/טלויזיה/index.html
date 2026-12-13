@@ -33,7 +33,7 @@
 .art-ic svg{width:44px;height:44px}
 *,*::before,*::after{box-sizing:border-box}
 :root{--navy:#172F57;--navy2:#213E6E;--brand:#244782;--sky:#8CCBF2;--accent:#2A6FB8;--ink:#1C2B45;
---muted:#6B7689;--line:#E6E9EF;--bg:#F6F7F9;--soft:#EAF1FA;--ok:#5CD49A;--red:#B4233C}
+--muted:#5F6A7D;--line:#E6E9EF;--bg:#F6F7F9;--soft:#EAF1FA;--ok:#5CD49A;--red:#B4233C}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Assistant',-apple-system,'Segoe UI',sans-serif;line-height:1.5}
 a{color:var(--brand)}a:hover{color:#1B3766}
@@ -201,6 +201,28 @@ a.hood-item:hover{background:#F5F8FF}
 .promo-cta{background:var(--navy);color:#fff;border-radius:20px;padding:24px;text-decoration:none;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:200px}
 .promo-cta:hover{color:#fff}.promo-cta b{font-size:24px}.promo-cta span{color:#C9D6EA}
 
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.dgrid>.dc{min-width:0}
+.dc{display:flex;align-items:center;gap:14px;min-height:88px;padding:12px 14px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #E6E9EF,0 4px 14px -8px rgba(23,47,87,.18);text-decoration:none;color:var(--ink)}
+.dc-pic{position:relative;flex:none;width:64px;height:64px;border-radius:14px;overflow:hidden;background:#EAF1FA}
+.dc-pic.round{border-radius:50%}
+.dc-pic img{width:100%;height:100%;object-fit:cover}
+.dc-art{position:absolute;inset:0;display:flex}.dc-art .art-ic{width:36px;height:36px;border-radius:10px;box-shadow:none}.dc-art .art-ic svg{width:20px;height:20px}
+.dc-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+.dc-t b{font-size:17px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-t span{font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-rec{margin-inline-start:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:3px;color:#c4302b;font-weight:800;font-size:14px}
+@media (max-width:1080px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.dgrid{grid-template-columns:1fr;gap:8px}.dgrid .dc:nth-child(n+5){display:none}.dc{min-height:76px;padding:10px 12px}.dc-pic{width:56px;height:56px}}
+.poster{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:18px 16px;color:#fff;background:radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,.18),transparent 60%),linear-gradient(160deg,var(--p1),var(--p2));text-align:start}
+.poster i{position:absolute;top:14px;left:14px;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#FFD15C;color:#172F57;font-style:normal;font-weight:900;font-size:26px;transform:rotate(-12deg);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.poster b{font-size:clamp(20px,2.1vw,26px);font-weight:900;line-height:1.15}
+.poster small{font-size:13px;opacity:.85;font-weight:600}
+.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card.promo .media{position:relative}
+.dgrid.d4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dc-t small{font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1080px){.dgrid.d4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.dgrid.d4{grid-template-columns:1fr}}
 .pro .media{aspect-ratio:4/3;background:#DCE5F5}
 .pro .field{font-size:14px;font-weight:700;color:var(--accent)}
 /* המלצות: אותו אדום של הלב באפליקציה (RecommendHeartBadge.heartColor) */
@@ -437,7 +459,7 @@ footer .c{font-size:13px;color:#8A94A6}
 
 <div class="e-card"><h2>אודות</h2><p class="e-desc">32 אינצ׳
 עובדת עם שלט</p></div>
-<div class="e-card"><h2>פרטים</h2><div class="e-chips"><span>במצב טוב</span><span>לפני 3 ימים</span></div></div>
+<div class="e-card"><h2>פרטים</h2><div class="e-chips"><span>במצב טוב</span><span>לפני 4 ימים</span></div></div>
 
 
 </div>
