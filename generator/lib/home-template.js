@@ -89,7 +89,7 @@ export const CSS = `
 .art-ic svg{width:44px;height:44px}
 *,*::before,*::after{box-sizing:border-box}
 :root{--navy:#172F57;--navy2:#213E6E;--brand:#244782;--sky:#8CCBF2;--accent:#2A6FB8;--ink:#1C2B45;
---muted:#6B7689;--line:#E6E9EF;--bg:#F6F7F9;--soft:#EAF1FA;--ok:#5CD49A;--red:#B4233C}
+--muted:#5F6A7D;--line:#E6E9EF;--bg:#F6F7F9;--soft:#EAF1FA;--ok:#5CD49A;--red:#B4233C}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Assistant',-apple-system,'Segoe UI',sans-serif;line-height:1.5}
 a{color:var(--brand)}a:hover{color:#1B3766}
@@ -257,6 +257,28 @@ a.hood-item:hover{background:#F5F8FF}
 .promo-cta{background:var(--navy);color:#fff;border-radius:20px;padding:24px;text-decoration:none;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:200px}
 .promo-cta:hover{color:#fff}.promo-cta b{font-size:24px}.promo-cta span{color:#C9D6EA}
 
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.dgrid>.dc{min-width:0}
+.dc{display:flex;align-items:center;gap:14px;min-height:88px;padding:12px 14px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #E6E9EF,0 4px 14px -8px rgba(23,47,87,.18);text-decoration:none;color:var(--ink)}
+.dc-pic{position:relative;flex:none;width:64px;height:64px;border-radius:14px;overflow:hidden;background:#EAF1FA}
+.dc-pic.round{border-radius:50%}
+.dc-pic img{width:100%;height:100%;object-fit:cover}
+.dc-art{position:absolute;inset:0;display:flex}.dc-art .art-ic{width:36px;height:36px;border-radius:10px;box-shadow:none}.dc-art .art-ic svg{width:20px;height:20px}
+.dc-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+.dc-t b{font-size:17px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-t span{font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-rec{margin-inline-start:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:3px;color:#c4302b;font-weight:800;font-size:14px}
+@media (max-width:1080px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.dgrid{grid-template-columns:1fr;gap:8px}.dgrid .dc:nth-child(n+5){display:none}.dc{min-height:76px;padding:10px 12px}.dc-pic{width:56px;height:56px}}
+.poster{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:18px 16px;color:#fff;background:radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,.18),transparent 60%),linear-gradient(160deg,var(--p1),var(--p2));text-align:start}
+.poster i{position:absolute;top:14px;left:14px;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#FFD15C;color:#172F57;font-style:normal;font-weight:900;font-size:26px;transform:rotate(-12deg);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.poster b{font-size:clamp(20px,2.1vw,26px);font-weight:900;line-height:1.15}
+.poster small{font-size:13px;opacity:.85;font-weight:600}
+.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card.promo .media{position:relative}
+.dgrid.d4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dc-t small{font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1080px){.dgrid.d4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.dgrid.d4{grid-template-columns:1fr}}
 .pro .media{aspect-ratio:4/3;background:#DCE5F5}
 .pro .field{font-size:14px;font-weight:700;color:var(--accent)}
 /* המלצות: אותו אדום של הלב באפליקציה (RecommendHeartBadge.heartColor) */
@@ -378,9 +400,17 @@ const arrows = (id) =>
 const catArt = (x, cls) => { const [d, tone] = CAT_ICON[x.cat] || CAT_ICON.other; return `<span class="${cls} art v${artV(x.id || x.name)} t-${tone}">${artIcon(d)}</span>`; };
 const img = (src, alt) => `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 
+/* מבצע בלי תמונה: "פוסטר" טיפוגרפי בצבעי המותג — שם העסק גדול, אחוז/תג בפינה — כדי שישב טוב ליד מבצעים עם פלייר */
+const POSTER = [['#172F57', '#2A6FB8'], ['#7C2D5B', '#D9466F'], ['#0F5E5A', '#2BA88E']];
+function promoPoster(p) {
+  const [a, b] = POSTER[artV(p.id || p.title)];
+  const who = p.provider || p.title;
+  return `<span class="poster" style="--p1:${a};--p2:${b}" aria-hidden="true"><i>%</i><b class="clamp3">${esc(who)}</b><small>${esc(p.until || 'מבצע בשכונה')}</small></span>`;
+}
+
 function promoCard(p) {
   return `<a href="${esc(p.href || APP)}" class="card promo lift${p.coupon ? ' coupon' : ''}">
-<div class="media">${p.img ? img(p.img, p.title) : `<span class="ph art v${artV(p.id || p.title)} t-violet">${artIcon(p.coupon ? ICON.ticket || ICON.tag : ICON.tag)}</span>`}<span class="tag">${esc(p.kind)}</span></div>
+<div class="media">${p.img ? img(p.img, p.title) : promoPoster(p)}<span class="tag">${esc(p.kind)}</span></div>
 <div class="body"><b class="clamp2">${esc(p.title)}</b>${p.provider ? `<span class="sub">${esc(p.provider)}</span>` : ''}<span class="fine">${esc(p.until)}${p.coupon ? ' · מימוש באפליקציה' : ''}</span></div>
 </a>`;
 }
@@ -398,27 +428,29 @@ ${body}
 </div></section>`;
 }
 
+/* בעלי מקצוע ועסקים: כרטיסי מדריך קומפקטיים — תמונה קטנה בצד, השם והתחום בולטים.
+   תמיד שורות מלאות: 6 (3×2) במחשב, 6 (2×3) בטאבלט, 4 בטלפון */
+function dirCard(x, { name, sub, round, art }) {
+  const pic = x.img ? img(x.img, '') : catArt(x, 'dc-art');
+  const rec = x.rec ? `<span class="dc-rec" aria-label="${x.rec === 1 ? 'המלצה אחת' : `${x.rec} המלצות`}">${svg(ICON.heart, 13, 'currentColor', 2)}${x.rec}</span>` : '';
+  return `<a href="${esc(x.href || art)}" class="dc lift"><span class="dc-pic${round ? ' round' : ''}">${pic}</span><span class="dc-t"><b>${esc(name)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span>${rec}</a>`;
+}
+
 function prosSection(pros) {
   if (!pros.length) return '';
+  const list = [...pros].sort((a, b) => (!!b.img) - (!!a.img) || (b.rec || 0) - (a.rec || 0)).slice(0, 6);
   return `<section id="pros" aria-label="בעלי מקצוע" class="wrap sec">
-<div class="sec-head">${head2('לבית, למשפחה ולאירועים', 'בעלי מקצוע', 'בשכונה')}<div class="ctrls">${arrows('pros')}<a class="more" href="pros/">לכל בעלי המקצוע ←</a></div></div>
-<div class="car car-pro" data-car="pros" data-auto="4000"><div class="track">
-${pros.map((p) => `<div class="slide"><a href="${esc(p.href || 'pros/')}" class="card pro lift">
-<div class="media">${p.img ? img(p.img, p.name) : catArt(p, 'pro-art')}${p.rec ? `<span class="rec" role="img" aria-label="${p.rec === 1 ? 'המלצה אחת' : `${p.rec} המלצות`}"><span class="rp">${svg(ICON.heart, 14, 'currentColor', 2)}${p.rec === 1 ? 'המלצה אחת' : `${p.rec} המלצות`}</span><span class="rh" aria-hidden="true"><svg viewBox="0 0 24 24" width="36" height="36"><path d="M12 21.3s-8.3-5.3-8.3-11.6A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.3 3.3c0 6.3-8.3 11.6-8.3 11.6z" fill="#E24B4A" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"></path></svg><b>${p.rec}</b></span></span>` : ''}</div>
-<div class="body"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</b><span class="field">${esc(p.field)}</span></div>
-</a></div>`).join('\n')}
-</div></div>
+<div class="sec-head">${head2('לבית, למשפחה ולאירועים', 'בעלי מקצוע', 'בשכונה')}<div class="ctrls"><a class="more" href="pros/">לכל בעלי המקצוע ←</a></div></div>
+<div class="dgrid">${list.map((p) => dirCard(p, { name: p.name, sub: p.field, round: true, art: 'pros/' })).join('')}</div>
 </section>`;
 }
 
 function bizSection(biz) {
   if (!biz.length) return '';
-  const pill = (b) => `<a href="${esc(b.href || 'biz/')}" class="biz lift">${b.img ? img(b.img, '') : catArt(b, 'biz-art')}<span><b>${esc(b.name)}</b><span>${esc(b.type)}</span></span></a>`;
-  const half = Math.ceil(biz.length / 2);
-  const row = (list, cls) => `<div class="mq${cls}">${list.map(pill).join('')}<span style="display:contents" aria-hidden="true">${list.map(pill).join('')}</span></div>`;
-  return `<section id="biz" aria-label="עסקים בשכונה" class="sec" style="padding-bottom:16px">
-<div class="wrap sec-head">${head2('טלפון, וואטסאפ וניווט בלחיצה', 'עסקים', 'בשכונה')}<a class="more" href="biz/">לאלפון העסקים ←</a></div>
-<div class="mq-wrap">${row(biz.slice(0, half), '')}${biz.length > 6 ? row(biz.slice(half), ' rev') : ''}</div>
+  const list = [...biz].sort((a, b) => (!!b.img) - (!!a.img)).slice(0, 6);
+  return `<section id="biz" aria-label="עסקים בשכונה" class="wrap sec">
+<div class="sec-head">${head2('טלפון, וואטסאפ וניווט בלחיצה', 'עסקים', 'בשכונה')}<div class="ctrls"><a class="more" href="biz/">לאלפון העסקים ←</a></div></div>
+<div class="dgrid">${list.map((b) => dirCard(b, { name: b.name, sub: b.type, round: false, art: 'biz/' })).join('')}</div>
 </section>`;
 }
 
@@ -782,9 +814,10 @@ const DISC_ICON = { parks: ICON.tree, education: ICON.school, health: ICON.healt
 const DISC_TONE = { parks: 'green', education: 'teal', health: 'rose', services: 'teal', gmach: 'violet', halls: 'amber' };
 function discoverSection(rows) {
   if (!rows?.length) return '';
+  const pic = (r) => r.img ? img(r.img, '') : `<span class="dc-art art v${artV(r.h)} t-${DISC_TONE[r.seg] || 'blue'}">${artIcon(DISC_ICON[r.seg] || ICON.star)}</span>`;
   return `<section id="discover" aria-label="גלו את השכונה" class="wrap disc">
 <div class="sec-head">${head2('מקומות ושירותים קרובים', 'גלו את', 'השכונה')}</div>
-<div class="disc-row">${rows.map((r) => `<a class="disc-card lift" href="${esc(r.h)}">${r.img ? `<div class="disc-media">${img(r.img, r.n)}</div>` : `<div class="disc-media art v${artV(r.h)} t-${DISC_TONE[r.seg] || 'blue'}">${artIcon(DISC_ICON[r.seg] || ICON.star)}</div>`}<div class="disc-body"><em>${esc(r.label)}</em><b class="clamp2">${esc(r.n)}</b>${r.s ? `<small>${esc(r.s)}</small>` : ''}</div></a>`).join('')}</div>
+<div class="dgrid d4">${rows.map((r) => `<a class="dc lift" href="${esc(r.h)}"><span class="dc-pic">${pic(r)}</span><span class="dc-t"><b>${esc(r.n)}</b><span>${esc(r.label)}</span>${r.s ? `<small>${esc(r.s)}</small>` : ''}</span></a>`).join('')}</div>
 </section>`;
 }
 
