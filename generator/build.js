@@ -267,7 +267,11 @@ const writeHome = (raw, dirRaw, lsRaw, moreRaw, synSlugs, detRaw, syns = []) => 
         d.href = hrefById[d.id] = `${home}${seg}/${encodeURIComponent(d.slug)}/`;
       }
       for (const d of items) {
-        const e = { ...d, field: d.kicker, group: d.kicker, detail: { desc: d.desc, facts: d.facts, tags: [], sections: d.sections,
+        // "עוד ב<תחום> ב<שכונה>": 6 מאותו תחום — מאותו סוג קודם (גן ליד גן), עם תמונה קודם
+        const pool = items.filter((o) => o !== d && (o.boardKey || '') === (d.boardKey || ''));
+        const related = pool.sort((a, b) => ((b.kicker === d.kicker) - (a.kicker === d.kicker)) || (!!b.img - !!a.img)).slice(0, 6)
+          .map((o) => ({ name: o.name, field: o.kicker, where: o.where, img: o.img, href: o.href }));
+        const e = { ...d, related, relTitle: d.list, field: d.kicker, group: d.kicker, detail: { desc: d.desc, facts: d.facts, tags: [], sections: d.sections,
           schedule: d.schedule, lat: d.lat, lng: d.lng, promos: [] }, providerHref: d.providerId ? hrefById[d.providerId] : null };
         write(path.join(HOME, seg, d.slug, 'index.html'), detailPage(vm, e, { base: BASE, home, kind: seg, api: API, st,
           listLabel: d.list, ldType: d.ld, listHref: d.boardKey ? `${home}board/#${d.boardKey}` : `${home}${seg}/` }));

@@ -5,7 +5,7 @@
  */
 
 import { isIsraeliDST } from './season.js';
-import { pageHead, siteHeader, siteFooter, stickyApp, HOOD_JS, esc, svg, APP, navChips } from './home-template.js';
+import { pageHead, siteHeader, siteFooter, stickyApp, HOOD_JS, esc, svg, APP, navChips, ICON as HICON, artV, artIcon } from './home-template.js';
 
 const DAYS = [['sunday', 'ראשון'], ['monday', 'שני'], ['tuesday', 'שלישי'], ['wednesday', 'רביעי'],
   ['thursday', 'חמישי'], ['friday', 'שישי'], ['saturday', 'שבת']];
@@ -29,6 +29,17 @@ const OWNER_NOTE = {
 const CSS = `
 .in-cta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding:14px 16px;border-radius:16px;background:#EEF4FF;border:1px solid #D6E3FA;text-decoration:none;color:var(--navy)}
 .in-cta span{flex:1 1 220px;min-width:0;font-size:15.5px;line-height:1.45}.in-cta b.go{flex:none;background:var(--navy);color:#fff;border-radius:999px;padding:9px 18px;font-size:15px}
+.e-grid.solo{grid-template-columns:minmax(0,1fr)}.e-grid.solo .e-main{display:none}.e-grid.solo .e-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}.e-grid.solo .e-side>.e-card{display:flex;flex-direction:column;margin:0}.e-grid.solo .e-side>.e-card>.e-acts{margin-top:auto}.e-grid.solo .e-note{grid-column:1/-1}
+@media (max-width:760px){.e-grid.solo .e-side{grid-template-columns:minmax(0,1fr)}}
+.e-head{display:flex;align-items:center;gap:16px}
+.e-ic{flex:none;display:grid;place-items:center;width:68px;height:68px;border-radius:20px;background:var(--sky);color:var(--navy);box-shadow:0 8px 20px -10px rgba(0,0,0,.45)}
+.e-ht{min-width:0;display:flex;flex-direction:column;gap:6px}
+.e-where{margin:0;display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.85);font-size:16px;font-weight:600}
+.e-appcard p{margin:0 0 14px;color:var(--muted);font-size:16px;line-height:1.55}
+.e-dl{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:#FFD15C;color:var(--navy);font-weight:800;text-decoration:none}
+.e-dl:hover{background:#F5C232;color:var(--navy)}
+.rel h2{margin-bottom:14px}
+@media (max-width:760px){.e-ic{width:56px;height:56px;border-radius:16px}.e-ic svg{width:28px;height:28px}}
 .e-hero{background:var(--navy);color:#fff}
 .e-hero .wrap{padding-block:26px 28px;display:flex;flex-direction:column;gap:12px}
 .crumb{font-size:14px;color:#A9BAD4}.crumb a{color:#C9D6EA}
@@ -63,7 +74,7 @@ const CSS = `
 .e-tel .num{font-variant-numeric:tabular-nums}
 [aria-busy=true]{opacity:.6;pointer-events:none}
 .e-wa{background:#E7F7EC;color:#14532D}.e-wa:hover{color:#14532D}
-.e-waze{background:#E3F4FB;color:#0E7FAE}.e-waze:hover{color:#0E7FAE}
+.e-waze{background:#E3F4FB;color:#0A6A91}.e-waze:hover{color:#0A6A91}
 .e-map{background:#EFF4FF;color:var(--navy)}.e-map:hover{color:var(--navy)}
 .e-book{background:var(--sky);color:var(--navy)}.e-book:hover{color:var(--navy)}
 .hours{display:flex;flex-direction:column}
@@ -131,6 +142,11 @@ function ldHours(schedule) {
   return out.length ? out : undefined;
 }
 
+/* סמל וגוון לכל תחום — לראש העמוד ולכרטיסי "עוד" כשאין תמונה */
+const KIND_ART = { education: ['school', 'teal'], parks: ['tree', 'green'], health: ['health', 'rose'], services: ['civic', 'teal'], halls: ['hall', 'amber'],
+  hosting: ['bed', 'amber'], events: ['party', 'violet'], lessons: ['book', 'blue'], board: ['brief', 'violet'], realestate: ['key', 'amber'], pros: ['wrench', 'blue'], biz: ['store', 'blue'] };
+const kindArt = (kind) => KIND_ART[kind] || ['star', 'blue'];
+
 /** עמוד מלא גנרי. e: { id, table, name, slug, field, group, img, gallery, price, rec, where, phone, waze, appOnly, detail{...}, owner } */
 export function detailPage(vm, e, { base, home, kind, listLabel, ldType, listHref, api, st }) {
   const isPro = kind === 'pros';
@@ -168,7 +184,7 @@ export function detailPage(vm, e, { base, home, kind, listLabel, ldType, listHre
   const noContact = !acts.length;
   // המלצה: באתר עצמו (/js/auth.js — התחברות + אימות טלפון + set_recommendation). בלי JS: לאפליקציה (?recommend=1)
   const recPath = e.table === 'professionals' ? 'professional' : e.table === 'businesses' ? 'business' : null;
-  if (recPath && e.id) acts.push(`<a class="e-rec" href="${APP}${recPath}/${encodeURIComponent(e.id)}?recommend=1" data-rec="${recPath}" data-id="${esc(e.id)}" data-has="${e.rec > 0 ? 1 : 0}" aria-pressed="false">${svg(ICON.heart, 19, 'currentColor', 2.2)}${e.rec > 0 ? 'אני ממליץ' : 'היה הראשון להמליץ'}</a>`);
+  if (recPath && e.id) acts.push(`<a class="e-rec" href="${APP}${recPath}/${encodeURIComponent(e.id)}?recommend=1" data-rec="${recPath}" data-id="${esc(e.id)}" data-has="${e.rec > 0 ? 1 : 0}" role="button" aria-pressed="false">${svg(ICON.heart, 19, 'currentColor', 2.2)}${e.rec > 0 ? 'אני ממליץ' : 'היה הראשון להמליץ'}</a>`);
   if (noContact) acts.push(`<a class="e-map" href="${APP}">${e.appOnly ? 'ליצירת קשר באפליקציה' : 'לפרטים באפליקציה'}</a>`);
 
   const JS = `(function(){
@@ -216,6 +232,13 @@ var dow=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jerusalem'}))
 var r=document.querySelector('.hrow[data-d="'+dow+'"]');if(r)r.classList.add('today');
 })();`;
 
+  const MAIN = `${e.img ? `<div class="e-img"><img src="${esc(e.img)}" alt="${esc(e.name)}" decoding="async"></div>` : ''}
+${(e.gallery || []).length ? `<div class="e-gal">${e.gallery.slice(0, 8).map((g) => `<a href="${esc(g)}" target="_blank" rel="noopener"><img src="${esc(g)}" alt="" loading="lazy"></a>`).join('')}</div>` : ''}
+${d.desc ? `<div class="e-card"><h2>אודות</h2><p class="e-desc">${esc(d.desc)}</p></div>` : ''}
+${[...new Set(d.facts || [])].length > 5 || (d.tags || []).length ? `<div class="e-card"><h2>פרטים</h2><div class="e-chips">${[...[...new Set(d.facts || [])].slice(5), ...(d.tags || [])].map((t) => `<span>${esc(t)}</span>`).join('')}</div></div>` : ''}
+${(d.sections || []).filter((x) => (x.chips || []).length || x.text).map((x) => `<div class="e-card"><h2>${esc(x.title)}</h2>${x.text ? `<p class="e-desc">${esc(x.text)}</p>` : `<div class="e-chips">${x.chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>`}</div>`).join('')}
+${(d.promos || []).length ? `<div class="e-card"><h2>מבצעים <span class="em">פעילים</span></h2><div class="e-promos">${d.promos.map((p) => `<a class="e-promo lift" href="${home}promos/" style="text-decoration:none;color:inherit">${p.img ? `<span class="pi"><img src="${esc(p.img)}" alt="" loading="lazy"></span>` : ''}<b>${esc(p.title)}</b><span>${esc(p.until)}</span></a>`).join('')}</div></div>` : ''}
+`.trim();
   return `${pageHead({ title, desc, url, base, css: CSS })}<a href="#main" class="sr">דלג לתוכן</a>
 
 ${siteHeader(vm, home, navChips(home, kind))}
@@ -223,30 +246,22 @@ ${siteHeader(vm, home, navChips(home, kind))}
 <main id="main" data-entity data-id="${esc(e.id)}" data-t="${esc(e.table)}"${e.contact ? ` data-ct="${esc(e.contact.col)}" data-ctt="${esc(e.contact.table)}"` : ''}>
 <section class="e-hero" aria-label="כותרת"><div class="wrap">
 <nav class="crumb" aria-label="פירורי לחם"><a href="${home}">${esc(vm.name)}</a> · <a href="${listHref || `${home}${kind}/`}">${esc(listLabel)}</a> · ${esc(e.name)}</nav>
-<h1>${esc(e.name)}</h1>${e.price ? `<span class="e-price">${esc(e.price)}</span>` : ''}
-<div class="e-tags">${e.field || e.kicker ? `<span class="e-tag hi">${esc(e.field || e.kicker)}</span>` : ''}${e.group && e.group !== e.field ? `<span class="e-tag">${esc(e.group)}</span>` : ''}${e.rec > 0 ? `<span class="e-tag rec">${svg(ICON.heart, 14, 'currentColor', 2)}${e.rec === 1 ? 'המלצה אחת' : `${e.rec} המלצות`}</span>` : ''}</div>
+<div class="e-head">${e.img ? '' : `<span class="e-ic" aria-hidden="true">${svg(HICON[kindArt(kind)[0]] || HICON.star, 34, 'currentColor', 1.8)}</span>`}<div class="e-ht"><h1>${esc(e.name)}</h1>${e.where ? `<p class="e-where">${svg(ICON.pin || 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5', 16, 'currentColor', 2)}${esc(e.where)}</p>` : ''}</div></div>${e.price ? `<span class="e-price">${esc(e.price)}</span>` : ''}
+<div class="e-tags">${e.field || e.kicker ? `<span class="e-tag hi">${esc(e.field || e.kicker)}</span>` : ''}${e.group && e.group !== e.field ? `<span class="e-tag">${esc(e.group)}</span>` : ''}${[...new Set(d.facts || [])].slice(0, 5).map((t) => `<span class="e-tag">${esc(t)}</span>`).join('')}${e.rec > 0 ? `<span class="e-tag rec">${svg(ICON.heart, 14, 'currentColor', 2)}${e.rec === 1 ? 'המלצה אחת' : `${e.rec} המלצות`}</span>` : ''}</div>
 </div></section>
 
-<div class="wrap e-grid${e.appOnly ? ' ad' : ''}">
-<div class="e-main">
-${e.img ? `<div class="e-img"><img src="${esc(e.img)}" alt="${esc(e.name)}" decoding="async"></div>` : ''}
-${(e.gallery || []).length ? `<div class="e-gal">${e.gallery.slice(0, 8).map((g) => `<a href="${esc(g)}" target="_blank" rel="noopener"><img src="${esc(g)}" alt="" loading="lazy"></a>`).join('')}</div>` : ''}
-${d.desc ? `<div class="e-card"><h2>אודות</h2><p class="e-desc">${esc(d.desc)}</p></div>` : ''}
-${(d.facts || []).length || (d.tags || []).length ? `<div class="e-card"><h2>פרטים</h2><div class="e-chips">${[...(d.facts || []), ...(d.tags || [])].map((t) => `<span>${esc(t)}</span>`).join('')}</div></div>` : ''}
-${(d.sections || []).filter((x) => (x.chips || []).length || x.text).map((x) => `<div class="e-card"><h2>${esc(x.title)}</h2>${x.text ? `<p class="e-desc">${esc(x.text)}</p>` : `<div class="e-chips">${x.chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>`}</div>`).join('')}
-${(d.promos || []).length ? `<div class="e-card"><h2>מבצעים <span class="em">פעילים</span></h2><div class="e-promos">${d.promos.map((p) => `<a class="e-promo lift" href="${home}promos/" style="text-decoration:none;color:inherit">${p.img ? `<span class="pi"><img src="${esc(p.img)}" alt="" loading="lazy"></span>` : ''}<b>${esc(p.title)}</b><span>${esc(p.until)}</span></a>`).join('')}</div></div>` : ''}
-</div>
+<div class="wrap e-grid${e.appOnly ? ' ad' : ''}${MAIN ? '' : ' solo'}">
+<div class="e-main">${MAIN}</div>
 <aside class="e-side">
-<div class="e-card"><h2>יצירת קשר</h2><div class="e-acts">${acts.join('')}</div></div>
-${kind === 'education' ? `<a class="in-cta" href="/s/" data-cta="edu"><span>🎒 כל הגנים ומוסדות החינוך ב${esc(vm.name)}, באפליקציה אחת</span><b class="go">לאפליקציה</b></a>` : ''}
+${noContact ? `<div class="e-card e-appcard"><h2>יצירת קשר</h2><p>פרטי הקשר ועדכונים על ${esc(e.name)} נמצאים באפליקציה שכונה${kind === 'education' ? `, יחד עם כל הגנים ובתי הספר ב${esc(vm.name)}` : ''}.</p><div class="e-acts"><a class="e-dl" href="/s/" data-cta="${esc(kind)}">הורדת האפליקציה</a>${acts.join('')}</div></div>` : `<div class="e-card"><h2>יצירת קשר</h2><div class="e-acts">${acts.join('')}</div></div>`}
 ${e.where || d.lat ? `<div class="e-card"><h2>הגעה</h2>${e.where ? `<p class="e-addr">${esc(e.where)}</p>` : ''}${d.lat ? `<div class="e-acts">${e.waze ? `<a class="e-waze" href="${esc(e.waze)}" target="_blank" rel="nofollow noopener"><img src="/img/waze.png" alt="" width="24" height="24" style="display:block">ניווט ב-Waze</a>` : ''}${maps ? `<a class="e-map" href="${esc(maps)}" target="_blank" rel="nofollow noopener">${svg(ICON.pin, 18, 'currentColor', 2)}פתיחה במפות</a>` : ''}</div>` : ''}</div>` : ''}
 ${hours(d.schedule, st)}
 <p class="e-note">${OWNER_NOTE[e.owner] || OWNER_NOTE.team}</p>
 </aside>
 </div>
 
-${e.related?.length ? `<section class="wrap rel" aria-label="עוד ב${esc(e.group || listLabel)}"><h2>עוד ב<span class="em">${esc(e.group || listLabel)}</span></h2>
-<div class="rel-row">${e.related.map((o) => `<a class="rel-card lift" href="${esc(o.href)}"><div class="rel-media">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy">` : ''}</div><div class="rel-body"><b>${esc(o.name)}</b>${o.field ? `<small>${esc(o.field)}</small>` : ''}</div></a>`).join('')}</div></section>` : ''}
+${e.related?.length ? `<section class="wrap rel" aria-label="עוד ב${esc(e.relTitle || e.group || listLabel)}"><h2>עוד ב<span class="em">${esc(e.relTitle || e.group || listLabel)}</span> ב${esc(vm.name)}</h2>
+<div class="dgrid">${e.related.map((o) => `<a class="dc lift" href="${esc(o.href)}"><span class="dc-pic${kind === 'pros' ? ' round' : ''}">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy">` : `<span class="dc-art art v${artV(o.href)} t-${kindArt(kind)[1]}">${artIcon(HICON[kindArt(kind)[0]] || HICON.star)}</span>`}</span><span class="dc-t"><b>${esc(o.name)}</b>${o.field ? `<span>${esc(o.field)}</span>` : ''}${o.where ? `<small>${esc(o.where)}</small>` : ''}</span></a>`).join('')}</div></section>` : ''}
 <div class="wrap"><div class="app-cta"><div style="min-width:0;flex:1 1 300px"><b>עוד ב${esc(listLabel)}</b><span>כל הרשימה ב${esc(vm.name)}, עם חיפוש וסינון.</span></div><a class="pill btn-dark" href="${listHref || `${home}${kind}/`}">ל${esc(listLabel)} ←</a></div></div>
 </main>
 ${stickyApp(vm)}

@@ -382,7 +382,7 @@ footer .wrap{padding-block:32px;display:flex;flex-direction:column;align-items:c
 footer img{width:48px;height:48px}
 footer nav{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 footer a{color:var(--muted)}
-footer .c{font-size:13px;color:#8A94A6}
+footer .c{font-size:13px;color:#5F6A7D}
 
 @media (prefers-reduced-motion:reduce){.mq,.mq.rev,.tick,.dot{animation:none}.track{transition:none}.lift:hover{transform:none}}
 `;
@@ -745,7 +745,7 @@ ${vm.hoods.map((h) => {
 </div>
 </div>
 <form class="gs" role="search" data-home="${esc(pagePath)}" onsubmit="return false">
-<label class="gs-box">${svg('M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4', 18, '#6B7689', 2)}<span class="sr">חיפוש בשכונה</span><input id="g-q" type="search" placeholder="חשמלאי, גמ״ח עריסות, בית כנסת…" autocomplete="off" aria-controls="g-res" aria-expanded="false"></label>
+<label class="gs-box">${svg('M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4', 18, '#6B7689', 2)}<span class="sr">חיפוש בשכונה</span><input id="g-q" type="search" role="combobox" placeholder="חשמלאי, גמ״ח עריסות, בית כנסת…" autocomplete="off" aria-controls="g-res" aria-expanded="false"></label>
 <div class="gs-res" id="g-res" role="listbox" hidden></div>
 </form>
 </div>
