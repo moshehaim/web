@@ -326,12 +326,23 @@ footer .wrap{padding-block:32px;display:flex;flex-direction:column;align-items:c
 footer img{width:48px;height:48px}
 footer nav{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 footer a{color:var(--muted)}
-footer .c{font-size:13px;color:#8A94A6}
+footer .c{font-size:13px;color:#5F6A7D}
 
 @media (prefers-reduced-motion:reduce){.mq,.mq.rev,.tick,.dot{animation:none}.track{transition:none}.lift:hover{transform:none}}
 
 .in-cta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding:14px 16px;border-radius:16px;background:#EEF4FF;border:1px solid #D6E3FA;text-decoration:none;color:var(--navy)}
 .in-cta span{flex:1 1 220px;min-width:0;font-size:15.5px;line-height:1.45}.in-cta b.go{flex:none;background:var(--navy);color:#fff;border-radius:999px;padding:9px 18px;font-size:15px}
+.e-grid.solo{grid-template-columns:minmax(0,1fr)}.e-grid.solo .e-main{display:none}.e-grid.solo .e-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}.e-grid.solo .e-side>.e-card{display:flex;flex-direction:column;margin:0}.e-grid.solo .e-side>.e-card>.e-acts{margin-top:auto}.e-grid.solo .e-note{grid-column:1/-1}
+@media (max-width:760px){.e-grid.solo .e-side{grid-template-columns:minmax(0,1fr)}}
+.e-head{display:flex;align-items:center;gap:16px}
+.e-ic{flex:none;display:grid;place-items:center;width:68px;height:68px;border-radius:20px;background:var(--sky);color:var(--navy);box-shadow:0 8px 20px -10px rgba(0,0,0,.45)}
+.e-ht{min-width:0;display:flex;flex-direction:column;gap:6px}
+.e-where{margin:0;display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.85);font-size:16px;font-weight:600}
+.e-appcard p{margin:0 0 14px;color:var(--muted);font-size:16px;line-height:1.55}
+.e-dl{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:#FFD15C;color:var(--navy);font-weight:800;text-decoration:none}
+.e-dl:hover{background:#F5C232;color:var(--navy)}
+.rel h2{margin-bottom:14px}
+@media (max-width:760px){.e-ic{width:56px;height:56px;border-radius:16px}.e-ic svg{width:28px;height:28px}}
 .e-hero{background:var(--navy);color:#fff}
 .e-hero .wrap{padding-block:26px 28px;display:flex;flex-direction:column;gap:12px}
 .crumb{font-size:14px;color:#A9BAD4}.crumb a{color:#C9D6EA}
@@ -366,7 +377,7 @@ footer .c{font-size:13px;color:#8A94A6}
 .e-tel .num{font-variant-numeric:tabular-nums}
 [aria-busy=true]{opacity:.6;pointer-events:none}
 .e-wa{background:#E7F7EC;color:#14532D}.e-wa:hover{color:#14532D}
-.e-waze{background:#E3F4FB;color:#0E7FAE}.e-waze:hover{color:#0E7FAE}
+.e-waze{background:#E3F4FB;color:#0A6A91}.e-waze:hover{color:#0A6A91}
 .e-map{background:#EFF4FF;color:var(--navy)}.e-map:hover{color:var(--navy)}
 .e-book{background:var(--sky);color:var(--navy)}.e-book:hover{color:var(--navy)}
 .hours{display:flex;flex-direction:column}
@@ -430,7 +441,7 @@ footer .c{font-size:13px;color:#8A94A6}
 </div>
 </div>
 <form class="gs" role="search" data-home="/baka-arnona-talpiot/" onsubmit="return false">
-<label class="gs-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7689" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4"/></svg><span class="sr">חיפוש בשכונה</span><input id="g-q" type="search" placeholder="חשמלאי, גמ״ח עריסות, בית כנסת…" autocomplete="off" aria-controls="g-res" aria-expanded="false"></label>
+<label class="gs-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7689" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4"/></svg><span class="sr">חיפוש בשכונה</span><input id="g-q" type="search" role="combobox" placeholder="חשמלאי, גמ״ח עריסות, בית כנסת…" autocomplete="off" aria-controls="g-res" aria-expanded="false"></label>
 <div class="gs-res" id="g-res" role="listbox" hidden></div>
 </form>
 </div>
@@ -449,22 +460,18 @@ footer .c{font-size:13px;color:#8A94A6}
 <main id="main" data-entity data-id="fe520f31-0d2f-42d1-bf47-9d34f67bdae0" data-t="">
 <section class="e-hero" aria-label="כותרת"><div class="wrap">
 <nav class="crumb" aria-label="פירורי לחם"><a href="/baka-arnona-talpiot/">בקעה, ארנונה ותלפיות</a> · <a href="/baka-arnona-talpiot/promos/">מבצעים וקופונים</a> · טיפול היכרות</nav>
-<h1>טיפול היכרות</h1>
-<div class="e-tags"><span class="e-tag hi">מבצע</span></div>
+<div class="e-head"><div class="e-ht"><h1>טיפול היכרות</h1></div></div>
+<div class="e-tags"><span class="e-tag hi">מבצע</span><span class="e-tag">Daniella Peskoff</span><span class="e-tag">בתוקף עד 1.1.2027</span></div>
 </div></section>
 
 <div class="wrap e-grid ad">
-<div class="e-main">
-<div class="e-img"><img src="https://mebomrqnfnbqijiuawdh.supabase.co/storage/v1/object/public/images/promotions/general/fe520f31-0d2f-42d1-bf47-9d34f67bdae0_1796566627746.jpg?v=1796566628263" alt="טיפול היכרות" decoding="async"></div>
+<div class="e-main"><div class="e-img"><img src="https://mebomrqnfnbqijiuawdh.supabase.co/storage/v1/object/public/images/promotions/general/fe520f31-0d2f-42d1-bf47-9d34f67bdae0_1796566627746.jpg?v=1796566628263" alt="טיפול היכרות" decoding="async"></div>
 
 <div class="e-card"><h2>אודות</h2><p class="e-desc">מבצע טיפול היכרות עד סוף דצמבר, 15% הנחה על הטיפול הראשון</p></div>
-<div class="e-card"><h2>פרטים</h2><div class="e-chips"><span>Daniella Peskoff</span><span>בתוקף עד 1.1.2027</span></div></div>
-<div class="e-card"><h2>תנאים</h2><p class="e-desc">ט.ל.ח</p></div>
 
-</div>
+<div class="e-card"><h2>תנאים</h2><p class="e-desc">ט.ל.ח</p></div></div>
 <aside class="e-side">
 <div class="e-card"><h2>יצירת קשר</h2><div class="e-acts"><a class="e-map" href="/baka-arnona-talpiot/pros/Daniella-Peskoff/">לעמוד העסק</a></div></div>
-
 
 
 <p class="e-note">הפרטים נמסרו על ידי בעל העסק ומתעדכנים על ידו באפליקציה.</p>

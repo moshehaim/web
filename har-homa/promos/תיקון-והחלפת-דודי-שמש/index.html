@@ -326,12 +326,23 @@ footer .wrap{padding-block:32px;display:flex;flex-direction:column;align-items:c
 footer img{width:48px;height:48px}
 footer nav{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 footer a{color:var(--muted)}
-footer .c{font-size:13px;color:#8A94A6}
+footer .c{font-size:13px;color:#5F6A7D}
 
 @media (prefers-reduced-motion:reduce){.mq,.mq.rev,.tick,.dot{animation:none}.track{transition:none}.lift:hover{transform:none}}
 
 .in-cta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding:14px 16px;border-radius:16px;background:#EEF4FF;border:1px solid #D6E3FA;text-decoration:none;color:var(--navy)}
 .in-cta span{flex:1 1 220px;min-width:0;font-size:15.5px;line-height:1.45}.in-cta b.go{flex:none;background:var(--navy);color:#fff;border-radius:999px;padding:9px 18px;font-size:15px}
+.e-grid.solo{grid-template-columns:minmax(0,1fr)}.e-grid.solo .e-main{display:none}.e-grid.solo .e-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}.e-grid.solo .e-side>.e-card{display:flex;flex-direction:column;margin:0}.e-grid.solo .e-side>.e-card>.e-acts{margin-top:auto}.e-grid.solo .e-note{grid-column:1/-1}
+@media (max-width:760px){.e-grid.solo .e-side{grid-template-columns:minmax(0,1fr)}}
+.e-head{display:flex;align-items:center;gap:16px}
+.e-ic{flex:none;display:grid;place-items:center;width:68px;height:68px;border-radius:20px;background:var(--sky);color:var(--navy);box-shadow:0 8px 20px -10px rgba(0,0,0,.45)}
+.e-ht{min-width:0;display:flex;flex-direction:column;gap:6px}
+.e-where{margin:0;display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.85);font-size:16px;font-weight:600}
+.e-appcard p{margin:0 0 14px;color:var(--muted);font-size:16px;line-height:1.55}
+.e-dl{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:#FFD15C;color:var(--navy);font-weight:800;text-decoration:none}
+.e-dl:hover{background:#F5C232;color:var(--navy)}
+.rel h2{margin-bottom:14px}
+@media (max-width:760px){.e-ic{width:56px;height:56px;border-radius:16px}.e-ic svg{width:28px;height:28px}}
 .e-hero{background:var(--navy);color:#fff}
 .e-hero .wrap{padding-block:26px 28px;display:flex;flex-direction:column;gap:12px}
 .crumb{font-size:14px;color:#A9BAD4}.crumb a{color:#C9D6EA}
@@ -366,7 +377,7 @@ footer .c{font-size:13px;color:#8A94A6}
 .e-tel .num{font-variant-numeric:tabular-nums}
 [aria-busy=true]{opacity:.6;pointer-events:none}
 .e-wa{background:#E7F7EC;color:#14532D}.e-wa:hover{color:#14532D}
-.e-waze{background:#E3F4FB;color:#0E7FAE}.e-waze:hover{color:#0E7FAE}
+.e-waze{background:#E3F4FB;color:#0A6A91}.e-waze:hover{color:#0A6A91}
 .e-map{background:#EFF4FF;color:var(--navy)}.e-map:hover{color:var(--navy)}
 .e-book{background:var(--sky);color:var(--navy)}.e-book:hover{color:var(--navy)}
 .hours{display:flex;flex-direction:column}
@@ -430,7 +441,7 @@ footer .c{font-size:13px;color:#8A94A6}
 </div>
 </div>
 <form class="gs" role="search" data-home="/har-homa/" onsubmit="return false">
-<label class="gs-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7689" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4"/></svg><span class="sr">חיפוש בשכונה</span><input id="g-q" type="search" placeholder="חשמלאי, גמ״ח עריסות, בית כנסת…" autocomplete="off" aria-controls="g-res" aria-expanded="false"></label>
+<label class="gs-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7689" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4"/></svg><span class="sr">חיפוש בשכונה</span><input id="g-q" type="search" role="combobox" placeholder="חשמלאי, גמ״ח עריסות, בית כנסת…" autocomplete="off" aria-controls="g-res" aria-expanded="false"></label>
 <div class="gs-res" id="g-res" role="listbox" hidden></div>
 </form>
 </div>
@@ -449,35 +460,30 @@ footer .c{font-size:13px;color:#8A94A6}
 <main id="main" data-entity data-id="3b124a3b-c9eb-46bb-bd71-2aef978e7a1d" data-t="">
 <section class="e-hero" aria-label="כותרת"><div class="wrap">
 <nav class="crumb" aria-label="פירורי לחם"><a href="/har-homa/">חומת שמואל</a> · <a href="/har-homa/promos/">מבצעים וקופונים</a> · תיקון והחלפת דודי שמש</nav>
-<h1>תיקון והחלפת דודי שמש</h1>
-<div class="e-tags"><span class="e-tag hi">מבצע</span></div>
+<div class="e-head"><span class="e-ic" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><div class="e-ht"><h1>תיקון והחלפת דודי שמש</h1></div></div>
+<div class="e-tags"><span class="e-tag hi">מבצע</span><span class="e-tag">מיכאל נאמני</span><span class="e-tag">בתוקף עד 15.12.2026</span></div>
 </div></section>
 
 <div class="wrap e-grid ad">
-<div class="e-main">
-
-
-<div class="e-card"><h2>אודות</h2><p class="e-desc">מבצע מיוחד על כל עבודות דודי השמש והחשמל! 🔥
+<div class="e-main"><div class="e-card"><h2>אודות</h2><p class="e-desc">מבצע מיוחד על כל עבודות דודי השמש והחשמל! 🔥
 נתקעתם בלי מים חמים או שהגיע הזמן להחליף דוד? עכשיו זה הזמן המשתלם ביותר:
 ✔ התקנה והחלפת דודי שמש וחשמל
 ✔ תיקון כל סוגי התקלות (גופי חימום, תרמוסטטים, נזילות ועוד)
 ✔ שירות מהיר במיוחד והגעה זריזה
 ✔ מחירים נוחים ומשתלמים במסגרת המבצע!
 עבודה מקצועית, נקייה ואמינה. דברו איתי עוד היום ושריינו מחיר מבצע!</p></div>
-<div class="e-card"><h2>פרטים</h2><div class="e-chips"><span>מיכאל נאמני</span><span>בתוקף עד 15.12.2026</span></div></div>
-<div class="e-card"><h2>תנאים</h2><p class="e-desc">ט.ל.ח</p></div>
 
-</div>
+<div class="e-card"><h2>תנאים</h2><p class="e-desc">ט.ל.ח</p></div></div>
 <aside class="e-side">
 <div class="e-card"><h2>יצירת קשר</h2><div class="e-acts"><a class="e-map" href="/har-homa/pros/%D7%9E%D7%99%D7%9B%D7%90%D7%9C-%D7%A0%D7%90%D7%9E%D7%A0%D7%99/">לעמוד העסק</a></div></div>
-
 
 
 <p class="e-note">הפרטים נמסרו על ידי בעל העסק ומתעדכנים על ידו באפליקציה.</p>
 </aside>
 </div>
 
-
+<section class="wrap rel" aria-label="עוד במבצעים וקופונים"><h2>עוד ב<span class="em">מבצעים וקופונים</span> בחומת שמואל</h2>
+<div class="dgrid"><a class="dc lift" href="/har-homa/promos/%D7%98%D7%99%D7%A4%D7%95%D7%9C-10000-%D7%91399%E2%82%AA-%D7%9C%D7%96%D7%9E%D7%9F-%D7%9E%D7%95%D7%92%D7%91%D7%9C/"><span class="dc-pic"><img src="https://mebomrqnfnbqijiuawdh.supabase.co/storage/v1/object/public/images/promotions/general/9a749bb3-cacf-4f1d-b948-f71c89f05bac_1796993480875.jpg?v=1796993481877" alt="" loading="lazy"></span><span class="dc-t"><b>טיפול 10,000 ב399₪ לזמן מוגבל,</b><span>מבצע</span></span></a><a class="dc lift" href="/har-homa/promos/%D7%9C%D7%9C%D7%90-%D7%A9%D7%9D/"><span class="dc-pic"><img src="https://mebomrqnfnbqijiuawdh.supabase.co/storage/v1/object/public/images/promotions/general/23de1cb8-6643-422f-afac-c5b5749e824c_1795085524528.jpg?v=1795085525847" alt="" loading="lazy"></span><span class="dc-t"><b></b><span>מבצע</span></span></a><a class="dc lift" href="/har-homa/promos/%D7%93%D7%9E%D7%99-%D7%A8%D7%99%D7%A9%D7%95%D7%9D-%D7%9C%D7%91%D7%99%D7%A1/"><span class="dc-pic"><span class="dc-art art v0 t-blue"><span class="art-ic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span></span></span><span class="dc-t"><b>דמי רישום לבי&quot;ס</b><span>מבצע</span></span></a><a class="dc lift" href="/har-homa/promos/49-%D7%A9%D7%97-%D7%9C%D7%9E%D7%A0%D7%94-%D7%91%D7%A9%D7%A8%D7%99%D7%AA/"><span class="dc-pic"><span class="dc-art art v0 t-blue"><span class="art-ic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span></span></span><span class="dc-t"><b>49 ש&quot;ח למנה בשרית !</b><span>מבצע</span></span></a><a class="dc lift" href="/har-homa/promos/%D7%94%D7%98%D7%91%D7%AA-%D7%94%D7%9B%D7%A8%D7%95%D7%AA-%D7%9C%D7%9C%D7%A7%D7%95%D7%97%D7%95%D7%AA-%D7%97%D7%93%D7%A9%D7%95%D7%AA-%D7%9C%D7%9E%D7%99%D7%9C%D7%95%D7%99-%D7%91%D7%98%D7%99%D7%A4%D7%A1-%D7%94%D7%A4%D7%95%D7%9A-%D7%90%D7%95-%D7%91%D7%A0%D7%99%D7%94-%D7%91%D7%98%D7%99%D7%A4%D7%A1-%D7%94%D7%A4%D7%95%D7%9A/"><span class="dc-pic"><span class="dc-art art v1 t-blue"><span class="art-ic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span></span></span><span class="dc-t"><b>הטבת הכרות ללקוחות חדשות למילוי בטיפס הפוך או בניה בטיפס הפוך</b><span>מבצע</span></span></a><a class="dc lift" href="/har-homa/promos/%D7%9E%D7%91%D7%A6%D7%A2-%D7%9C%D7%9E%D7%99-%D7%A9%D7%9E%D7%92%D7%99%D7%A2%D7%94-%D7%93%D7%A8%D7%9A-%D7%94%D7%90%D7%A4%D7%9C%D7%99%D7%A7%D7%A6%D7%99%D7%94/"><span class="dc-pic"><span class="dc-art art v0 t-blue"><span class="art-ic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span></span></span><span class="dc-t"><b>מבצע למי שמגיעה דרך האפליקציה</b><span>מבצע</span></span></a></div></section>
 <div class="wrap"><div class="app-cta"><div style="min-width:0;flex:1 1 300px"><b>עוד במבצעים וקופונים</b><span>כל הרשימה בחומת שמואל, עם חיפוש וסינון.</span></div><a class="pill btn-dark" href="/har-homa/promos/">למבצעים וקופונים ←</a></div></div>
 </main>
 <div class="sticky-app" id="sticky-app" hidden role="complementary" aria-label="אפליקציית שכונה">
