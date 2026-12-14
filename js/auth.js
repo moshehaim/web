@@ -9,6 +9,10 @@
   var SK = 'sb-mebomrqnfnbqijiuawdh-auth-token';
   var LIB = '/js/supabase-2.112.4.js';
   var APP = '/app/';
+  // כניסה עם Apple באתר דורשת מפתח Apple בשרת (לא מוגדר). באייפון: מפנים לאפליקציה,
+  // שם Apple עובד; בשאר המכשירים הכפתור לא מוצג.
+  var APP_STORE = 'https://apps.apple.com/il/app/id6785217131';
+  var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var PENDING = 'shchuna.pending';
 
   /* ── אחסון: תואם בין supabase-js לבין supabase_flutter ──
@@ -165,7 +169,7 @@
       '<h2 id="sa-h">' + (signup ? 'הרשמה לשכונה' : 'התחברות לשכונה') + '</h2>' +
       '<p>' + esc(opts.why || 'אותו חשבון כמו באפליקציה — מתחברים פעם אחת.') + '</p>' +
       '<button class="sa-b sp-g" type="button" data-p="google">המשך עם Google</button>' +
-      '<button class="sa-b sp-a" type="button" data-p="apple">המשך עם Apple</button>' +
+      (IS_IOS ? '<a class="sa-b sp-a" href="' + APP_STORE + '" target="_blank" rel="noopener">המשך עם Apple באפליקציה</a>' : '') +
       '<div class="sa-or">או עם אימייל</div>' +
       '<form class="sa-f" novalidate>' +
       (signup ? '<input name="name" autocomplete="name" placeholder="שם מלא" required>' : '') +

@@ -402,7 +402,7 @@
           if (!sh.hidden) paintLogin(false);
         }, function () {});
     }
-    var AUTH_JS = '/js/auth.js?v=11', EV_LOGIN = 'bizcat_evlogin', authP = null;
+    var AUTH_JS = '/js/auth.js?v=12', EV_LOGIN = 'bizcat_evlogin', authP = null;
     var PHONE_WHY = 'כדי שההזמנה תישמר אצל העסק, מאמתים טלפון פעם אחת.';
     function loadAuth() {
       if (window.ShchunaAuth) return Promise.resolve(window.ShchunaAuth);
