@@ -212,12 +212,6 @@ label.aimg.add input { position: absolute; inset: 0; opacity: 0; cursor: pointer
 .mtag.sh { background: #FFF3D6; color: #7A4B00; }
 .mtag.off { background: #EEF1F5; color: #4A5563; }
 .mrow small { color: var(--ink-3); }
-.msecs { gap: 10px; }
-.mstable { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-.msr { display: grid; grid-template-columns: minmax(0, 1.4fr) 90px minmax(0, 1.4fr) auto; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #EEF1F5; }
-.msr:last-child { border-bottom: 0; }
-.msr.hd { background: #F6F8FB; font-size: 13px; font-weight: 700; color: #4A5563; }
-.msr input[type=number] { width: 72px; height: 40px; border-radius: 10px; border: 1px solid #C9D1DC; padding: 0 8px; text-align: center; }
 .cadd select { height: 44px; border-radius: 10px; border: 1px solid #C9D1DC; padding: 0 10px; max-width: 260px; }
 .cadd input[type=number] { flex: 0 0 76px; text-align: center; }
 .oitems li .mini { flex: none; }
@@ -227,8 +221,29 @@ label.aimg.add input { position: absolute; inset: 0; opacity: 0; cursor: pointer
 .owarn { color: #8A4B00; background: #FFF3D6; border-radius: 8px; padding: 1px 8px; font-size: 13px; font-weight: 700; }
 p.owarn { display: inline-block; margin: 4px 0; }
 .osmall { margin: 8px 0 0; font-size: 14px; }
+
+.mmeals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gridh { margin: 14px 0 0; font-size: 17px; }
+.gwrap { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.mgrid { width: 100%; border-collapse: collapse; }
+.mgrid th, .mgrid td { padding: 8px 12px; border-bottom: 1px solid #EEF1F5; text-align: right; vertical-align: middle; }
+.mgrid thead th { background: #F6F8FB; font-size: 13px; font-weight: 700; color: #4A5563; }
+.mgrid tbody tr:last-child > * { border-bottom: 0; }
+.mgrid tbody th { font-weight: 700; }
+.mgrid td { text-align: center; }
+.mgrid input[type=number] { width: 72px; height: 40px; border-radius: 10px; border: 1px solid #C9D1DC; padding: 0 8px; text-align: center; }
+.mgrid input[type=checkbox] { width: 22px; height: 22px; accent-color: #1A4FA0; }
+.gcell { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.gsp { font-size: 13px; }
 @media (max-width: 640px) {
-  .msr { grid-template-columns: minmax(0, 1fr) 80px; }
-  .msr.hd { display: none; }
-  .msr > :nth-child(3), .msr > :nth-child(4) { grid-column: span 1; }
+  .mmeals { grid-template-columns: 1fr; }
+  .gwrap { border: 0; border-radius: 0; }
+  .mgrid thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .mgrid, .mgrid tbody, .mgrid tr, .mgrid th, .mgrid td { display: block; }
+  .mgrid tr { display: flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; padding: 2px 0 6px; }
+  .mgrid tbody th { flex: 1 1 100%; padding: 8px 12px 4px; border-bottom: 0 !important; }
+  .mgrid td { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px; border-bottom: 0; padding: 2px 6px; }
+  .mgrid td::before { content: attr(data-l); font-size: 12px; color: #4A5563; }
+  .mgrid input[type=number] { width: 64px; height: 38px; }
+  .gcell { flex-direction: column; gap: 4px; }
 }
