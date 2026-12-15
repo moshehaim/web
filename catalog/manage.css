@@ -206,7 +206,29 @@ label.aimg.add input { position: absolute; inset: 0; opacity: 0; cursor: pointer
   .orow { grid-template-columns: 86px minmax(0, 1fr) auto; row-gap: 4px; }
   .orow .osum, .orow .ono { display: none; }
 }
-/* תפריט שבת בקייטרינג */
-.mtag { display: inline-block; margin-inline-start: 6px; padding: 1px 8px; border-radius: 999px; background: #EEF4FF; color: #12305E; font-size: 12px; font-weight: 800; vertical-align: middle; }
-.mtag.sh { background: #FFF4D6; color: #5B4300; }
-.cadd select { height: 40px; border-radius: 10px; border: 1px solid #C9D1DC; padding: 0 8px; font: inherit; }
+
+/* ── תפריטים (קייטרינג) ── */
+.mtag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: #E8F0FE; color: #1A4FA0; vertical-align: middle; }
+.mtag.sh { background: #FFF3D6; color: #7A4B00; }
+.mtag.off { background: #EEF1F5; color: #4A5563; }
+.mrow small { color: var(--ink-3); }
+.msecs { gap: 10px; }
+.mstable { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.msr { display: grid; grid-template-columns: minmax(0, 1.4fr) 90px minmax(0, 1.4fr) auto; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #EEF1F5; }
+.msr:last-child { border-bottom: 0; }
+.msr.hd { background: #F6F8FB; font-size: 13px; font-weight: 700; color: #4A5563; }
+.msr input[type=number] { width: 72px; height: 40px; border-radius: 10px; border: 1px solid #C9D1DC; padding: 0 8px; text-align: center; }
+.cadd select { height: 44px; border-radius: 10px; border: 1px solid #C9D1DC; padding: 0 10px; max-width: 260px; }
+.cadd input[type=number] { flex: 0 0 76px; text-align: center; }
+.oitems li .mini { flex: none; }
+.omeal { margin: 14px 0 2px; font-size: 15px; color: #1A4FA0; }
+.osec { margin: 8px 0; }
+.osec small { color: var(--ink-3); }
+.owarn { color: #8A4B00; background: #FFF3D6; border-radius: 8px; padding: 1px 8px; font-size: 13px; font-weight: 700; }
+p.owarn { display: inline-block; margin: 4px 0; }
+.osmall { margin: 8px 0 0; font-size: 14px; }
+@media (max-width: 640px) {
+  .msr { grid-template-columns: minmax(0, 1fr) 80px; }
+  .msr.hd { display: none; }
+  .msr > :nth-child(3), .msr > :nth-child(4) { grid-column: span 1; }
+}

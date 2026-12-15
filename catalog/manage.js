@@ -28,11 +28,6 @@
   var BUCKET = 'catalog';
   /* מה כלול בכל מסלול (אותם מספרים גם ב-catalog.js). קטלוג בלי עמודת plan נחשב מורחב. */
   var LIMITS = { basic: { items: 40, images: 3 }, plus: { items: 100000, images: 6 } };
-  /* מסלול ניהול הזמנות (קייטרינג): נקבע מהשרת */
-  function ORD() { return !!(C && C.event_form && C.orders_managed); }
-  /* תפריט שבת: רק בקטלוג עם טופס אירוע */
-  function MENUS_ON() { return !!(C && C.event_form); }
-  var MENU_NAME = { event: 'אירועים', shabbat: 'שבת' };
   function PLUS() { return !C || C.plan !== 'basic'; }
   /* עמודת מחיר המבצע קיימת במסד? (לפני העדכון במסד השדה פשוט לא מוצג) */
   /* מבצעים כבויים כרגע (הוחלט 15.11). כדי להחזיר: true כאן וב-catalog.js. */
@@ -176,12 +171,157 @@
       sb.from('bizcat_categories').select('*').eq('catalog_id', C.id),
       sb.from('bizcat_items').select('*').eq('catalog_id', C.id),
       sb.from('bizcat_images').select('*').eq('catalog_id', C.id),
-      ORD() ? sb.from('bizcat_orders').select('*').eq('catalog_id', C.id).order('event_date', { ascending: true }) : Promise.resolve({ data: [] })
+      ORD() ? sb.from('bizcat_orders').select('*').eq('catalog_id', C.id).order('event_date', { ascending: true }) : Promise.resolve({ data: [] }),
+      loadMenus()
     ]).then(function (rs) {
       cats = ok(rs[0]).sort(bySort); items = ok(rs[1]); images = ok(rs[2]); orders = rs[3].error ? [] : rs[3].data || [];
       $('gate').hidden = true; $('adminView').hidden = false;
       render();
     });
+  }
+
+  /* ── מסלול ניהול הזמנות (קייטרינג): נקבע מהשרת ── */
+  function ORD() { return !!(C && C.event_form && C.orders_managed); }
+
+  /* ── לשונית תפריטים (קייטרינג, event_form): תפריט = מחיר לסועד + קטגוריות עם מכסה ("כמה כלולים") + תוספות לסועד.
+     תפריט שבת: שלוש סעודות; שם ריק = הסעודה לא מופיעה. הטבלאות bizcat_menus / _sections / _extras ── */
+  var menus = [], msecs = [], mextras = [], MENUS_OK = false;
+  var MEAL_DEF = ['ליל שבת', 'סעודה שנייה', 'סעודה שלישית'];
+  function MENUS_ON() { return !!(C && C.event_form && MENUS_OK); }
+  function loadMenus() {
+    MENUS_OK = false; menus = []; msecs = []; mextras = [];
+    if (!C.event_form) return Promise.resolve();
+    return Promise.all([sb.from('bizcat_menus').select('*').eq('catalog_id', C.id), sb.from('bizcat_menu_sections').select('*').eq('catalog_id', C.id), sb.from('bizcat_menu_extras').select('*').eq('catalog_id', C.id)])
+      .then(function (rs) {
+        if (rs.some(function (r) { return r.error; })) return;   // לפני העדכון במסד — הלשונית לא מופיעה
+        menus = rs[0].data.sort(bySort); msecs = rs[1].data; mextras = rs[2].data; MENUS_OK = true;
+      }).catch(function () {});
+  }
+  function menuOf(id) { return menus.filter(function (m) { return m.id === id; })[0] || null; }
+  function secsOf(m, meal) { return msecs.filter(function (x) { return x.menu_id === m.id && (meal == null || x.meal === meal); }).sort(bySort); }
+  function extrasOf(m) { return mextras.filter(function (x) { return x.menu_id === m.id; }).sort(bySort); }
+  function itemName(id) { var i = items.filter(function (x) { return x.id === id; })[0]; return i ? i.name : '(מנה שנמחקה)'; }
+  function mealNames(m) { var a = Array.isArray(m.meal_names) ? m.meal_names : MEAL_DEF; return [0, 1, 2].map(function (i) { return a[i] == null ? MEAL_DEF[i] : String(a[i]); }); }
+  function viewMenus() {
+    if (state.menuEdit || state.menuEditNew) return viewMenu();
+    return (state.err ? '<p class="ferr" role="alert">' + esc(state.err) + '</p>' : '') +
+      '<div class="atool"><button type="button" class="btn-sm primary" data-mnew="event">+ תפריט אירוע</button><button type="button" class="btn-sm primary" data-mnew="shabbat">+ תפריט שבת</button></div>' +
+      '<p class="info">לכל תפריט מחיר לסועד, ובו קובעים מאילו קטגוריות בוחרים וכמה מנות כלולות. הלקוח יכול לבחור יותר — הוא יקבל הערה, וזה יסומן לכם בהזמנה. ' +
+      'המנות עצמן נשארות בלשונית "פריטים", ואותה מנה יכולה להופיע בכמה תפריטים.</p>' +
+      '<div class="clist">' + (menus.length ? menus.map(function (m) {
+        var sum = secsOf(m).filter(function (x) { return x.included; }).slice(0, 5).map(function (x) { var c = catOf(x.category_id); return x.included + ' ' + (c ? c.name : ''); }).join(' · ');
+        return '<div class="crow mrow"><span class="cn"><b>' + esc(m.name) + '</b> <span class="mtag' + (m.kind === 'shabbat' ? ' sh' : '') + '">' + (m.kind === 'shabbat' ? 'שבת' : 'אירוע') + '</span>' +
+          (m.is_hidden ? ' <span class="mtag off">מוסתר</span>' : '') + '<br><small>' + (m.price_per_guest != null ? money(m.price_per_guest) + ' לסועד' : 'בלי מחיר') + (sum ? ' · ' + esc(sum) : ' · עוד לא נבחרו קטגוריות') + '</small></span>' +
+          '<span class="cacts"><button type="button" class="mini" data-medit="' + m.id + '">עריכה</button>' +
+          '<button type="button" class="mini" data-mhide="' + m.id + '">' + (m.is_hidden ? 'הצגה' : 'הסתרה') + '</button>' +
+          '<button type="button" class="mini danger" data-mdel="' + m.id + '">' + (state.arm === 'menu:' + m.id ? 'למחוק? לחצו שוב' : 'מחיקה') + '</button></span></div>';
+      }).join('') : '<p class="aempty">עדיין אין תפריטים. בלי תפריטים, הלקוחות בוחרים מנות מהרשימה הרגילה.</p>') + '</div>';
+  }
+  function viewMenu() {
+    var m = menuOf(state.menuEdit) || null, isNew = !m, kind = m ? m.kind : state.menuNewKind, names = m ? mealNames(m) : MEAL_DEF;
+    var h = (state.err ? '<p class="ferr" role="alert">' + esc(state.err) + '</p>' : '') +
+      '<div class="atool"><button type="button" class="btn-sm" data-mback="1">→ כל התפריטים</button></div>' +
+      '<form class="aform" id="menuForm"><h2>' + (isNew ? (kind === 'shabbat' ? 'תפריט שבת חדש' : 'תפריט אירוע חדש') : esc(m.name)) + '</h2>' +
+      '<label for="mName">שם התפריט *</label><input id="mName" maxlength="60" required value="' + esc(m ? m.name : '') + '" placeholder="' + (kind === 'shabbat' ? 'למשל: תפריט שבת' : 'למשל: מנה עיקרית') + '">' +
+      '<div class="orow2"><div><label for="mPrice">מחיר לסועד (₪)</label><input id="mPrice" inputmode="decimal" dir="ltr" value="' + esc(m && m.price_per_guest != null ? m.price_per_guest : '') + '"></div>' +
+      '<div><label for="mMin">מינימום סועדים</label><input id="mMin" inputmode="numeric" dir="ltr" value="' + esc(m && m.min_guests != null ? m.min_guests : '') + '" placeholder="לא חובה"></div></div>' +
+      '<label for="mDesc">מה כולל</label><textarea id="mDesc" rows="2" maxlength="500" placeholder="למשל: סלטים, מנה עיקרית ותוספות. כולל לחמניות.">' + esc(m && m.description || '') + '</textarea>' +
+      (kind === 'shabbat' ? '<span class="flabel">שמות הסעודות</span><p class="hint">סעודה עם שם ריק לא תופיע בתפריט.</p>' + [0, 1, 2].map(function (i) {
+        return '<label class="sr" for="mMeal' + i + '">סעודה ' + (i + 1) + '</label><input id="mMeal' + i + '" maxlength="40" value="' + esc(names[i]) + '" placeholder="סעודה ' + (i + 1) + ' (כבויה)">';
+      }).join('') : '') +
+      '<div class="atool"><button type="submit" class="btn-sm primary"' + (state.busy ? ' disabled' : '') + '>' + (isNew ? 'יצירת התפריט' : 'שמירה') + '</button>' + (state.saved ? '<span class="saved">' + esc(state.saved) + '</span>' : '') + '</div></form>';
+    if (isNew) return h + '<p class="info">אחרי היצירה בוחרים קטגוריות ותוספות.</p>';
+    var meals = kind === 'shabbat' ? [1, 2, 3].filter(function (n) { return names[n - 1].trim(); }) : [0];
+    meals.forEach(function (meal) {
+      var list = secsOf(m, meal), used = list.map(function (x) { return x.category_id; }), free = cats.filter(function (c) { return used.indexOf(c.id) < 0; });
+      h += '<section class="aform msecs"><h2>' + (meal ? esc(names[meal - 1]) : 'קטגוריות בתפריט') + '</h2>' +
+        (list.length ? '<div class="mstable" role="table" aria-label="קטגוריות' + (meal ? ' ב' + esc(names[meal - 1]) : '') + '"><div class="msr hd" role="row"><span role="columnheader">קטגוריה</span><span role="columnheader">כמה כלולות</span><span role="columnheader">חלוקת מנות</span><span role="columnheader"><span class="sr">פעולות</span></span></div>' +
+          list.map(function (x) {
+            var c = catOf(x.category_id);
+            return '<div class="msr" role="row"><span role="cell"><b>' + esc(c ? c.name : '—') + '</b></span>' +
+              '<span role="cell"><input id="si_' + x.id + '" data-sinc="' + x.id + '" type="number" inputmode="numeric" min="0" max="50" value="' + x.included + '" aria-label="כמה כלולות: ' + esc(c ? c.name : '') + '"></span>' +
+              '<span role="cell"><label class="chk"><input type="checkbox" data-ssplit="' + x.id + '"' + (x.split ? ' checked' : '') + '> <span>הלקוח מחלק סועדים</span></label></span>' +
+              '<span role="cell"><button type="button" class="mini danger" data-sdel="' + x.id + '" aria-label="הסרה: ' + esc(c ? c.name : '') + '">הסרה</button></span></div>';
+          }).join('') + '</div>' : '<p class="hint">עדיין אין קטגוריות' + (meal ? ' בסעודה הזו' : '') + '.</p>') +
+        (free.length ? '<form class="cadd" data-saddform="' + meal + '"><label for="sCat' + meal + '">הוספת קטגוריה</label><select id="sCat' + meal + '">' + free.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</select>' +
+          '<label for="sInc' + meal + '" class="sr">כמה כלולות</label><input id="sInc' + meal + '" type="number" inputmode="numeric" min="0" max="50" value="2" aria-label="כמה כלולות">' +
+          '<label class="chk"><input type="checkbox" id="sSplit' + meal + '"> <span>חלוקת מנות</span></label><button type="submit" class="btn-sm primary">הוספה</button></form>' : '') +
+        '</section>';
+    });
+    h += '<p class="hint">"חלוקת מנות" מתאימה לראשונות ולעיקריות: הלקוח כותב כמה מנות מכל סוג, לפי מספר הסועדים.</p>';
+    var ex = extrasOf(m);
+    h += '<section class="aform"><h2>תוספות בתשלום</h2><p class="hint">תוספת לכל סועד (כלים, מלצרים), או שדרוג של מנה מסוימת — מחושב לפי מספר המנות שהלקוח בחר ממנה.</p>' +
+      (ex.length ? '<ul class="oitems">' + ex.map(function (x) {
+        return '<li><span>' + esc(x.name) + (x.item_id ? ' <small>· שדרוג: ' + esc(itemName(x.item_id)) + '</small>' : '') + '</span><small>' + money(x.price_per_guest) + (x.item_id ? ' למנה' : ' לסועד') + '</small>' +
+          '<button type="button" class="mini danger" data-xdel="' + x.id + '" aria-label="מחיקה: ' + esc(x.name) + '">מחיקה</button></li>';
+      }).join('') + '</ul>' : '') +
+      '<form class="cadd" id="extraForm"><label for="xName">תוספת חדשה</label><input id="xName" maxlength="60" placeholder="למשל: מלצרים">' +
+      '<label for="xPrice" class="sr">מחיר (₪)</label><input id="xPrice" inputmode="decimal" dir="ltr" placeholder="₪" aria-label="מחיר בשקלים">' +
+      '<label for="xItem" class="sr">על מה</label><select id="xItem"><option value="">לכל סועד</option>' + items.map(function (i) { return '<option value="' + i.id + '">שדרוג: ' + esc(i.name) + '</option>'; }).join('') + '</select>' +
+      '<button type="submit" class="btn-sm primary">הוספה</button></form></section>';
+    return h;
+  }
+  function menuErr(e) { state.busy = false; var m = (e && (e.message || e.details)) || ''; state.err = /duplicate|unique/.test(m) ? 'הקטגוריה כבר בתפריט.' : 'השמירה לא הצליחה. נסו שוב.'; render(); }
+  function saveMenu() {
+    var name = $('mName').value.trim(), price = num($('mPrice').value), min = num($('mMin').value), m = menuOf(state.menuEdit);
+    if (name.length < 2) { state.err = 'שם התפריט: לפחות 2 תווים'; return render(); }
+    if ($('mPrice').value.trim() && price == null) { state.err = 'מחיר לסועד: מספר בלבד'; return render(); }
+    if ($('mMin').value.trim() && (min == null || min < 1 || Math.round(min) !== min)) { state.err = 'מינימום סועדים: מספר שלם'; return render(); }
+    var row = { name: name, price_per_guest: price, min_guests: min, description: $('mDesc').value.trim() || null, updated_at: new Date().toISOString() };
+    var kind = m ? m.kind : state.menuNewKind;
+    if (kind === 'shabbat') row.meal_names = [0, 1, 2].map(function (i) { return $('mMeal' + i).value.trim(); });
+    state.err = ''; state.busy = true;
+    var q = m ? sb.from('bizcat_menus').update(row).eq('id', m.id).select('*').single()
+      : sb.from('bizcat_menus').insert(Object.assign(row, { catalog_id: C.id, kind: kind, sort_order: nextOrder(menus) })).select('*').single();
+    q.then(function (r) {
+      var saved = ok(r); menus = menus.filter(function (x) { return x.id !== saved.id; }).concat([saved]).sort(bySort);
+      state.busy = false; state.menuEdit = saved.id; state.menuEditNew = false; state.saved = 'נשמר ✓'; render();
+    }).catch(menuErr);
+  }
+  function addSection(meal) {
+    var m = menuOf(state.menuEdit), cid = $('sCat' + meal).value, inc = num($('sInc' + meal).value);
+    if (inc == null || inc < 0 || inc > 50 || Math.round(inc) !== inc) { state.err = 'כמה כלולות: מספר שלם בין 0 ל-50'; return render(); }
+    sb.from('bizcat_menu_sections').insert({ catalog_id: C.id, menu_id: m.id, meal: meal, category_id: cid, included: inc, split: $('sSplit' + meal).checked, sort_order: nextOrder(secsOf(m, meal)) }).select('*').single()
+      .then(function (r) { msecs.push(ok(r)); state.err = ''; render(); var s = $('sCat' + meal); if (s) s.focus(); }).catch(menuErr);
+  }
+  function updSection(id, patch) {
+    sb.from('bizcat_menu_sections').update(patch).eq('id', id).then(function (r) { ok(r); msecs.forEach(function (x) { if (x.id === id) Object.assign(x, patch); }); toast('נשמר'); }).catch(menuErr);
+  }
+  function addExtra() {
+    var m = menuOf(state.menuEdit), name = $('xName').value.trim(), price = num($('xPrice').value), item = $('xItem').value || null;
+    if (name.length < 2) { state.err = 'שם התוספת: לפחות 2 תווים'; return render(); }
+    if (price == null) { state.err = 'מחיר התוספת: מספר בלבד'; return render(); }
+    sb.from('bizcat_menu_extras').insert({ catalog_id: C.id, menu_id: m.id, name: name, price_per_guest: price, item_id: item, sort_order: nextOrder(extrasOf(m)) }).select('*').single()
+      .then(function (r) { mextras.push(ok(r)); state.err = ''; render(); $('xName').focus(); }).catch(menuErr);
+  }
+  function menuClick(d) {
+    if (d.mnew) { state.menuEdit = null; state.menuNewKind = d.mnew; state.menuEditNew = true; state.err = ''; state.saved = ''; render(); $('mName').focus(); return true; }
+    if (d.medit) { state.menuEdit = d.medit; state.menuEditNew = false; state.err = ''; state.saved = ''; render(); window.scrollTo(0, 0); return true; }
+    if (d.mback) { state.menuEdit = null; state.menuEditNew = false; state.err = ''; state.saved = ''; render(); return true; }
+    if (d.mhide) { var mh = menuOf(d.mhide); sb.from('bizcat_menus').update({ is_hidden: !mh.is_hidden }).eq('id', mh.id).then(function (r) { ok(r); mh.is_hidden = !mh.is_hidden; render(); }).catch(menuErr); return true; }
+    if (d.mdel) { arm('menu:' + d.mdel, function () { sb.from('bizcat_menus').delete().eq('id', d.mdel).then(function (r) { ok(r); menus = menus.filter(function (x) { return x.id !== d.mdel; }); msecs = msecs.filter(function (x) { return x.menu_id !== d.mdel; }); mextras = mextras.filter(function (x) { return x.menu_id !== d.mdel; }); state.arm = null; render(); toast('התפריט נמחק'); }).catch(menuErr); }); return true; }
+    if (d.sdel) { sb.from('bizcat_menu_sections').delete().eq('id', d.sdel).then(function (r) { ok(r); msecs = msecs.filter(function (x) { return x.id !== d.sdel; }); render(); }).catch(menuErr); return true; }
+    if (d.xdel) { sb.from('bizcat_menu_extras').delete().eq('id', d.xdel).then(function (r) { ok(r); mextras = mextras.filter(function (x) { return x.id !== d.xdel; }); render(); }).catch(menuErr); return true; }
+    return false;
+  }
+
+  /* ── הזמנה לפי תפריט: מה הלקוח בחר, חריגות וחלוקה ── */
+  function orderMenuHtml(o) {
+    var m = o.menu; if (!m) return '';
+    var lastMeal = -1, h = '<h3>תפריט: ' + esc(m.name) + (m.price_per_guest != null ? ' · ' + money(m.price_per_guest) + ' לסועד' : '') + '</h3>';
+    if (m.min_guests && o.guests < m.min_guests) h += '<p class="owarn">⚠ ' + o.guests + ' סועדים — פחות מהמינימום (' + m.min_guests + ')</p>';
+    (m.sections || []).forEach(function (s) {
+      if (!s.chosen || !s.chosen.length) return;
+      if (s.meal && s.meal !== lastMeal) { lastMeal = s.meal; h += '<h4 class="omeal">' + esc(s.meal_name || '') + '</h4>'; }
+      h += '<div class="osec"><b>' + esc(s.category) + '</b> <small>' + s.chosen.length + (s.included ? ' מתוך ' + s.included : '') + '</small>' +
+        (s.over ? ' <span class="owarn">⚠ ' + s.over + ' מעבר למכסה</span>' : '') +
+        (s.split && s.split_total !== o.guests ? ' <span class="owarn">⚠ חולקו ' + s.split_total + ' מתוך ' + o.guests + '</span>' : '') +
+        '<ul class="oitems">' + s.chosen.map(function (i) { return '<li><span>' + esc(i.name) + '</span>' + (s.split ? '<small>' + (i.portions || 0) + ' מנות</small>' : '') + '</li>'; }).join('') + '</ul></div>';
+    });
+    if (m.extras && m.extras.length) h += '<p class="osmall">תוספות: ' + m.extras.map(function (x) { return esc(x.name) + ' (' + money(x.price) + ' לסועד)'; }).join(', ') + '</p>';
+    if (m.upgrades && m.upgrades.length) h += '<p class="osmall">שדרוגים: ' + m.upgrades.map(function (x) { return esc(x.name) + ' – ' + x.qty + ' × ' + money(x.price); }).join(', ') + '</p>';
+    if (m.estimate) h += '<p class="osmall">סה"כ משוער שהלקוח ראה: <b>' + money(m.estimate) + '</b></p>';
+    return h;
   }
 
   /* ── לשונית הזמנות (קייטרינג, event_form): הזמנות של לקוחות מחוברים עם טלפון מאומת ──
@@ -231,14 +371,14 @@
       '<div class="oacts"><a class="btn-sm" href="tel:' + esc(ph) + '" dir="ltr">' + esc(ph) + '</a><a class="btn-sm wa" href="https://wa.me/' + esc(waPhone(ph)) + '" target="_blank" rel="noopener">וואטסאפ</a></div>' +
       '<dl class="odl"><dt>תאריך</dt><dd>' + dmy(o.event_date) + ', יום ' + dayName(o.event_date) + (o.event_time ? ', ' + esc(o.event_time) : '') + '</dd>' +
       (o.event_type ? '<dt>סוג האירוע</dt><dd>' + esc(o.event_type) + '</dd>' : '') +
-      '<dt>מנות שהלקוח ביקש</dt><dd>' + o.guests + '</dd><dt>' + esc(o.delivery) + '</dt><dd>' + esc(o.address || '—') + '</dd>' +
+      '<dt>' + (o.menu ? 'סועדים' : 'מנות שהלקוח ביקש') + '</dt><dd>' + o.guests + '</dd><dt>' + esc(o.delivery) + '</dt><dd>' + esc(o.address || '—') + '</dd>' +
       '<dt>נשלחה</dt><dd>' + new Date(o.created_at).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</dd></dl>' +
-      '<h3>המנות שנבחרו</h3><ul class="oitems">' + (o.items || []).map(function (i) { return '<li><span>' + esc(i.name) + '</span><small>' + (i.price == null ? 'לפי פנייה' : 'בסיס ' + money(i.price)) + '</small></li>'; }).join('') + '</ul>' +
+      (o.menu ? orderMenuHtml(o) : '<h3>המנות שנבחרו</h3><ul class="oitems">' + (o.items || []).map(function (i) { return '<li><span>' + esc(i.name) + '</span><small>' + (i.price == null ? 'לפי פנייה' : 'בסיס ' + money(i.price)) + '</small></li>'; }).join('') + '</ul>' ) +
       (o.customer_notes ? '<h3>הערות הלקוח</h3><p class="onote">' + esc(o.customer_notes) + '</p>' : '') + '</section>' +
       '<section class="aform"><h2>טיפול ותשלום</h2>' +
       '<label for="oSt">מצב</label><select id="oSt">' + Object.keys(ST).map(function (k) { return '<option value="' + k + '"' + (d.status === k ? ' selected' : '') + '>' + ST[k] + '</option>'; }).join('') + '</select>' +
-      '<div class="orow2"><div><label for="oPrice">מחיר למנה (₪)</label><input id="oPrice" inputmode="decimal" dir="ltr" value="' + esc(d.price_per_portion == null ? '' : d.price_per_portion) + '"></div>' +
-      '<div><label for="oPort">מספר מנות</label><input id="oPort" inputmode="numeric" dir="ltr" value="' + esc(d.portions == null ? '' : d.portions) + '"></div></div>' +
+      '<div class="orow2"><div><label for="oPrice">' + (o.menu ? 'מחיר לסועד' : 'מחיר למנה') + ' (₪)</label><input id="oPrice" inputmode="decimal" dir="ltr" value="' + esc(d.price_per_portion == null ? '' : d.price_per_portion) + '"></div>' +
+      '<div><label for="oPort">' + (o.menu ? 'מספר סועדים' : 'מספר מנות') + '</label><input id="oPort" inputmode="numeric" dir="ltr" value="' + esc(d.portions == null ? '' : d.portions) + '"></div></div>' +
       '<span class="flabel">תוספות מיוחדות</span><div class="oextras">' + d.extras.map(function (x, i) {
         return '<div class="oex"><input data-exl="' + i + '" maxlength="60" placeholder="למשל: מלצרים" value="' + esc(x.label || '') + '"><input data-exa="' + i + '" inputmode="decimal" dir="ltr" placeholder="₪" value="' + esc(x.amount == null ? '' : x.amount) + '"><button type="button" class="btn-sm danger" data-exdel="' + i + '" aria-label="הסרת תוספת">×</button></div>';
       }).join('') + '</div>' + (d.extras.length < 20 ? '<button type="button" class="btn-sm" data-exadd="1">+ תוספת</button>' : '') +
@@ -484,21 +624,15 @@
             '<label class="sr" for="catName">שם הקטגוריה</label><input id="catName" maxlength="40" value="' + esc(c.name) + '">' +
             '<span class="cacts"><button type="submit" class="mini">שמירה</button><button type="button" class="mini" data-catcancel="1">ביטול</button></span></form>';
         }
-        var mn = c.menu === 'shabbat' ? 'shabbat' : 'event';
-        return '<div class="crow"><span class="cdot" style="background:' + TINTS[n % TINTS.length] + '"></span><span class="cn">' + esc(c.name) +
-          (MENUS_ON() ? ' <span class="mtag' + (mn === 'shabbat' ? ' sh' : '') + '">' + MENU_NAME[mn] + '</span>' : '') + '</span>' +
+        return '<div class="crow"><span class="cdot" style="background:' + TINTS[n % TINTS.length] + '"></span><span class="cn">' + esc(c.name) + '</span>' +
           '<span class="cc">' + (cnt === 1 ? 'פריט אחד' : cnt + ' פריטים') + '</span><span class="cacts">' +
           '<button type="button" class="mini" data-catup="' + c.id + '" aria-label="הזזה למעלה: ' + esc(c.name) + '"' + (n === 0 ? ' disabled' : '') + '>▲</button>' +
           '<button type="button" class="mini" data-catdown="' + c.id + '" aria-label="הזזה למטה: ' + esc(c.name) + '"' + (n === cats.length - 1 ? ' disabled' : '') + '>▼</button>' +
           '<button type="button" class="mini" data-catedit="' + c.id + '">שינוי שם</button>' +
-          (MENUS_ON() ? '<button type="button" class="mini" data-catmenu="' + c.id + '">העברה לתפריט ' + MENU_NAME[mn === 'shabbat' ? 'event' : 'shabbat'] + '</button>' : '') +
           (cnt === 0 ? '<button type="button" class="mini danger" data-catdel="' + c.id + '">' + (state.arm === 'cat:' + c.id ? 'למחוק?' : 'מחיקה') + '</button>' : '') +
           '</span></div>';
       }).join('') || '<p class="aempty">עדיין אין קטגוריות.</p>') + '</div>' +
-      '<form class="cadd" id="catForm"><label for="newCat">קטגוריה חדשה</label><input id="newCat" maxlength="40" placeholder="' + (MENUS_ON() ? 'למשל: סלטים לשבת' : 'למשל: עמדות צילום') + '" autocomplete="off">' +
-      (MENUS_ON() ? '<label class="sr" for="newCatMenu">תפריט</label><select id="newCatMenu"><option value="event">תפריט אירועים</option><option value="shabbat">תפריט שבת</option></select>' : '') +
-      '<button class="btn-sm primary" type="submit">הוספה</button></form>' +
-      (MENUS_ON() ? '<p class="hint">לכל קטגוריה בוחרים תפריט: אירועים או שבת. כשיש קטגוריות בשני התפריטים, בעמוד מופיעים שני כפתורים — "תפריט אירועים" ו"תפריט שבת".</p>' : '') +
+      '<form class="cadd" id="catForm"><label for="newCat">קטגוריה חדשה</label><input id="newCat" maxlength="40" placeholder="למשל: עמדות צילום" autocomplete="off"><button class="btn-sm primary" type="submit">הוספה</button></form>' +
       '<p class="hint">סדר הקטגוריות כאן הוא הסדר שבו הן מופיעות בעמוד. קטגוריה אפשר למחוק רק כשאין בה פריטים.</p>';
   }
   function catNameError(name, exceptId) {
@@ -509,9 +643,7 @@
   function addCat() {
     var name = $('newCat').value.trim(); state.err = catNameError(name, null);
     if (state.err) return render();
-    var ins = { catalog_id: C.id, name: name, sort_order: nextOrder(cats) };
-    if (MENUS_ON() && $('newCatMenu') && $('newCatMenu').value === 'shabbat') ins.menu = 'shabbat';
-    sb.from('bizcat_categories').insert(ins).select().single().then(function (r) { cats.push(ok(r)); render(); $('newCat').focus(); }).catch(fail);
+    sb.from('bizcat_categories').insert({ catalog_id: C.id, name: name, sort_order: nextOrder(cats) }).select().single().then(function (r) { cats.push(ok(r)); render(); $('newCat').focus(); }).catch(fail);
   }
   function renameCat() {
     var id = state.catEdit, name = $('catName').value.trim(); state.err = catNameError(name, id);
@@ -634,19 +766,22 @@
     if (PROPS() && state.tab === 'cats') state.tab = 'items';
     var tabTeam = document.querySelector('.atabs [data-tab="team"]'); tabTeam.hidden = !PROPS(); if (!PROPS() && state.tab === 'team') state.tab = 'items';
     var tabOrd = document.querySelector('.atabs [data-tab="orders"]'); tabOrd.hidden = !ORD(); if (!ORD() && state.tab === 'orders') state.tab = 'items';
+    var tabMenus = document.querySelector('.atabs [data-tab="menus"]'); tabMenus.hidden = !MENUS_ON(); if (!MENUS_ON() && state.tab === 'menus') state.tab = 'items';
+    if (MENUS_ON()) $('tMenus').textContent = '(' + menus.length + ')';
     $('tOrd').textContent = newOrders() ? '(' + newOrders() + ' חדשות)' : '(' + orders.length + ')';
     $('tTeam').textContent = '(' + team.length + ')';
     $('tItems').textContent = '(' + (PROPS() ? props.sale.length + props.rent.length : items.length) + ')'; $('tCats').textContent = '(' + cats.length + ')';
-    $('abody').innerHTML = state.tab === 'items' ? (PROPS() ? viewProps() : viewItems()) : state.tab === 'cats' ? viewCats() : state.tab === 'team' ? viewTeam() : state.tab === 'orders' ? viewOrders() : viewSettings();
+    $('abody').innerHTML = state.tab === 'items' ? (PROPS() ? viewProps() : viewItems()) : state.tab === 'cats' ? viewCats() : state.tab === 'team' ? viewTeam() : state.tab === 'orders' ? viewOrders() : state.tab === 'menus' ? viewMenus() : viewSettings();
     if (keep && $(keep) && $(keep).type !== 'file') { $(keep).focus(); try { if (pos != null) $(keep).setSelectionRange(pos, pos); } catch (e) {} }
   }
   function arm(key, fn) { if (state.arm !== key) { state.arm = key; render(); } else fn(); }
 
   document.addEventListener('click', function (e) {
     if (!C) return;
-    var t = e.target.closest('[data-tab],[data-catmenu],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
+    var t = e.target.closest('[data-mnew],[data-medit],[data-mback],[data-mhide],[data-mdel],[data-sdel],[data-xdel],[data-tab],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
     if (!t || t.disabled) return;
     var d = t.dataset;
+    if (state.tab === 'menus' && menuClick(d)) return;
     if (d.reload) { state.err = ''; loadProps().then(function () { render(); toast('הרשימה עודכנה'); }).catch(fail); return; }
     if (d.joincopy) { try { navigator.clipboard.writeText(joinUrl()).then(function () { t.textContent = 'הועתק ✓'; }, function () { $('jLink').select(); }); } catch (err) { $('jLink').select(); } return; }
     if (d.joinrotate) { arm('rotate', rotateJoin); return; }
@@ -658,7 +793,7 @@
     if (d.ordsave) { saveOrder(); return; }
     if (d.exadd) { state.ordDraft.extras.push({ label: '', amount: '' }); render(); var l = document.querySelectorAll('[data-exl]'); if (l.length) l[l.length - 1].focus(); return; }
     if (d.exdel) { state.ordDraft.extras.splice(+d.exdel, 1); render(); return; }
-    if (d.tab) { state.ord = null; state.ordDraft = null; state.tab = d.tab; state.edit = null; state.err = ''; state.saved = ''; state.arm = null; state.catEdit = null; state.up = ''; render(); }
+    if (d.tab) { state.menuEdit = null; state.menuEditNew = false; state.ord = null; state.ordDraft = null; state.tab = d.tab; state.edit = null; state.err = ''; state.saved = ''; state.arm = null; state.catEdit = null; state.up = ''; render(); }
     else if (d.new && items.length >= lim().items) { state.err = 'המסלול הבסיסי כולל עד ' + lim().items + ' פריטים. ' + UPSELL; render(); }
     else if (d.new) { state.edit = 'new'; state.err = ''; state.up = ''; render(); $('fName').focus(); window.scrollTo(0, 0); }
     else if (d.edit) { state.edit = d.edit; state.err = ''; state.arm = null; state.up = ''; render(); window.scrollTo(0, 0); }
@@ -671,10 +806,6 @@
     else if (d.imgfirst) makeFirst(d.imgfirst);
     else if (d.catup) moveCat(d.catup, -1);
     else if (d.catdown) moveCat(d.catdown, 1);
-    else if (d.catmenu) {
-      var cm = catOf(d.catmenu), to = cm.menu === 'shabbat' ? 'event' : 'shabbat';
-      sb.from('bizcat_categories').update({ menu: to }).eq('id', cm.id).then(function (r) { ok(r); cm.menu = to; render(); var b = document.querySelector('[data-catmenu="' + cm.id + '"]'); if (b) b.focus(); }).catch(fail);
-    }
     else if (d.catedit) { state.catEdit = d.catedit; state.err = ''; render(); $('catName').focus(); }
     else if (d.catcancel) { state.catEdit = null; state.err = ''; render(); }
     else if (d.catdel) arm('cat:' + d.catdel, function () { deleteCat(d.catdel); });
@@ -695,11 +826,17 @@
     if (id === 'itemForm') { e.preventDefault(); if (!state.busy) saveItem(); }
     else if (id === 'catForm') { e.preventDefault(); addCat(); }
     else if (id === 'catRename') { e.preventDefault(); renameCat(); }
+    else if (id === 'menuForm') { e.preventDefault(); if (!state.busy) saveMenu(); }
+    else if (e.target.dataset.saddform != null) { e.preventDefault(); addSection(+e.target.dataset.saddform); }
+    else if (id === 'extraForm') { e.preventDefault(); addExtra(); }
     else if (id === 'setForm') { e.preventDefault(); if (!state.busy) saveSettings(); }
   });
   document.addEventListener('input', function (e) { if (!C) return; if (state.tab === 'orders' && ordInput(e)) return; if (e.target.id === 'aq') { state.q = e.target.value; render(); } });
   document.addEventListener('change', function (e) {
     if (!C) return;
+    var md = e.target.dataset || {};
+    if (md.sinc) { var v = num(e.target.value); if (v == null || v > 50 || Math.round(v) !== v) { toast('כמה כלולות: מספר שלם בין 0 ל-50'); return; } updSection(md.sinc, { included: v }); return; }
+    if (md.ssplit) { updSection(md.ssplit, { split: e.target.checked }); return; }
     if (e.target.id === 'acat') { state.cat = e.target.value; render(); }
     else if (e.target.id === 'fImgs' && e.target.files.length) addImages(e.target.files);
     else if (e.target.id === 'sLogo' && e.target.files.length) uploadLogo(e.target.files[0]);
