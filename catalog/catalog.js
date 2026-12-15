@@ -143,7 +143,7 @@
     clearTimeout(liveT); l.textContent = '';
     liveT = setTimeout(function () { l.textContent = msg; }, 60);
   }
-  var FOCUS_KEYS = ['data-add', 'data-cat', 'data-open', 'data-remove', 'data-img', 'data-pimg', 'data-popen', 'data-ptab', 'data-pf', 'data-pclear', 'data-pagent'];
+  var FOCUS_KEYS = ['data-mtog', 'data-mpick', 'data-add', 'data-cat', 'data-open', 'data-remove', 'data-img', 'data-pimg', 'data-popen', 'data-ptab', 'data-pf', 'data-pclear', 'data-pagent'];
   /* מריץ fn (שמצייר מחדש חלק מהעמוד) ומחזיר את הפוקוס לאותו כפתור בציור החדש. fallback: אלמנט לפוקוס אם הכפתור נעלם */
   function keepFocus(fn, fallback) {
     var a = document.activeElement, sel = null;
@@ -210,6 +210,7 @@
     $('preview').hidden = C.is_published !== false;
     /* פס הדגמה: רק בקטלוג ההדגמה, עם מעבר בין שני המסלולים */
     if (C.is_demo || C.slug === 'demo') { $('demoBar').hidden = false; $('demoBar').innerHTML = 'זו <b>הדגמה</b> של קטלוג בשכונה. העסק והפריטים לדוגמה בלבד.' +
+      (C.event_form ? ' מסלול: <b>' + (C.orders_managed ? 'עם ניהול הזמנות' : 'וואטסאפ') + '</b>.' : '') +
       (C.kind === 'properties' ? '' : '<a href="/catalog/manage/?demo=' + encodeURIComponent(C.slug) + '">לראות את מסך הניהול ←</a>'); }
     /* פתיחה כהה וממורכזת: בפלטת קרם־זהב, או כשהעסק העלה תמונת פתיחה */
     var hero = document.querySelector('.banner'), img = C.hero_image_url || '';
@@ -299,7 +300,7 @@
   /* ── טופס פרטי אירוע (קייטרינג, bizcat_catalogs.event_form): ממלאים לפני השליחה, וכל הפרטים נכנסים להודעת הוואטסאפ.
      שום דבר לא נשמר אצלנו; הטיוטה נשמרת רק בדפדפן של הלקוח, כדי שלא יאבד מה שמילא. ── */
   var EV_KEY = 'bizcat_event_' + (location.pathname.split('/')[2] || '');
-  var EV_TYPES = ['שבת חתן', 'ברית', 'בר מצווה / בת מצווה', 'שבע ברכות', 'אירוע משפחתי', 'אירוע עסקי', 'אחר'];
+  var EV_TYPES = ['אוכל לשבת', 'שבת חתן', 'ברית', 'בר מצווה / בת מצווה', 'שבע ברכות', 'אירוע משפחתי', 'אירוע עסקי', 'אחר'];
   function evLoad() { try { return JSON.parse(localStorage.getItem(EV_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function evSave(v) { try { localStorage.setItem(EV_KEY, JSON.stringify(v)); } catch (e) {} }
   function ymdLocal(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -312,7 +313,7 @@
       '<label>שם <input name="name" maxlength="40" autocomplete="name"></label>' +
       '<label>סוג האירוע <select name="type"><option value="">בחירה</option>' + EV_TYPES.map(function (t) { return '<option>' + t + '</option>'; }).join('') + '</select></label>' +
       '<div class="erow"><label>תאריך * <input type="date" name="date" required></label><label>שעה <input type="time" name="time"></label></div>' +
-      '<label>מספר מנות * <input type="number" name="guests" inputmode="numeric" min="1" max="5000" step="1" required></label>' +
+      '<label><span id="evGL">מספר מנות</span> * <input type="number" name="guests" inputmode="numeric" min="1" max="5000" step="1" required></label>' +
       '<fieldset><legend>משלוח או איסוף</legend><label class="ck"><input type="radio" name="how" value="משלוח" checked> משלוח</label><label class="ck"><input type="radio" name="how" value="איסוף עצמי"> איסוף עצמי</label></fieldset>' +
       '<label id="evAddrL">כתובת למשלוח * <input name="addr" maxlength="120" autocomplete="street-address"></label>' +
       '<label>הערות <textarea name="notes" rows="3" maxlength="500" placeholder="למשל: כשרות, מנות צמחוניות, אלרגיות"></textarea></label>' +
@@ -325,7 +326,7 @@
     function how() { return f.querySelector('[name=how]:checked').value; }
     function syncHow() { $('evAddrL').hidden = how() !== 'משלוח'; }
     f.addEventListener('change', syncHow);
-    f.addEventListener('input', function () { evSave(read()); clearErr(); });
+    f.addEventListener('input', function (e) { evSave(read()); clearErr(); if (MENU && e.target.name === 'guests') MENU.setGuests(e.target.value); });
     /* שגיאה בטופס: הודעה מוקראת, השדה מסומן כשגוי ומקושר להודעה, והפוקוס עובר אליו */
     function clearErr() { $('evErr').hidden = true; [].forEach.call(f.querySelectorAll('[aria-invalid]'), function (x) { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); }); }
     function showErr(msg, field) {
@@ -351,8 +352,10 @@
       if (f.date.value && f.date.value < today) f.date.value = '';
       syncHow(); clearErr();
       var a = document.activeElement; evOpener = a && a !== document.body ? a : null;
-      var n = pickedItems().length;
+      var n = MENU ? MENU.count() : pickedItems().length;
       $('evSum').textContent = (n === 1 ? 'מנה אחת נבחרה' : n + ' מנות נבחרו') + '. עוד כמה פרטים על האירוע, ונשלח את ההזמנה לעסק.';
+      $('evGL').textContent = MENU ? 'מספר סועדים' : 'מספר מנות';
+      if (MENU) { if (MENU.guests()) f.guests.value = MENU.guests(); if (MENU.isShabbat() && !f.type.value) f.type.value = 'אוכל לשבת'; }
       paintLogin(false); checkVerified();
       sh.hidden = false; document.body.style.overflow = 'hidden';
       setTimeout(function () { f.name.focus(); }, 30);
@@ -366,6 +369,11 @@
     /* ── התחברות מתוך הטופס: כפתור, ובלחיצה הסבר מה כוללת ההתחברות. auth.js נטען רק כשצריך ── */
     var evVerified = null;   // null = לא ידוע (מניחים שכן; השרת בודק בכל מקרה)
     function paintLogin(infoOpen) {
+      if (!C.orders_managed) {   // מסלול וואטסאפ: אין שמירה אצל העסק ולכן אין התחברות
+        $('evLogin').hidden = true;
+        $('evMode').textContent = 'ההזמנה נשלחת לעסק בוואטסאפ, והעסק יחזור אליכם לאישור ולמחיר.';
+        return;
+      }
       var tok = sessionToken(), box = $('evLogin'), st = !tok ? 'out' : evVerified === false ? 'phone' : 'in';
       box.hidden = false; box.className = 'elog ' + st;
       if (st === 'out') {
@@ -391,6 +399,7 @@
     }
     function tokenUid(tok) { try { return JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || null; } catch (e) { return null; } }
     function checkVerified() {
+      if (!C.orders_managed) return;
       var tok = sessionToken(), uid = tok && tokenUid(tok);
       if (!uid || evVerified === true) return;
       fetch(SB_URL + '/rest/v1/userdata?select=is_verified,owner_phone&user_id=eq.' + encodeURIComponent(uid), { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + tok } })
@@ -439,7 +448,7 @@
       try { mine = sessionStorage.getItem(EV_LOGIN) === '1'; if (u) sessionStorage.removeItem(EV_LOGIN); } catch (er) {}
       evVerified = null;
       if (!u) { if (!sh.hidden) paintLogin(false); return; }
-      if (mine && sh.hidden && pickedItems().length) openForm();
+      if (mine && sh.hidden && (MENU ? MENU.count() : pickedItems().length)) openForm();
       if (!sh.hidden) { paintLogin(false); if (mine) verify(); else checkVerified(); }
     });
     // חזרה מ-Google/Apple: auth.js מחליף את הקוד בסשן ושולח shchuna:auth
@@ -449,7 +458,7 @@
       var v = read(), err = '', fld = '', today = ymdLocal(new Date()), g = Number(v.guests);
       if (!v.date) { err = 'נא לבחור תאריך לאירוע'; fld = 'date'; }
       else if (v.date < today) { err = 'התאריך כבר עבר'; fld = 'date'; }
-      else if (!(g >= 1 && g <= 5000 && Math.round(g) === g)) { err = 'נא לכתוב מספר מנות'; fld = 'guests'; }
+      else if (!(g >= 1 && g <= 5000 && Math.round(g) === g)) { err = MENU ? 'נא לכתוב מספר סועדים' : 'נא לכתוב מספר מנות'; fld = 'guests'; }
       else if (v.how === 'משלוח' && v.addr.length < 3) { err = 'נא לכתוב כתובת למשלוח'; fld = 'addr'; }
       if (err) { showErr(err, fld); return; }
       var d = v.date.split('-'), picked = pickedItems();
@@ -458,8 +467,8 @@
         return 'שלום, הגעתי מהקטלוג שלכם ב"שכונה" ואשמח להזמין.' + (no ? ' (הזמנה #' + no + ')' : '') + '\n\n' +
           '*פרטי האירוע*\n' + (v.name ? 'שם: ' + v.name + '\n' : '') + (v.type ? 'סוג האירוע: ' + v.type + '\n' : '') +
           'תאריך: ' + d[2] + '.' + d[1] + '.' + d[0] + (v.time ? ', ' + v.time : '') + '\n' +
-          'מספר מנות: ' + g + '\n' + v.how + (v.how === 'משלוח' ? ': ' + v.addr : '') + '\n' + (v.notes ? 'הערות: ' + v.notes + '\n' : '') +
-          '\n*המנות*\n' + picked.map(function (i, n) { return (n + 1) + '. ' + i.name + (i.price == null ? '' : ' (מחיר בסיס ' + fmt(i.eff) + U + ')'); }).join('\n');
+          (MENU ? 'מספר סועדים: ' : 'מספר מנות: ') + g + '\n' + v.how + (v.how === 'משלוח' ? ': ' + v.addr : '') + '\n' + (v.notes ? 'הערות: ' + v.notes + '\n' : '') +
+          (MENU ? '\n' + MENU.message() : '\n*המנות*\n' + picked.map(function (i, n) { return (n + 1) + '. ' + i.name + (i.price == null ? '' : ' (מחיר בסיס ' + fmt(i.eff) + U + ')'); }).join('\n'));
       };
       evSave(v);
       /* החלון לוואטסאפ נפתח עכשיו, בתוך הלחיצה (אחרת חוסם החלונות עוצר אותו), והכתובת נקבעת אחרי השמירה */
@@ -468,19 +477,19 @@
         var url = waUrl(build(no));
         if (w) w.location.href = url; else location.href = url;
         close();
-        if (no) { state.picked = []; savePicks(); renderGrid(); renderBar(); }
+        if (no && !MENU) { state.picked = []; savePicks(); renderGrid(); renderBar(); }
       };
-      var tok = sessionToken();
+      var tok = C.orders_managed ? sessionToken() : null;
       if (!tok) return go(null);
       var btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'שולחים…';
       fetch(SB_URL + '/rest/v1/rpc/bizcat_place_order', {
         method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_slug: C.slug, p_order: { items: picked.map(function (i) { return i.id; }), name: v.name, type: v.type, date: v.date, time: v.time, guests: g, how: v.how, addr: v.addr, notes: v.notes } })
+        body: JSON.stringify({ p_slug: C.slug, p_order: { menu: MENU ? MENU.payload() : undefined, items: MENU ? [] : picked.map(function (i) { return i.id; }), name: v.name, type: v.type, date: v.date, time: v.time, guests: g, how: v.how, addr: v.addr, notes: v.notes } })
       }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (x) {
         btn.disabled = false; btn.textContent = 'שליחת ההזמנה';
         if (x.ok && x.j && x.j.order_no) return go(x.j.order_no);
         var m = (x.j && x.j.message) || '';
-        var BAD = { bad_date: 'התאריך לא תקין', bad_guests: 'נא לכתוב מספר מנות', bad_address: 'נא לכתוב כתובת למשלוח', no_items: 'המנות שנבחרו כבר לא בקטלוג. רעננו את העמוד ובחרו שוב.' };
+        var BAD = { no_menu: 'התפריט כבר לא זמין. רעננו את העמוד ובחרו שוב.', bad_date: 'התאריך לא תקין', bad_guests: 'נא לכתוב מספר מנות', bad_address: 'נא לכתוב כתובת למשלוח', no_items: 'המנות שנבחרו כבר לא בקטלוג. רעננו את העמוד ובחרו שוב.' };
         if (BAD[m]) { if (w) w.close(); showErr(BAD[m], { bad_date: 'date', bad_guests: 'guests', bad_address: 'addr' }[m]); return; }
         go(null);   // לא מחובר, בלי טלפון מאומת, או תקלה — וואטסאפ בלבד
       }, function () { btn.disabled = false; btn.textContent = 'שליחת ההזמנה'; go(null); });
@@ -648,6 +657,21 @@
     });
   }
 
+  /* ── תפריטים לקייטרינג (menus.js): נטען רק בקטלוג עם טופס אירוע שיש בו תפריטים ── */
+  var MENU = null, MENUS_JS = '/catalog/menus.js?v=1';
+  function startMenus() {
+    if (!C.event_form) return Promise.resolve();
+    var tok = sessionToken();
+    return fetch(SB_URL + '/rest/v1/bizcat_menus?catalog_id=eq.' + C.id + '&select=' + encodeURIComponent('*,bizcat_menu_sections(*),bizcat_menu_extras(*)') + '&order=sort_order', {
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + (tok || SB_KEY) }
+    }).then(function (r) { return r.ok ? r.json() : []; }).then(function (ms) {
+      if (!ms || !ms.length) return;
+      return loadScript(MENUS_JS).then(function () {
+        MENU = window.BizcatMenus.start(C, ms, { esc: esc, fmt: fmt, goTo: goTo, announce: announce, keepFocus: keepFocus, setBarOpen: setBarOpen, syncBar: syncBar, items: items, cats: cats });
+      });
+    }).catch(function () { MENU = null; });
+  }
+
   /* ── התחלה ── */
   function start() {
     var slug = slugFromUrl();
@@ -657,13 +681,17 @@
       return closedCheck(row).then(function () {
         if (closedNow()) return showClosed();
         if (row.kind === 'properties') return startProps(row);
-        prepare(row); setupBar(); if (C.event_form) setupEventForm(); renderFrame(); renderCats(); renderGrid(); renderBar(); bind();
-        $('state').hidden = true; $('siteView').hidden = false; syncBar();
-        fromHash();
-        if (WINDOWS.length) {   // העמוד נשאר פתוח עד כניסת השבת: נסגר לבד
-          setInterval(function () { if (closedNow()) showClosed(); }, 60000);
-          document.addEventListener('visibilitychange', function () { if (!document.hidden && closedNow()) showClosed(); });
-        }
+        prepare(row); setupBar(); if (C.event_form) setupEventForm(); renderFrame();
+        return startMenus().then(function () {
+          if (!MENU) { renderCats(); renderGrid(); renderBar(); }
+          bind();
+          $('state').hidden = true; $('siteView').hidden = false; syncBar();
+          if (!MENU) fromHash();
+          if (WINDOWS.length) {   // העמוד נשאר פתוח עד כניסת השבת: נסגר לבד
+            setInterval(function () { if (closedNow()) showClosed(); }, 60000);
+            document.addEventListener('visibilitychange', function () { if (!document.hidden && closedNow()) showClosed(); });
+          }
+        });
       });
     }).catch(function () {
       showState('לא הצלחנו לטעון את הקטלוג', 'בדקו את החיבור לאינטרנט ונסו לרענן את העמוד.', false);
