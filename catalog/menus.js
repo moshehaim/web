@@ -279,6 +279,9 @@
         /* שלב 2 בעמוד עצמו: סיכום ההזמנה, ומתחתיו טופס פרטי האירוע (catalog.js מעביר אותו לכאן) */
         '<section id="menuOrder" class="morder" aria-labelledby="mOrdH" hidden><div class="sec-h"><h2 id="mOrdH">סיכום ופרטי האירוע</h2><span class="rule"></span></div>' +
         '<div class="msum" id="mSum"></div><div id="mOrdForm"></div></section>';
+      // ניווט ופתיחה: "התפריטים" במקום "כל המנות", בלי "קטגוריות"
+      [].forEach.call(document.querySelectorAll('[data-go="all"]'), function (b) { b.textContent = b.closest('.nav') ? 'התפריטים' : 'לתפריטים'; });
+      [].forEach.call(document.querySelectorAll('.nav [data-go="cats"]'), function (b) { b.hidden = true; });
       var how = $('howSteps');
       if (how) how.innerHTML = [['בוחרים תפריט', 'לכל תפריט מחיר לסועד, ומה כלול בו.'], ['בוחרים מנות', 'בכל קטגוריה כתוב כמה מנות כלולות. בעיקריות מחלקים את מספר הסועדים בין המנות.'],
         ['שולחים את ההזמנה', 'ממלאים את פרטי האירוע, והעסק חוזר אליכם לאישור ולמחיר הסופי.']].map(function (x, n) {

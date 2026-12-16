@@ -190,6 +190,10 @@
       : esc(hl);
     $('heroDesc').textContent = C.description || ''; $('heroDesc').hidden = !C.description;
     $('heroArea').textContent = C.service_area ? 'אזור שירות: ' + C.service_area : ''; $('heroArea').hidden = !(C.service_area || '').trim();
+    /* פתיחה קומפקטית: התיאור ואזור השירות בשורה אחת, והבאנר מעל כפתורי הניווט (מיד אחרי שם העסק) */
+    if (C.description && (C.service_area || '').trim()) { $('heroDesc').textContent = C.description + ' · אזור שירות: ' + C.service_area; $('heroArea').hidden = true; }
+    var nav = document.querySelector('.nav'), ban = document.querySelector('.banner');
+    if (nav && ban && ban.nextSibling !== nav) ban.parentNode.insertBefore(nav, ban.nextSibling);
     document.querySelectorAll('[data-w]').forEach(function (el) { el.textContent = el.getAttribute('data-w').replace('{W}', W); });
     $('q').setAttribute('placeholder', 'חיפוש ' + W + '…');
     $('perkCats').textContent = cats.length + ' קטגוריות';
@@ -685,7 +689,7 @@
   }
 
   /* ── תפריטים לקייטרינג (menus.js): נטען רק בקטלוג עם טופס אירוע שיש בו תפריטים ── */
-  var MENU = null, MENUS_JS = '/catalog/menus.js?v=3', EV_INLINE = null;   // EV_INLINE: מעביר את טופס האירוע לתוך העמוד (קייטרינג עם תפריטים)
+  var MENU = null, MENUS_JS = '/catalog/menus.js?v=4', EV_INLINE = null;   // EV_INLINE: מעביר את טופס האירוע לתוך העמוד (קייטרינג עם תפריטים)
   function startMenus() {
     if (!C.event_form) return Promise.resolve();
     var tok = sessionToken();

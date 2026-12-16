@@ -490,3 +490,25 @@ a.phone { text-decoration: none; }
 .mstot small { color: var(--ink-3, #6B7280); font-size: 13px; }
 .eform.inline { width: auto; max-height: none; overflow: visible; border: 1px solid var(--line); border-radius: 18px !important; }
 .eform.inline h3 { margin: 0; font-size: 18px; color: var(--navy); }
+
+/* פתיחה קומפקטית (17.12): באנר נמוך יותר, מעל הניווט */
+.banner .bunting { height: 40px; }
+.banner .inner { padding-block: 40px 28px; }
+.banner .hl { font-size: clamp(26px, 3.6vw, 40px); }
+.banner p { margin-top: 10px; font-size: 17px; }
+.banner .acts { margin-top: 16px; }
+.banner.hero-dark .inner { padding-block: 30px 28px; }
+.banner.hero-dark .hl { font-size: clamp(26px, 3.6vw, 40px); }
+.banner.hero-dark p { margin-top: 8px; font-size: clamp(15px, 1.8vw, 17px); }
+.banner.hero-dark .acts { margin-top: 14px; }
+.banner.hero-dark .btn { min-height: 44px; font-size: 16px; }
+main > .nav { margin: 0; }
+@media (max-width: 760px) {
+  .banner .inner { padding-block: 30px 20px; gap: 12px; }
+  .banner.hero-dark .inner { padding-block: 20px 18px; }
+  .banner .hl, .banner.hero-dark .hl { font-size: 26px; }
+  .banner p, .banner.hero-dark p { font-size: 15px; }
+}
+.banner .circles { transform: scale(.68); transform-origin: center; margin-block: -45px; }
+.banner .inner { grid-template-columns: minmax(0, 1fr) 300px; }
+@media (max-width: 860px) { .banner .inner { grid-template-columns: minmax(0, 1fr); padding-block: 30px 20px; } }
