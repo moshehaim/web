@@ -488,5 +488,5 @@ a.phone { text-decoration: none; }
 .mwarnx { color: #8A4B00; font-weight: 700; }
 .mstot { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 17px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .mstot small { color: var(--ink-3, #6B7280); font-size: 13px; }
-.eform.inline { width: auto; max-height: none; overflow: visible; border: 1px solid var(--line); }
+.eform.inline { width: auto; max-height: none; overflow: visible; border: 1px solid var(--line); border-radius: 18px !important; }
 .eform.inline h3 { margin: 0; font-size: 18px; color: var(--navy); }
