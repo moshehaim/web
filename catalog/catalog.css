@@ -473,3 +473,20 @@ a.phone { text-decoration: none; }
 .mmbtns { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .mmbtns .btn { width: 100%; margin: 0; }
 @media (max-width: 720px) { #mMissShade { padding: 16px; align-items: center; } #mMissShade .mmiss { height: auto; min-height: 0; max-height: calc(100vh - 32px); align-self: center; border-radius: 18px; } }
+/* תפריט: סיכום ופרטי האירוע בעמוד עצמו */
+.morder { margin-top: 28px; display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 12px; }
+.msum { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
+.msumh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.msumh h3 { margin: 0; font-size: 18px; color: var(--navy); }
+.msum .lnk { background: none; border: 0; padding: 6px 2px; font: inherit; font-weight: 700; color: var(--strong); text-decoration: underline; cursor: pointer; }
+.msum .msg { margin: 4px 0 8px; color: var(--ink-2); }
+.msl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.msl li { line-height: 1.5; }
+.msl .mml { font-weight: 800; color: var(--navy); margin-top: 6px; }
+.msm { margin: 10px 0 0; }
+.mswarn { margin: 10px 0 0; padding-inline-start: 20px; color: #8A4B00; font-weight: 700; font-size: 14px; }
+.mwarnx { color: #8A4B00; font-weight: 700; }
+.mstot { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 17px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.mstot small { color: var(--ink-3, #6B7280); font-size: 13px; }
+.eform.inline { width: auto; max-height: none; overflow: visible; border: 1px solid var(--line); border-radius: 18px !important; }
+.eform.inline h3 { margin: 0; font-size: 18px; color: var(--navy); }

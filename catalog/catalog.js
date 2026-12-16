@@ -331,31 +331,51 @@
     function clearErr() { $('evErr').hidden = true; [].forEach.call(f.querySelectorAll('[aria-invalid]'), function (x) { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); }); }
     function showErr(msg, field) {
       clearErr(); $('evErr').textContent = msg; $('evErr').hidden = false;
-      var el = field && f.elements[field];
+      var el = field && (INL && field === 'guests' ? $('mGuests') : f.elements[field]);
       if (el && el.focus) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 'evErr'); el.focus(); }
     }
-    var evOpener = null;
+    var evOpener = null, INL = false, missAck = '';
+    function shown() { return INL || !sh.hidden; }
+    /* קייטרינג עם תפריטים: הטופס עובר לעמוד עצמו, מתחת לסיכום ההזמנה (במקום חלון קופץ). מספר הסועדים נבחר למעלה */
+    EV_INLINE = function (host) {
+      var dlg = sh.firstChild; INL = true;
+      ['role', 'aria-modal', 'aria-labelledby'].forEach(function (a) { dlg.removeAttribute(a); });
+      dlg.classList.add('inline'); host.appendChild(dlg); sh.remove();
+      $('evClose').remove();
+      var t = $('evTitle'), h3 = document.createElement('h3'); h3.id = 'evTitle'; h3.textContent = 'פרטי האירוע'; h3.tabIndex = -1; t.parentNode.replaceChild(h3, t);
+      f.guests.closest('label').hidden = true;
+      $('evSum').textContent = 'עוד כמה פרטים, ונשלח את ההזמנה לעסק.';
+      prefill(); paintLogin(false); checkVerified();
+    };
+    /* לפני שליחה: אם לא נבחרו כל הסוגים — הודעה (פעם אחת לכל מצב בחירה) */
+    function needMiss() { var m = MENU ? MENU.missing() : []; return m.length && m.join('|') !== missAck; }
+    function askMiss(then) { var key = MENU.missing().join('|'); MENU.confirmMissing(function () { missAck = key; then(); }); }
     function read() { return { name: f.name.value.trim(), type: f.type.value, date: f.date.value, time: f.time.value, guests: f.guests.value, how: how(), addr: f.addr.value.trim(), notes: f.notes.value.trim() }; }
     function close() {
+      if (INL) return;
       sh.hidden = true; document.body.style.overflow = '';
       var b = (evOpener && document.contains(evOpener) && evOpener.offsetParent !== null) ? evOpener : ($('send').offsetParent !== null ? $('send') : $('barToggle'));
       if (b) b.focus();
     }
     $('evClose').addEventListener('click', close);
     sh.addEventListener('click', function (e) { if (e.target === sh) close(); });
-    document.addEventListener('keydown', function (e) { if (sh.hidden) return; trapTab(e, sh.firstChild); if (e.key === 'Escape') close(); });
-    function openForm() {
+    document.addEventListener('keydown', function (e) { if (INL || sh.hidden) return; trapTab(e, sh.firstChild); if (e.key === 'Escape') close(); });
+    function prefill() {
       var v = evLoad(), today = ymdLocal(new Date());
       f.date.min = today;
       ['name', 'type', 'date', 'time', 'guests', 'addr', 'notes'].forEach(function (k) { if (v[k] != null) f[k].value = v[k]; });
       if (v.how) f.querySelector('[name=how][value="' + v.how + '"]').checked = true;
       if (f.date.value && f.date.value < today) f.date.value = '';
       syncHow(); clearErr();
+      if (MENU) { if (MENU.guests()) f.guests.value = MENU.guests(); if (MENU.isShabbat() && !f.type.value) f.type.value = 'אוכל לשבת'; }
+    }
+    function openForm() {
+      prefill();
+      if (INL) { paintLogin(false); checkVerified(); setBarOpen(false); goTo($('evTitle')); return; }
       var a = document.activeElement; evOpener = a && a !== document.body ? a : null;
       var n = MENU ? MENU.count() : pickedItems().length;
       $('evSum').textContent = (n === 1 ? 'מנה אחת נבחרה' : n + ' מנות נבחרו') + '. עוד כמה פרטים על האירוע, ונשלח את ההזמנה לעסק.';
       $('evGL').textContent = MENU ? 'מספר סועדים' : 'מספר מנות';
-      if (MENU) { if (MENU.guests()) f.guests.value = MENU.guests(); if (MENU.isShabbat() && !f.type.value) f.type.value = 'אוכל לשבת'; }
       paintLogin(false); checkVerified();
       sh.hidden = false; document.body.style.overflow = 'hidden';
       setTimeout(function () { f.name.focus(); }, 30);
@@ -363,7 +383,7 @@
     document.addEventListener('click', function (e) {
       if (!e.target.closest('#send') || !C.event_form) return;
       e.preventDefault();
-      if (MENU && MENU.missing().length) return MENU.confirmMissing(openForm);
+      if (needMiss()) return askMiss(openForm);
       openForm();
     });
 
@@ -409,7 +429,7 @@
           if (!rows) return;
           var u = rows[0];
           evVerified = !!(u && u.is_verified && u.owner_phone);
-          if (!sh.hidden) paintLogin(false);
+          if (shown()) paintLogin(false);
         }, function () {});
     }
     var AUTH_JS = '/js/auth.js?v=12', EV_LOGIN = 'bizcat_evlogin', authP = null;
@@ -448,14 +468,19 @@
       var u = e.detail && e.detail.user, mine = false;
       try { mine = sessionStorage.getItem(EV_LOGIN) === '1'; if (u) sessionStorage.removeItem(EV_LOGIN); } catch (er) {}
       evVerified = null;
-      if (!u) { if (!sh.hidden) paintLogin(false); return; }
-      if (mine && sh.hidden && (MENU ? MENU.count() : pickedItems().length)) openForm();
-      if (!sh.hidden) { paintLogin(false); if (mine) verify(); else checkVerified(); }
+      if (!u) { if (shown()) paintLogin(false); return; }
+      if (mine && (INL || sh.hidden) && (MENU ? MENU.count() : pickedItems().length)) openForm();
+      if (shown()) { paintLogin(false); if (mine) verify(); else checkVerified(); }
     });
     // חזרה מ-Google/Apple: auth.js מחליף את הקוד בסשן ושולח shchuna:auth
     try { if (new URLSearchParams(location.search).has('code') && sessionStorage.getItem(EV_LOGIN) === '1') loadAuth().catch(function () {}); } catch (er) {}
     f.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (INL) {
+        f.guests.value = MENU.guests() || '';
+        if (!MENU.count()) { showErr('עוד לא נבחרו מנות. בוחרים למעלה, ואז שולחים.'); goTo($('heading')); return; }
+        if (needMiss()) return askMiss(function () { f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true })); });
+      }
       var v = read(), err = '', fld = '', today = ymdLocal(new Date()), g = Number(v.guests);
       if (!v.date) { err = 'נא לבחור תאריך לאירוע'; fld = 'date'; }
       else if (v.date < today) { err = 'התאריך כבר עבר'; fld = 'date'; }
@@ -660,7 +685,7 @@
   }
 
   /* ── תפריטים לקייטרינג (menus.js): נטען רק בקטלוג עם טופס אירוע שיש בו תפריטים ── */
-  var MENU = null, MENUS_JS = '/catalog/menus.js?v=2';
+  var MENU = null, MENUS_JS = '/catalog/menus.js?v=3', EV_INLINE = null;   // EV_INLINE: מעביר את טופס האירוע לתוך העמוד (קייטרינג עם תפריטים)
   function startMenus() {
     if (!C.event_form) return Promise.resolve();
     var tok = sessionToken();
@@ -670,6 +695,7 @@
       if (!ms || !ms.length) return;
       return loadScript(MENUS_JS).then(function () {
         MENU = window.BizcatMenus.start(C, ms, { esc: esc, fmt: fmt, goTo: goTo, announce: announce, keepFocus: keepFocus, setBarOpen: setBarOpen, syncBar: syncBar, trapTab: trapTab, items: items, cats: cats });
+        if (MENU && EV_INLINE) EV_INLINE(MENU.formHost());
       });
     }).catch(function () { MENU = null; });
   }
