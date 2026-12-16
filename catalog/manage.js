@@ -187,6 +187,8 @@
      תפריט שבת: שלוש סעודות; שם ריק = הסעודה לא מופיעה. הטבלאות bizcat_menus / _sections / _extras ── */
   var menus = [], msecs = [], mextras = [], MENUS_OK = false;
   var MEAL_DEF = ['ליל שבת', 'סעודה שנייה', 'סעודה שלישית'];
+  // קייטרינג עם תפריטים: מחיר לסועד בתפריט, בלי מחיר למנה (אוכל מוכן לפי כמות — אפשרות נפרדת, בעתיד)
+  function NOPRICE() { return MENUS_ON() && menus.length > 0; }
   function MENUS_ON() { return !!(C && C.event_form && MENUS_OK); }
   function loadMenus() {
     MENUS_OK = false; menus = []; msecs = []; mextras = [];
@@ -276,8 +278,7 @@
     }
     h += '<div class="atool"><button type="submit" class="btn-sm primary"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'שומרים…' : isNew ? 'יצירת התפריט' : 'שמירת התפריט') + '</button>' +
       (state.saved ? '<span class="saved" role="status">' + esc(state.saved) + '</span>' : '') + '</div></form>';
-    if (isNew) return h + '<p class="info">תוספות בתשלום מוסיפים אחרי היצירה.</p>';
-    var ex = extrasOf(m);
+    var ex = isNew ? (state.newExtras || []) : extrasOf(m);   // בתפריט חדש — נשמרות יחד עם התפריט
     h += '<section class="aform"><h2>תוספות בתשלום</h2><p class="hint">תוספת לכל סועד (כלים, מלצרים), או שדרוג של מנה מסוימת — מחושב לפי מספר המנות שהלקוח בחר ממנה.</p>' +
       (ex.length ? '<ul class="oitems">' + ex.map(function (x) {
         return '<li><span>' + esc(x.name) + (x.item_id ? ' <small>· שדרוג: ' + esc(itemName(x.item_id)) + '</small>' : '') + '</span><small>' + money(x.price_per_guest) + (x.item_id ? ' למנה' : ' לסועד') + '</small>' +
@@ -286,7 +287,8 @@
       '<form class="cadd" id="extraForm"><label for="xName">תוספת חדשה</label><input id="xName" maxlength="60" placeholder="למשל: מלצרים">' +
       '<label for="xPrice" class="sr">מחיר (₪)</label><input id="xPrice" inputmode="decimal" dir="ltr" placeholder="₪" aria-label="מחיר בשקלים">' +
       '<label for="xItem" class="sr">על מה</label><select id="xItem"><option value="">לכל סועד</option>' + items.map(function (i) { return '<option value="' + i.id + '">שדרוג: ' + esc(i.name) + '</option>'; }).join('') + '</select>' +
-      '<button type="submit" class="btn-sm primary">הוספה</button></form></section>';
+      '<button type="submit" class="btn-sm primary">הוספה</button></form>' +
+      (isNew && ex.length ? '<p class="hint">התוספות יישמרו כשלוחצים "יצירת התפריט".</p>' : '') + '</section>';
     return h;
   }
   function menuErr(e) { state.busy = false; state.err = 'השמירה לא הצליחה. נסו שוב.'; render(); }
@@ -330,8 +332,11 @@
         if (have.some(function (s) { return s.meal === w.meal && s.category_id === w.category_id; })) return;
         ops.push(sb.from('bizcat_menu_sections').insert(Object.assign({ catalog_id: C.id, menu_id: saved.id }, w)).select('*').single().then(function (r2) { msecs.push(ok(r2)); }));
       });
+      if (!m) (state.newExtras || []).forEach(function (x, n) {
+        ops.push(sb.from('bizcat_menu_extras').insert({ catalog_id: C.id, menu_id: saved.id, name: x.name, price_per_guest: x.price_per_guest, item_id: x.item_id, sort_order: (n + 1) * 10 }).select('*').single().then(function (r2) { mextras.push(ok(r2)); }));
+      });
       return Promise.all(ops).then(function () {
-        state.busy = false; state.menuDraft = null; state.menuEdit = saved.id; state.menuEditNew = false; state.saved = 'נשמר ✓'; render();
+        state.newExtras = []; state.busy = false; state.menuDraft = null; state.menuEdit = saved.id; state.menuEditNew = false; state.saved = 'נשמר ✓'; render();
       });
     }).catch(menuErr);
   }
@@ -340,15 +345,20 @@
     state.menuDraft = readMenuForm();
     if (name.length < 2) { state.err = 'שם התוספת: לפחות 2 תווים'; render(); return $('xName').focus(); }
     if (price == null) { state.err = 'מחיר התוספת: מספר בלבד'; render(); return $('xPrice').focus(); }
+    if (!m) {   // תפריט שעוד לא נוצר
+      state.newExtras = (state.newExtras || []).concat([{ id: 'new' + Date.now(), name: name, price_per_guest: price, item_id: item }]);
+      state.err = ''; render(); return $('xName').focus();
+    }
     sb.from('bizcat_menu_extras').insert({ catalog_id: C.id, menu_id: m.id, name: name, price_per_guest: price, item_id: item, sort_order: nextOrder(extrasOf(m)) }).select('*').single()
       .then(function (r) { mextras.push(ok(r)); state.err = ''; render(); $('xName').focus(); }).catch(menuErr);
   }
   function menuClick(d) {
-    if (d.mnew) { state.menuDraft = null; state.menuEdit = null; state.menuNewKind = d.mnew; state.menuEditNew = true; state.err = ''; state.saved = ''; render(); $('mName').focus(); return true; }
-    if (d.medit) { state.menuDraft = null; state.menuEdit = d.medit; state.menuEditNew = false; state.err = ''; state.saved = ''; render(); window.scrollTo(0, 0); return true; }
-    if (d.mback) { state.menuDraft = null; state.menuEdit = null; state.menuEditNew = false; state.err = ''; state.saved = ''; render(); return true; }
+    if (d.mnew) { state.menuDraft = null; state.newExtras = []; state.menuEdit = null; state.menuNewKind = d.mnew; state.menuEditNew = true; state.err = ''; state.saved = ''; render(); $('mName').focus(); return true; }
+    if (d.medit) { state.menuDraft = null; state.newExtras = []; state.menuEdit = d.medit; state.menuEditNew = false; state.err = ''; state.saved = ''; render(); window.scrollTo(0, 0); return true; }
+    if (d.mback) { state.menuDraft = null; state.newExtras = []; state.menuEdit = null; state.menuEditNew = false; state.err = ''; state.saved = ''; render(); return true; }
     if (d.mhide) { var mh = menuOf(d.mhide); sb.from('bizcat_menus').update({ is_hidden: !mh.is_hidden }).eq('id', mh.id).then(function (r) { ok(r); mh.is_hidden = !mh.is_hidden; render(); }).catch(menuErr); return true; }
     if (d.mdel) { arm('menu:' + d.mdel, function () { sb.from('bizcat_menus').delete().eq('id', d.mdel).then(function (r) { ok(r); menus = menus.filter(function (x) { return x.id !== d.mdel; }); msecs = msecs.filter(function (x) { return x.menu_id !== d.mdel; }); mextras = mextras.filter(function (x) { return x.menu_id !== d.mdel; }); state.arm = null; render(); toast('התפריט נמחק'); }).catch(menuErr); }); return true; }
+    if (d.xdel && /^new/.test(d.xdel)) { state.menuDraft = readMenuForm(); state.newExtras = state.newExtras.filter(function (x) { return x.id !== d.xdel; }); render(); return true; }
     if (d.xdel) { state.menuDraft = readMenuForm(); sb.from('bizcat_menu_extras').delete().eq('id', d.xdel).then(function (r) { ok(r); mextras = mextras.filter(function (x) { return x.id !== d.xdel; }); render(); }).catch(menuErr); return true; }
     return false;
   }
@@ -503,7 +513,7 @@
           '<span class="th" style="background:' + tintOf(i.category_id) + '">' + (im ? '<img src="' + esc(im.thumb_url) + '" alt="" loading="lazy">' : '') + '</span>' +
           '<span class="nm">' + esc(i.name) + (i.is_featured && PLUS() ? ' <span class="star">★ מבוקש</span>' : '') + (im ? '' : ' <span class="fhid">· בלי תמונה</span>') + '</span>' +
           '<span class="ct">' + esc(c ? c.name : '') + '</span>' +
-          '<span class="pr">' + (i.price == null ? 'לפי פנייה' : SALES_ON && i.sale_price != null ? fmt(i.sale_price) + ' <span class="saleb">מבצע</span>' : fmt(i.price)) + '</span>' +
+          '<span class="pr">' + (NOPRICE() ? '' : i.price == null ? 'לפי פנייה' : SALES_ON && i.sale_price != null ? fmt(i.sale_price) + ' <span class="saleb">מבצע</span>' : fmt(i.price)) + '</span>' +
           '<button type="button" class="sw" role="switch" aria-checked="' + !i.is_hidden + '" aria-label="' + (i.is_hidden ? 'מוסתר' : 'מוצג') + ': ' + esc(i.name) + '" data-flip="' + i.id + '"><i></i></button>' +
           '<span class="racts">' + (q ? '' :
             '<button type="button" class="mini" data-itemup="' + i.id + '" aria-label="הזזה למעלה: ' + esc(i.name) + '"' + (at === 0 ? ' disabled' : '') + '>▲</button>' +
@@ -534,10 +544,10 @@
       '<div class="fgrid"><div class="fcol">' +
       '<label for="fName">שם הפריט *</label><input id="fName" maxlength="80" value="' + esc(it.name) + '">' +
       '<div class="two"><div><label for="fCat">קטגוריה *</label><select id="fCat">' + cats.map(function (c) { return '<option value="' + c.id + '"' + (c.id === it.category_id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></div>' +
-      '<div><label for="fPrice">מחיר' + esc(U) + ' (₪)</label><input id="fPrice" type="number" min="0" step="any" inputmode="decimal" value="' + (it.price == null ? '' : esc(it.price)) + '"></div></div>' +
-      (!hasSale() ? '' : '<label for="fSale">מחיר מבצע (₪) — לא חובה</label><input id="fSale" type="number" min="0" step="any" inputmode="decimal" value="' + (it.sale_price == null ? '' : esc(it.sale_price)) + '">' +
+      (NOPRICE() ? '' : '<div><label for="fPrice">מחיר' + esc(U) + ' (₪)</label><input id="fPrice" type="number" min="0" step="any" inputmode="decimal" value="' + (it.price == null ? '' : esc(it.price)) + '"></div>') + '</div>' +
+      (NOPRICE() ? '<span class="hint">המחיר נקבע לסועד, בלשונית "תפריטים".</span>' : !hasSale() ? '' : '<label for="fSale">מחיר מבצע (₪) — לא חובה</label><input id="fSale" type="number" min="0" step="any" inputmode="decimal" value="' + (it.sale_price == null ? '' : esc(it.sale_price)) + '">' +
       '<span class="hint">כשממלאים, הפריט מסומן "מבצע": המחיר הרגיל מוצג מחוק ולידו מחיר המבצע. כדי לסיים את המבצע מוחקים את השדה.</span>') +
-      '<span class="hint">אם משאירים את המחיר ריק, בעמוד יופיע "מחיר לפי פנייה".</span>' +
+      (NOPRICE() ? '' : '<span class="hint">אם משאירים את המחיר ריק, בעמוד יופיע "מחיר לפי פנייה".</span>') +
       '<label for="fDesc">תיאור</label><textarea id="fDesc" rows="6">' + esc(it.description) + '</textarea>' +
       '<span class="hint">כל שורה מופיעה כשורה נפרדת בעמוד הפריט. בכרטיס מוצגת השורה הראשונה.</span>' +
       '<label class="chk"><input type="checkbox" id="fShow"' + (it.is_hidden ? '' : ' checked') + '> מוצג בקטלוג</label>' +
@@ -559,14 +569,15 @@
       '</div></form>';
   }
   function saveItem() {
-    var name = $('fName').value.trim(), raw = $('fPrice').value.trim(), price = raw === '' ? null : Number(raw);
+    var name = $('fName').value.trim(), raw = NOPRICE() ? '' : $('fPrice').value.trim(), price = raw === '' ? null : Number(raw);
     if (!name) { state.err = 'צריך לכתוב שם לפריט.'; return render(); }
     if (price !== null && !(price >= 0)) { state.err = 'המחיר צריך להיות מספר, למשל 250. אפשר גם להשאיר ריק.'; return render(); }
-    var rawS = hasSale() ? $('fSale').value.trim() : '', sale = rawS === '' ? null : Number(rawS);
+    var rawS = hasSale() && !NOPRICE() ? $('fSale').value.trim() : '', sale = rawS === '' ? null : Number(rawS);
     if (sale !== null && price === null) { state.err = 'כדי להגדיר מחיר מבצע צריך למלא גם את המחיר הרגיל.'; return render(); }
     if (sale !== null && !(sale >= 0 && sale < price)) { state.err = 'מחיר המבצע צריך להיות נמוך מהמחיר הרגיל.'; return render(); }
     var f = { name: name, price: price, category_id: $('fCat').value, description: $('fDesc').value.trim(), is_hidden: !$('fShow').checked, is_featured: PLUS() ? $('fFeat').checked : !!(itemOf(state.edit) || {}).is_featured, updated_at: now() };
-    if (hasSale()) f.sale_price = sale;
+    if (hasSale() && !NOPRICE()) f.sale_price = sale;
+    if (NOPRICE()) delete f.price;   // לא נוגעים במחיר קיים
     state.err = ''; state.busy = true; render();
     var isNew = state.edit === 'new', p;
     if (isNew) {
@@ -841,7 +852,7 @@
     if (d.ordsave) { saveOrder(); return; }
     if (d.exadd) { state.ordDraft.extras.push({ label: '', amount: '' }); render(); var l = document.querySelectorAll('[data-exl]'); if (l.length) l[l.length - 1].focus(); return; }
     if (d.exdel) { state.ordDraft.extras.splice(+d.exdel, 1); render(); return; }
-    if (d.tab) { state.menuDraft = null; state.menuEdit = null; state.menuEditNew = false; state.ord = null; state.ordDraft = null; state.tab = d.tab; state.edit = null; state.err = ''; state.saved = ''; state.arm = null; state.catEdit = null; state.up = ''; render(); }
+    if (d.tab) { state.menuDraft = null; state.newExtras = []; state.menuEdit = null; state.menuEditNew = false; state.ord = null; state.ordDraft = null; state.tab = d.tab; state.edit = null; state.err = ''; state.saved = ''; state.arm = null; state.catEdit = null; state.up = ''; render(); }
     else if (d.new && items.length >= lim().items) { state.err = 'המסלול הבסיסי כולל עד ' + lim().items + ' פריטים. ' + UPSELL; render(); }
     else if (d.new) { state.edit = 'new'; state.err = ''; state.up = ''; render(); $('fName').focus(); window.scrollTo(0, 0); }
     else if (d.edit) { state.edit = d.edit; state.err = ''; state.arm = null; state.up = ''; render(); window.scrollTo(0, 0); }
