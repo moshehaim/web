@@ -535,6 +535,7 @@
           '<div class="gdots" aria-hidden="true">' + it.images.map(function (_, i) { return '<i class="' + (i === state.img ? 'on' : '') + '"></i>'; }).join('') + '</div>' : '')
       : icon(it.cat.name);
     $('dTitle').textContent = it.name;
+    $('dPr').hidden = !!MENU;   // קייטרינג עם תפריטים: המחיר הוא לסועד, לא למנה
     $('dPr').className = 'pr' + (it.price == null ? ' ask' : '');
     $('dPrice').innerHTML = it.price == null ? 'מחיר לפי פנייה' : fmt(it.eff) + (it.sale ? ' <s><span class="sr">במקום </span>' + fmt(it.price) + '</s>' : '');
     $('dCat').textContent = it.cat.name + (it.sale ? ' · מבצע' : '');
