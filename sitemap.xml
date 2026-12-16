@@ -431,10 +431,10 @@
   <url><loc>https://shchuna.co.il/har-homa/promos/%D7%93%D7%9E%D7%99-%D7%A8%D7%99%D7%A9%D7%95%D7%9D-%D7%9C%D7%91%D7%99%D7%A1/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/har-homa/promos/%D7%98%D7%99%D7%A4%D7%95%D7%9C-10000-%D7%91399%E2%82%AA-%D7%9C%D7%96%D7%9E%D7%9F-%D7%9E%D7%95%D7%92%D7%91%D7%9C/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/har-homa/promos/49-%D7%A9%D7%97-%D7%9C%D7%9E%D7%A0%D7%94-%D7%91%D7%A9%D7%A8%D7%99%D7%AA/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://shchuna.co.il/har-homa/promos/%D7%A8%D7%91%D7%99%D7%A2%D7%99-%D7%99%D7%95%D7%9D-%D7%A9%D7%95%D7%A7-%D7%91%D7%A9%D7%A4%D7%A2-%D7%96%D7%95%D7%9C-%E2%80%94-1612/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/har-homa/promos/%D7%94%D7%98%D7%91%D7%AA-%D7%94%D7%9B%D7%A8%D7%95%D7%AA-%D7%9C%D7%9C%D7%A7%D7%95%D7%97%D7%95%D7%AA-%D7%97%D7%93%D7%A9%D7%95%D7%AA-%D7%9C%D7%9E%D7%99%D7%9C%D7%95%D7%99-%D7%91%D7%98%D7%99%D7%A4%D7%A1-%D7%94%D7%A4%D7%95%D7%9A-%D7%90%D7%95-%D7%91%D7%A0%D7%99%D7%94-%D7%91%D7%98%D7%99%D7%A4%D7%A1-%D7%94%D7%A4%D7%95%D7%9A/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/har-homa/promos/%D7%9C%D7%9C%D7%90-%D7%A9%D7%9D/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/har-homa/promos/%D7%9E%D7%91%D7%A6%D7%A2-%D7%9C%D7%9E%D7%99-%D7%A9%D7%9E%D7%92%D7%99%D7%A2%D7%94-%D7%93%D7%A8%D7%9A-%D7%94%D7%90%D7%A4%D7%9C%D7%99%D7%A7%D7%A6%D7%99%D7%94/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://shchuna.co.il/har-homa/promos/%D7%A8%D7%91%D7%99%D7%A2%D7%99-%D7%99%D7%95%D7%9D-%D7%A9%D7%95%D7%A7-%D7%91%D7%A9%D7%A4%D7%A2-%D7%96%D7%95%D7%9C-%E2%80%94-1612/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/har-homa/board/%D7%93%D7%A8%D7%95%D7%A9%D7%99%D7%9D%D7%95%D7%AA-%D7%A2%D7%95%D7%91%D7%93%D7%99%D7%9D%D7%95%D7%AA/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/har-homa/board/%D7%9E%D7%98%D7%A4%D7%9C%D7%AA-%D7%9E%D7%97%D7%A0%D7%9B%D7%AA-%D7%9E%D7%A2%D7%95%D7%9F-%D7%90%D7%9E%D7%95%D7%A0%D7%94/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/har-homa/board/%D7%9E%D7%95%D7%91%D7%99%D7%9C%D7%95%D7%AA-%D7%95%D7%A1%D7%99%D7%99%D7%A2%D7%95%D7%AA-%D7%9C%D7%A6%D7%94%D7%A8%D7%95%D7%A0%D7%99%D7%9D/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
@@ -920,14 +920,19 @@
   <url><loc>https://shchuna.co.il/beit-vagan/biz/Be-%D7%91%D7%99%D7%AA-%D7%97%D7%95%D7%9C%D7%99%D7%9D-%D7%A9%D7%A2%D7%A8%D7%99-%D7%A6%D7%93%D7%A7/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/biz/edvent/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%90%D7%95%D7%A4%D7%98%D7%99%D7%A7%D7%94-%D7%A8%D7%95%D7%96%D7%A0%D7%91%D7%A8%D7%92-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%90%D7%99%D7%99%D7%9C%D7%AA-%D7%97%D7%9F/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%90%D7%A8%D7%95%D7%9E%D7%94-%D7%90%D7%A1%D7%A4%D7%A8%D7%A1%D7%95-%D7%91%D7%A8-%D7%91%D7%99%D7%97-%D7%A9%D7%A2%D7%A8%D7%99-%D7%A6%D7%93%D7%A7/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%93%D7%A4%D7%95%D7%A1-%D7%91%D7%99%D7%AA-%D7%95%D7%92%D7%9F-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%93%D7%A4%D7%99%D7%9D-%D7%A6%D7%91%D7%A2%D7%95%D7%A0%D7%99%D7%99%D7%9D/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%94%D7%97%D7%A0%D7%95%D7%AA-%D7%94%D7%9B%D7%9C%D7%9C%D7%99%D7%AA-%D7%98%D7%9E%D7%91%D7%95%D7%A8-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%94%D7%9B%D7%9C-%D7%9C%D7%99%D7%95%D7%9C%D7%93%D7%AA/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%96%D7%95%D7%9C-%D7%A1%D7%98%D7%95%D7%A7-%D7%91%D7%99%D7%AA-%D7%95%D7%92%D7%9F/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%9B%D7%A1%D7%A4%D7%99%D7%A4%D7%95%D7%9F/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%9E%D7%90%D7%95%D7%A8-%D7%94%D7%98%D7%91%D7%A2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%9E%D7%A4%D7%92%D7%A9-%D7%94%D7%A4%D7%A1%D7%92%D7%94/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%9E%D7%A8%D7%9B%D7%96-%D7%94%D7%99%D7%A8%D7%A7/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%A1%D7%95%D7%A9%D7%99-%D7%91%D7%99%D7%AA-%D7%95%D7%92%D7%9F-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%A1%D7%A0%D7%93%D7%9C%D7%A8%D7%99%D7%94-%D7%94%D7%A4%D7%A1%D7%92%D7%94/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%A1%D7%A4%D7%A8%D7%99-%D7%A7%D7%95%D7%93%D7%A9/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%A4%D7%99%D7%A1%D7%98%D7%95%D7%A7/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%A4%D7%99%D7%A6%D7%94-%D7%A9%D7%9E%D7%A9-%D7%91%D7%99%D7%AA-%D7%95%D7%92%D7%9F/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -937,12 +942,12 @@
   <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%A8%D7%99%D7%A0%D7%92-%D7%98%D7%99%D7%99%D7%9D-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%A9%D7%95%D7%A4%D7%A8%D7%A1%D7%9C-%D7%99%D7%A9-%D7%97%D7%A1%D7%93-%D7%91%D7%99%D7%AA-%D7%95%D7%92%D7%9F-%D7%99%D7%A9-%D7%97%D7%A1%D7%93/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/biz/%D7%A9%D7%99%D7%9C%D7%91-%D7%A9%D7%A2%D7%A8%D7%99-%D7%A6%D7%93%D7%A7/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/beit-vagan/halls/%D7%90%D7%95%D7%9C%D7%9D-%D7%91%D7%99%D7%AA-%D7%94%D7%9B%D7%A0%D7%A1%D7%AA-%D7%A2%D7%93%D7%AA-%D7%99%D7%A9%D7%A8%D7%90%D7%9C/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/halls/%D7%90%D7%95%D7%9C%D7%9D-%D7%91%D7%99%D7%AA-%D7%94%D7%9B%D7%A0%D7%A1%D7%AA-%D7%99%D7%A9%D7%9E%D7%97-%D7%9C%D7%91/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/halls/%D7%90%D7%95%D7%9C%D7%9D-%D7%91%D7%99%D7%AA-%D7%94%D7%9B%D7%A0%D7%A1%D7%AA-%D7%9E%D7%A0%D7%97%D7%AA-%D7%A9%D7%9C%D7%9E%D7%94/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/halls/%D7%90%D7%95%D7%9C%D7%9D-%D7%91%D7%99%D7%AA-%D7%94%D7%9B%D7%A0%D7%A1%D7%AA-%D7%AA%D7%A4%D7%90%D7%A8%D7%AA-%D7%A6%D7%91%D7%99/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/halls/%D7%90%D7%95%D7%9C%D7%9D-%D7%91%D7%99%D7%AA-%D7%94%D7%9B%D7%A0%D7%A1%D7%AA-%D7%91%D7%99%D7%AA-%D7%99%D7%94%D7%95%D7%93%D7%94/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/halls/%D7%91%D7%99%D7%AA-%D7%94%D7%90%D7%A8%D7%97%D7%94-%D7%91%D7%99%D7%AA-%D7%95%D7%92%D7%9F-%E2%80%94-%D7%90%D7%95%D7%9C%D7%9D-%D7%A7%D7%A8%D7%99%D7%A1%D7%98%D7%9C/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://shchuna.co.il/beit-vagan/halls/%D7%90%D7%95%D7%9C%D7%9D-%D7%91%D7%99%D7%AA-%D7%94%D7%9B%D7%A0%D7%A1%D7%AA-%D7%A2%D7%93%D7%AA-%D7%99%D7%A9%D7%A8%D7%90%D7%9C/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/halls/%D7%90%D7%95%D7%9C%D7%9D-%D7%99%D7%A9%D7%99%D7%91%D7%AA-%D7%A0%D7%AA%D7%99%D7%91-%D7%9E%D7%90%D7%99%D7%A8/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/education/%D7%9E%D7%A2%D7%95%D7%9F-%D7%A9%D7%9C%D7%91%D7%99%D7%9D-%D7%A8%D7%90%D7%A9%D7%95%D7%A0%D7%99%D7%9D/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/beit-vagan/education/%D7%94%D7%A4%D7%A1%D7%92%D7%94-31/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
@@ -1266,8 +1271,11 @@
   <url><loc>https://shchuna.co.il/neve-yaakov/minyanim/%D7%AA%D7%AA-%D7%AA%D7%95%D7%A8%D7%AA-%D7%94%D7%A2%D7%9E%D7%A7-%D7%91%D7%A9%D7%91%D7%AA-%D7%91%D7%9C%D7%91%D7%93/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://shchuna.co.il/neve-yaakov/biz/%D7%99%D7%90%D7%99%D7%A8-%D7%94%D7%A1%D7%A4%D7%A8-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/neve-yaakov/biz/%D7%90%D7%91%D7%99%D7%A9%D7%99-%D7%93%D7%99%D7%99%D7%9F-%D7%9E%D7%A1%D7%A4%D7%A8%D7%94-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/neve-yaakov/biz/%D7%90%D7%95%D7%A4%D7%98%D7%99%D7%A7%D7%94-%D7%91%D7%90%D7%91%D7%9C%D7%A1/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/neve-yaakov/biz/%D7%90%D7%95%D7%A4%D7%A0%D7%AA-%D7%94%D7%A0%D7%A2%D7%9C-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/neve-yaakov/biz/%D7%90%D7%9C%D7%99%D7%90%D7%95%D7%A8-%D7%97%D7%A9%D7%9E%D7%9C/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/neve-yaakov/biz/%D7%93%D7%9C%D7%A7-%D7%A0%D7%95%D7%95%D7%94-%D7%99%D7%A2%D7%A7%D7%91/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/neve-yaakov/biz/%D7%98%D7%9C%D7%90-%D7%A4%D7%9C%D7%90/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/neve-yaakov/biz/%D7%99%D7%A4%D7%94-%D7%A0%D7%95%D7%A3-%D7%97%D7%A0%D7%95%D7%AA-%D7%A1%D7%A4%D7%A8%D7%99%D7%9D-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/neve-yaakov/biz/%D7%9E%D7%99%D7%A0%D7%99%D7%9E%D7%A8%D7%A7%D7%98-%D7%92%D7%91%D7%A8%D7%99%D7%90%D7%9C-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/neve-yaakov/biz/%D7%9E%D7%A2%D7%99%D7%99%D7%9F-2000-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -1620,6 +1628,7 @@
   <url><loc>https://shchuna.co.il/pisgat-zeev/pros/Mo-mo/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/pros/%D7%90%D7%93%D7%99%D7%A8/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/pros/%D7%90%D7%95%D7%A8-%D7%9E%D7%99%D7%A8%D7%96%D7%99%D7%99%D7%91/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/pisgat-zeev/pros/%D7%90%D7%9C%D7%A2%D7%96%D7%A8/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/pros/%D7%92%D7%95%D7%9C%D7%93%D7%94-%D7%93%D7%95%D7%93/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/pros/%D7%94%D7%99%D7%9C%D7%94-%D7%94%D7%AA%D7%95%D7%A4%D7%A8%D7%AA/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/pros/%D7%98%D7%95%D7%A4-10/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -1655,10 +1664,12 @@
   <url><loc>https://shchuna.co.il/pisgat-zeev/biz/%D7%A1%D7%98%D7%95%D7%A7%D7%99-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/biz/%D7%A4%D7%99%D7%A6%D7%94-%D7%94%D7%90%D7%98-%D7%A4%D7%A1%D7%92%D7%AA-%D7%96%D7%90%D7%91/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/biz/%D7%A4%D7%99%D7%A6%D7%94-%D7%A9%D7%9E%D7%A9-%D7%A4%D7%A1%D7%92%D7%AA-%D7%96%D7%90%D7%91/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/pisgat-zeev/biz/%D7%A4%D7%A1%D7%92%D7%AA-%D7%94%D7%A8%D7%90%D7%99%D7%99%D7%94/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/biz/%D7%A7%D7%95%D7%90%D7%95%D7%A4-%D7%A4%D7%A1%D7%92%D7%AA-%D7%96%D7%90%D7%91-%D7%9E%D7%96%D7%A8%D7%97-%D7%9E%D7%97%D7%A1%D7%A0%D7%99-%D7%94%D7%A9%D7%95%D7%A7/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/biz/%D7%A7%D7%95%D7%90%D7%95%D7%A4-%D7%A4%D7%A1%D7%92%D7%AA-%D7%96%D7%90%D7%91-%D7%9E%D7%A8%D7%9B%D7%96-%D7%9E%D7%97%D7%A1%D7%A0%D7%99-%D7%94%D7%A9%D7%95%D7%A7/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/biz/%D7%A7%D7%99%D7%95%D7%95%D7%99-%D7%A7%D7%99%D7%93%D7%A1-%D7%A4%D7%A1%D7%92%D7%AA-%D7%96%D7%90%D7%91/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/biz/%D7%A7%D7%A8%D7%95%D7%9C%D7%99%D7%A0%D7%94-%D7%A7%D7%95%D7%A1%D7%9E%D7%98%D7%99%D7%A7-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/pisgat-zeev/biz/%D7%A9%D7%95%D7%94%D7%9D-%D7%9C%D7%99%D7%99%D7%96%D7%A8-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/education/%D7%A4%D7%A1%D7%92%D7%AA-%D7%96%D7%90%D7%91-%D7%9E%D7%96%D7%A8%D7%97-%D7%A8%D7%97-%D7%93%D7%91-%D7%A1%D7%93%D7%9F-25-%D7%92%D7%9F-%D7%98%D7%95%D7%95%D7%A1/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/education/%D7%A4%D7%A1%D7%92%D7%AA-%D7%96%D7%90%D7%91-%D7%9E%D7%96%D7%A8%D7%97-%D7%A8%D7%97-%D7%A8%D7%97%D7%9E%D7%99%D7%9C%D7%91%D7%99%D7%A5-118-%D7%92%D7%9F-%D7%90%D7%99%D7%99%D7%9C%D7%94/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/pisgat-zeev/education/%D7%92%D7%9F-%D7%A7%D7%94%D7%99%D7%9C%D7%AA-%D7%A7%D7%9E%D7%A0%D7%99%D7%A5-%D7%94%D7%95%D7%9C%D7%A6%D7%91%D7%A8%D7%92/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
@@ -2423,6 +2434,7 @@
   <url><loc>https://shchuna.co.il/ramat-shlomo/minyanim/%D7%A9%D7%99%D7%97-%D7%A0%D7%A7%D7%99/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://shchuna.co.il/ramat-shlomo/biz/BROCADI-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/ramat-shlomo/biz/%D7%91%D7%9C%D7%95%D7%9E%D7%94-%D7%A9%D7%A4%D7%99%D7%A8%D7%90-%D7%A4%D7%90%D7%A0%D7%99%D7%AA/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/ramat-shlomo/biz/%D7%91%D7%A0%D7%99-%D7%9E%D7%9C%D7%9B%D7%99%D7%9D/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/ramat-shlomo/biz/%D7%A8%D7%9B%D7%A1-%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/ramat-shlomo/biz/%D7%A9%D7%95%D7%A4%D7%A8%D7%A1%D7%9C-%D7%99%D7%A9-%D7%97%D7%A1%D7%93-%D7%A8%D7%9E%D7%AA-%D7%A9%D7%9C%D7%9E%D7%94-%D7%99%D7%A9-%D7%97%D7%A1%D7%93/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/ramat-shlomo/education/%D7%A9%D7%A4%D7%94-%D7%9C%D7%95%D7%91%D7%91%D7%99%D7%A5-1-%D7%A7%D7%A8%D7%99%D7%AA-%D7%94%D7%99%D7%9C%D7%93/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
@@ -4258,11 +4270,23 @@
   <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%A1%D7%9C%D7%98%D7%99-%D7%94%D7%91%D7%99%D7%AA/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%A2%D7%93%D7%9F-%D7%A4%D7%A0%D7%97%D7%A1%D7%99-%D7%A7%D7%95%D7%A1%D7%9E%D7%98%D7%99%D7%A7/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%AA%D7%A9%D7%9E%D7%99%D7%A9%D7%99-%D7%A7%D7%93%D7%95%D7%A9%D7%94-%D7%95%D7%99%D7%95%D7%93%D7%90%D7%99%D7%A7%D7%94/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%90%D7%9C%D7%95%D7%A3-%D7%94%D7%97%D7%99%D7%95%D7%AA/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%91%D7%99%D7%95%D7%98%D7%99-%D7%91%D7%99%D7%AA/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%91%D7%99%D7%AA-%D7%94%D7%9E%D7%9E%D7%AA%D7%A7-%D7%95%D7%94%D7%99%D7%99%D7%9F/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%92%D7%91%D7%A2%D7%AA-%D7%94%D7%97%D7%99/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%92%D7%91%D7%A2%D7%AA-%D7%94%D7%A1%D7%9C%D7%95%D7%9C%D7%A8/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%93%D7%9C%D7%A7-%D7%92%D7%91%D7%A2%D7%95%D7%A0%D7%99%D7%9D/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%93%D7%9C%D7%A7-%D7%92%D7%91%D7%A2%D7%AA-%D7%96%D7%90%D7%91/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%98%D7%9C%D7%99%D7%AA-%D7%A4%D7%95%D7%A8-%D7%99%D7%95/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%9E%D7%98%D7%A4%D7%9C%D7%AA-%D7%92%D7%95%D7%A3-%D7%A0%D7%A4%D7%A9/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%9E%D7%99%D7%A0%D7%99%D7%9E%D7%A8%D7%A7%D7%98-%D7%90%D7%9C%D7%A8%D7%9F/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%9E%D7%9B%D7%95%D7%9F-%D7%9B%D7%95%D7%A9%D7%A8-%D7%92%D7%91%D7%A2%D7%AA-%D7%96%D7%90%D7%91/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%A0%D7%99%D7%9C%D7%99%D7%A1-%D7%91%D7%95%D7%98%D7%99%D7%A7/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%9F/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%A7%D7%90%D7%A1%D7%94-%D7%95%D7%99%D7%A0%D7%94/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%A9%D7%95%D7%A7-%D7%94%D7%A2%D7%99%D7%A8-%D7%A1%D7%A0%D7%99%D7%A3-%D7%92%D7%91%D7%A2%D7%AA-%D7%96%D7%90%D7%91-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%A9%D7%99-%D7%9E%D7%A8%D7%A7%D7%98-%D7%91%D7%A1%D7%93-%D7%91%D7%92%D7%9C%D7%99%D7%9C-%D7%91%D7%A2%D7%9E/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%A9%D7%A4%D7%A2-%D7%91%D7%A8%D7%9B%D7%AA-%D7%94%D7%A9%D7%9D-%D7%91%D7%A2%D7%9E/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/givat-zeev/biz/%D7%AA%D7%9E%D7%A8-%D7%94%D7%97%D7%9C%D7%A7%D7%95%D7%AA-%D7%A9%D7%99%D7%A2%D7%A8/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/givat-zeev/education/%D7%A9%D7%91%D7%99%D7%9C%D7%99%D7%9D/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://shchuna.co.il/givat-zeev/education/%D7%AA%D7%AA-%D7%92%D7%91%D7%A2%D7%95%D7%AA-%D7%A2%D7%95%D7%9C%D7%9D/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
@@ -4837,6 +4861,7 @@
   <url><loc>https://shchuna.co.il/merkaz-hair-nachlaot/biz/%D7%94%D7%A8%D7%95%D7%95%D7%99%D7%A1-%D7%9E%D7%A1%D7%A2%D7%93%D7%AA-%D7%91%D7%A9%D7%A8%D7%99%D7%9D-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/merkaz-hair-nachlaot/biz/%D7%94%D7%A9%D7%9E%D7%9F-%D7%9E%D7%97%D7%A0%D7%94-%D7%99%D7%94%D7%95%D7%93%D7%94/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/merkaz-hair-nachlaot/biz/%D7%96%D7%95%D7%9C-%D7%A1%D7%98%D7%95%D7%A7-%D7%93%D7%95%D7%99%D7%93%D7%A7%D7%94/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/merkaz-hair-nachlaot/biz/%D7%9C%D7%96%D7%95%D7%96-%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F-%D7%9B%D7%95%D7%A9%D7%A8-%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D-3/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/merkaz-hair-nachlaot/biz/%D7%9C%D7%99%D7%90%D7%95%D7%A8-%D7%A2%D7%93%D7%99%D7%A7%D7%94-%D7%99%D7%A4%D7%95-29/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/merkaz-hair-nachlaot/biz/%D7%9E%D7%90%D7%A4%D7%94-%D7%A0%D7%90%D7%9E%D7%9F-%D7%9B%D7%99%D7%9B%D7%A8-%D7%94%D7%93%D7%95%D7%99%D7%93%D7%A7%D7%90/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/merkaz-hair-nachlaot/biz/%D7%9E%D7%90%D7%A4%D7%94-%D7%A0%D7%90%D7%9E%D7%9F-%D7%A6%D7%95%D7%9E%D7%AA-%D7%A7%D7%99%D7%A0%D7%92-%D7%92%D7%95%D7%A8%D7%92/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -5111,6 +5136,8 @@
   <url><loc>https://shchuna.co.il/ginot-hair/pros/Shai12-Zilber12/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/ginot-hair/pros/%D7%91%D7%A0%D7%99%D7%9E%D7%99%D7%9F-%D7%95%D7%90%D7%A7%D7%A0%D7%99%D7%9F/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/ginot-hair/pros/%D7%A9%D7%A8%D7%94/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/ginot-hair/biz/FUFA-%D7%A4%D7%99%D7%9C%D7%90%D7%98%D7%99%D7%A1-%D7%9E%D7%9B%D7%A9%D7%99%D7%A8%D7%99%D7%9D-%D7%9C%D7%A0%D7%A9%D7%99%D7%9D-3/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/ginot-hair/biz/Inspire-Studio-3/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/ginot-hair/biz/%D7%90%D7%95%D7%A4%D7%98%D7%99%D7%A7%D7%94-%D7%9E%D7%A0%D7%99-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/ginot-hair/biz/%D7%90%D7%A7%D7%A1%D7%A4%D7%A8%D7%A1-%D7%A7%D7%A8%D7%9F-%D7%94%D7%99%D7%A1%D7%95%D7%93-%D7%A9%D7%95%D7%A4%D7%A8%D7%A1%D7%9C-%D7%90%D7%A7%D7%A1%D7%A4%D7%A8%D7%A1/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/ginot-hair/biz/%D7%90%D7%A8%D7%95%D7%9E%D7%94-%D7%90%D7%A1%D7%A4%D7%A8%D7%A1%D7%95-%D7%91%D7%A8-%D7%94%D7%90%D7%95%D7%A0%D7%99%D7%91%D7%A8%D7%A1%D7%99%D7%98%D7%94-%D7%94%D7%A2%D7%91%D7%A8%D7%99%D7%AA-%D7%92%D7%91%D7%A2%D7%AA-%D7%A8%D7%9D/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -5538,6 +5565,7 @@
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/minyanim/%D7%AA%D7%A7%D7%95%D7%95%D7%AA%D7%99%D7%A0%D7%95/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/pros/%D7%99%D7%90%D7%99%D7%A8-%D7%92%D7%9C%D7%99%D7%A1%D7%A7%D7%95/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/pros/%D7%9C%D7%99%D7%90%D7%AA-%D7%90%D7%91%D7%99%D7%91/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/baka-arnona-talpiot/pros/%D7%9E%D7%99%D7%98%D7%9C-%D7%92%D7%9C%D7%A2%D7%93/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/pros/%D7%9E%D7%99%D7%9E%D7%A8%D7%9F/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/pros/Daniella-Peskoff/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/pros/Doron-arad/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -5549,9 +5577,11 @@
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/%D7%A2%D7%A0%D7%91%D7%9C-%D7%A9%D7%98%D7%A8%D7%9F-%D7%A6%D7%99%D7%A4%D7%95%D7%A8%D7%A0%D7%99%D7%99%D7%9D/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/%D7%A8%D7%99%D7%A4%D7%95%D7%9F-RePhone/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/%D7%A9%D7%99%D7%9C%D7%AA-%D7%9C%D7%90%D7%9E%D7%91%D7%98-%D7%95%D7%9C%D7%91%D7%99%D7%AA/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/CrossFit-City-of-David-3/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/HOT-mobile-%D7%9E%D7%A8%D7%9B%D7%96-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%95%D7%9E%D7%9B%D7%99%D7%A8%D7%94/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/HOT-mobile-%D7%A0%D7%A7%D7%95%D7%93%D7%AA-%D7%94%D7%AA%D7%A7%D7%A0%D7%95%D7%AA-%D7%AA%D7%9C%D7%A4%D7%99%D7%95%D7%AA/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/IL-MAKIAGE-%D7%A7%D7%A0%D7%99%D7%95%D7%9F-%D7%94%D7%93%D7%A8-33/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/Jerusalem-Real-Estate-JRE/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/Mikai-%D7%9E%D7%99%D7%A7%D7%90%D7%99-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/SABON-%D7%A7%D7%A0%D7%99%D7%95%D7%9F-%D7%94%D7%93%D7%A8-%D7%AA%D7%9C%D7%A4%D7%99%D7%95%D7%AA/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/%D7%90%D7%95%D7%98%D7%95%D7%92%D7%9C%D7%A1-%D7%A1%D7%A0%D7%99%D7%A3/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -5587,6 +5617,7 @@
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/%D7%9E%D7%9B%D7%91%D7%A1%D7%AA-%D7%90%D7%95%D7%A8-%D7%92%D7%99%D7%9C-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/%D7%9E%D7%A7%D7%93%D7%95%D7%A0%D7%9C%D7%93%D7%A1-%D7%AA%D7%9C%D7%A4%D7%99%D7%95%D7%AA/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/%D7%A0%D7%90%D7%99%D7%9F-%D7%95%D7%95%D7%A1%D7%98-%D7%A0%D7%99%D7%99%D7%9F-%D7%95%D7%95%D7%A1%D7%98-%D7%94%D7%93%D7%A8/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/%D7%A0%D7%A7%D7%95%D7%93%D7%AA-%D7%9E%D7%92%D7%A2-%D7%A4%D7%99%D7%9C%D7%90%D7%98%D7%99%D7%A1-%D7%95%D7%A8%D7%A4%D7%95%D7%90%D7%94-%D7%9E%D7%A9%D7%9C%D7%99%D7%9E%D7%94-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/%D7%A1%D7%95%D7%A0%D7%95%D7%9C-%D7%A9%D7%A2%D7%A8-%D7%93%D7%A8%D7%95%D7%9D/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/%D7%A1%D7%95%D7%A0%D7%95%D7%9C-%D7%AA%D7%9C%D7%A4%D7%99%D7%95%D7%AA/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shchuna.co.il/baka-arnona-talpiot/biz/%D7%A1%D7%95%D7%A4%D7%A8%D7%93%D7%99%D7%9C-%D7%93%D7%A8%D7%9A-%D7%97%D7%91%D7%A8%D7%95%D7%9F-2/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
