@@ -115,11 +115,29 @@
     }
     return n.join(' ');
   }
-  function render() { if (cur()) renderBuilder(); else renderList(); renderBar(); }
+  function render() { if (cur()) renderBuilder(); else renderList(); $('menuOrder').hidden = !cur(); renderBar(); }
+  /* סיכום ההזמנה מעל טופס פרטי האירוע */
+  function renderSummary(r) {
+    var el = $('mSum'); if (!el) return;
+    if (!r) { el.innerHTML = ''; return; }
+    var m = r.m, h = '<div class="msumh"><h3>' + esc(m.name) + (m.price_per_guest != null ? ' · ' + money(m.price_per_guest) + ' לסועד' : '') + '</h3>' +
+      '<button type="button" class="lnk" data-mfix="1">שינוי</button></div>';
+    h += '<p class="msg">' + (r.g ? r.g + ' סועדים' : '<span class="mwarnx">עוד לא נכתב מספר סועדים</span>') + '</p>';
+    if (!r.count) h += '<p class="mwarnx">עוד לא נבחרו מנות.</p>';
+    else h += '<ul class="msl">' + summaryLines(r).map(function (l) { return /^— /.test(l) ? '<li class="mml">' + esc(l.replace(/^— | —$/g, '')) + '</li>' : '<li>' + esc(l) + '</li>'; }).join('') + '</ul>';
+    var ex = generalExtras(m).filter(function (x) { return sel.extras.indexOf(x.id) >= 0; });
+    if (ex.length) h += '<p class="msm"><b>תוספות:</b> ' + ex.map(function (x) { return esc(x.name) + ' (' + money(x.price_per_guest) + ' לסועד)'; }).join(', ') + '</p>';
+    if (r.upg.length) h += '<p class="msm"><b>שדרוגים:</b> ' + r.upg.map(function (u) { return esc(u.x.name) + ' – ' + u.qty + ' × ' + money(u.x.price_per_guest); }).join(', ') + '</p>';
+    var warn = r.under.map(function (u) { return 'חסר: ' + underTxt(m, u); }).concat(r.splitBad.map(function (b) { return 'חלוקת מנות ב' + CATS[b.s.category_id].name + ': ' + b.tot + ' מתוך ' + r.g; }));
+    if (warn.length) h += '<ul class="mswarn">' + warn.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>';
+    if (r.g && m.price_per_guest != null) h += '<p class="mstot">סה"כ משוער: <b>' + money(r.est) + '</b><small>הסכום הסופי נקבע מול העסק</small></p>';
+    el.innerHTML = h;
+  }
 
   /* ── הפס התחתון: תפריט, מספר מנות שנבחרו, סה"כ משוער ── */
   function renderBar() {
     var r = calc(), bar = $('bar');
+    renderSummary(r);
     if (!r || !r.count) { bar.hidden = true; H.setBarOpen(false); return; }
     bar.hidden = false;
     $('barTitle').textContent = r.m.name + ' · ' + (r.count === 1 ? 'מנה אחת נבחרה' : r.count + ' מנות נבחרו');
@@ -169,6 +187,7 @@
       if (r.g && m.price_per_guest != null) t += '\n*סה"כ משוער: ' + money(r.est) + '*\n(הסכום הסופי ייקבע מול העסק)';
       return t;
     },
+    formHost: function () { return $('mOrdForm'); },
     missing: function () { var r = calc(); return r ? r.under.map(function (u) { return underTxt(r.m, u); }) : []; },
     /* לפני פתיחת טופס ההזמנה: אם לא נבחרו כל הסוגים — הודעה. הלקוח מחליט: להשלים, או להמשיך בכל זאת */
     confirmMissing: function (onGo) {
@@ -200,6 +219,7 @@
 
   function bind() {
     var box = $('menuBox');
+    $('menuOrder').addEventListener('click', function (e) { if (e.target.closest('[data-mfix]')) H.goTo($('heading')); });
     box.addEventListener('click', function (e) {
       var t = e.target.closest('[data-mpick],[data-mback],[data-mtog]'); if (!t) return;
       if (t.dataset.mpick) {
@@ -255,7 +275,10 @@
       // במקום החיפוש, הקטגוריות והרשת — אזור התפריטים
       ['featuredSec', 'cats'].forEach(function (id) { var el = $(id); if (el) el.hidden = true; });
       var srch = document.querySelector('.mainc .search'); if (srch) srch.hidden = true;
-      var all = $('all'); all.innerHTML = '<div id="menuBox" class="menubox"></div>';
+      var all = $('all'); all.innerHTML = '<div id="menuBox" class="menubox"></div>' +
+        /* שלב 2 בעמוד עצמו: סיכום ההזמנה, ומתחתיו טופס פרטי האירוע (catalog.js מעביר אותו לכאן) */
+        '<section id="menuOrder" class="morder" aria-labelledby="mOrdH" hidden><div class="sec-h"><h2 id="mOrdH">סיכום ופרטי האירוע</h2><span class="rule"></span></div>' +
+        '<div class="msum" id="mSum"></div><div id="mOrdForm"></div></section>';
       var how = $('howSteps');
       if (how) how.innerHTML = [['בוחרים תפריט', 'לכל תפריט מחיר לסועד, ומה כלול בו.'], ['בוחרים מנות', 'בכל קטגוריה כתוב כמה מנות כלולות. בעיקריות מחלקים את מספר הסועדים בין המנות.'],
         ['שולחים את ההזמנה', 'ממלאים את פרטי האירוע, והעסק חוזר אליכם לאישור ולמחיר הסופי.']].map(function (x, n) {
