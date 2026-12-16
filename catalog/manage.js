@@ -369,12 +369,14 @@
     var lastMeal = -1, h = '<h3>תפריט: ' + esc(m.name) + (m.price_per_guest != null ? ' · ' + money(m.price_per_guest) + ' לסועד' : '') + '</h3>';
     if (m.min_guests && o.guests < m.min_guests) h += '<p class="owarn">⚠ ' + o.guests + ' סועדים — פחות מהמינימום (' + m.min_guests + ')</p>';
     (m.sections || []).forEach(function (s) {
-      if (!s.chosen || !s.chosen.length) return;
+      var nCh = (s.chosen || []).length;
+      if (!nCh && !s.included) return;
       if (s.meal && s.meal !== lastMeal) { lastMeal = s.meal; h += '<h4 class="omeal">' + esc(s.meal_name || '') + '</h4>'; }
       h += '<div class="osec"><b>' + esc(s.category) + '</b> <small>' + s.chosen.length + (s.included ? ' מתוך ' + s.included : '') + '</small>' +
         (s.over ? ' <span class="owarn">⚠ ' + s.over + ' מעבר למכסה</span>' : '') +
+        (nCh < s.included ? ' <span class="owarn">⚠ ' + (nCh ? 'חסרות ' + (s.included - nCh) : 'לא נבחר') + '</span>' : '') +
         (s.split && s.split_total !== o.guests ? ' <span class="owarn">⚠ חולקו ' + s.split_total + ' מתוך ' + o.guests + '</span>' : '') +
-        '<ul class="oitems">' + s.chosen.map(function (i) { return '<li><span>' + esc(i.name) + '</span>' + (s.split ? '<small>' + (i.portions || 0) + ' מנות</small>' : '') + '</li>'; }).join('') + '</ul></div>';
+        (nCh ? '<ul class="oitems">' : '') + (s.chosen || []).map(function (i) { return '<li><span>' + esc(i.name) + '</span>' + (s.split ? '<small>' + (i.portions || 0) + ' מנות</small>' : '') + '</li>'; }).join('') + (nCh ? '</ul>' : '') + '</div>';
     });
     if (m.extras && m.extras.length) h += '<p class="osmall">תוספות: ' + m.extras.map(function (x) { return esc(x.name) + ' (' + money(x.price) + ' לסועד)'; }).join(', ') + '</p>';
     if (m.upgrades && m.upgrades.length) h += '<p class="osmall">שדרוגים: ' + m.upgrades.map(function (x) { return esc(x.name) + ' – ' + x.qty + ' × ' + money(x.price); }).join(', ') + '</p>';

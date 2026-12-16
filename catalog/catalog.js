@@ -363,6 +363,7 @@
     document.addEventListener('click', function (e) {
       if (!e.target.closest('#send') || !C.event_form) return;
       e.preventDefault();
+      if (MENU && MENU.missing().length) return MENU.confirmMissing(openForm);
       openForm();
     });
 
@@ -659,7 +660,7 @@
   }
 
   /* ── תפריטים לקייטרינג (menus.js): נטען רק בקטלוג עם טופס אירוע שיש בו תפריטים ── */
-  var MENU = null, MENUS_JS = '/catalog/menus.js?v=1';
+  var MENU = null, MENUS_JS = '/catalog/menus.js?v=2';
   function startMenus() {
     if (!C.event_form) return Promise.resolve();
     var tok = sessionToken();
@@ -668,7 +669,7 @@
     }).then(function (r) { return r.ok ? r.json() : []; }).then(function (ms) {
       if (!ms || !ms.length) return;
       return loadScript(MENUS_JS).then(function () {
-        MENU = window.BizcatMenus.start(C, ms, { esc: esc, fmt: fmt, goTo: goTo, announce: announce, keepFocus: keepFocus, setBarOpen: setBarOpen, syncBar: syncBar, items: items, cats: cats });
+        MENU = window.BizcatMenus.start(C, ms, { esc: esc, fmt: fmt, goTo: goTo, announce: announce, keepFocus: keepFocus, setBarOpen: setBarOpen, syncBar: syncBar, trapTab: trapTab, items: items, cats: cats });
       });
     }).catch(function () { MENU = null; });
   }

@@ -467,3 +467,9 @@ a.phone { text-decoration: none; }
 .mex span { flex: 1 1 auto; }
 .mex b { color: var(--navy); font-size: 14px; }
 .lrow.mline { display: block; padding: 6px 0; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+/* תפריט: לא נבחרו כל הסוגים — לפני ההזמנה */
+.mmiss ul { margin: 6px 0 10px; padding-inline-start: 20px; }
+.mmiss li { margin: 4px 0; font-weight: 700; }
+.mmbtns { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.mmbtns .btn { width: 100%; margin: 0; }
+@media (max-width: 720px) { #mMissShade { padding: 16px; align-items: center; } #mMissShade .mmiss { height: auto; min-height: 0; max-height: calc(100vh - 32px); align-self: center; border-radius: 18px; } }

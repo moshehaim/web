@@ -23,16 +23,18 @@
   function chosen(s) { var p = picksOf(s.id); return itemsOf(s).filter(function (i) { return Object.prototype.hasOwnProperty.call(p, i.id); }); }
   function upgradeFor(m, itemId) { return m.bizcat_menu_extras.filter(function (x) { return x.item_id === itemId; })[0] || null; }
   function generalExtras(m) { return m.bizcat_menu_extras.filter(function (x) { return !x.item_id; }).sort(function (a, b) { return a.sort_order - b.sort_order; }); }
+  function underTxt(m, u) { var c = CATS[u.s.category_id].name; return (m.kind === 'shabbat' ? mealName(m, u.s.meal) + ' – ' : '') + c + ': נבחרו ' + u.n + ' מתוך ' + u.s.included; }
   function guests() { var g = Number(sel && sel.guests); return g >= 1 && g <= 5000 && Math.round(g) === g ? g : 0; }
 
   /* ── חישוב ── */
   function calc() {
     var m = cur(); if (!m) return null;
-    var g = guests(), per = Number(m.price_per_guest || 0), upg = [], over = [], splitBad = [], count = 0;
+    var g = guests(), per = Number(m.price_per_guest || 0), upg = [], over = [], under = [], splitBad = [], count = 0;
     generalExtras(m).forEach(function (x) { if (sel.extras.indexOf(x.id) >= 0) per += Number(x.price_per_guest); });
     sections(m).forEach(function (s) {
       var ch = chosen(s); count += ch.length;
       if (ch.length > s.included) over.push({ s: s, n: ch.length });
+      if (ch.length < s.included) under.push({ s: s, n: ch.length });
       if (s.split && ch.length && g) { var tot = ch.reduce(function (a, i) { return a + (Number(picksOf(s.id)[i.id]) || 0); }, 0); if (tot !== g) splitBad.push({ s: s, tot: tot }); }
       ch.forEach(function (i) {
         var u = upgradeFor(m, i.id); if (!u) return;
@@ -41,7 +43,7 @@
       });
     });
     var est = g ? per * g + upg.reduce(function (a, u) { return a + u.amount; }, 0) : 0;
-    return { m: m, g: g, per: per, upg: upg, over: over, splitBad: splitBad, count: count, est: est, base: m.price_per_guest };
+    return { m: m, g: g, per: per, upg: upg, over: over, under: under, splitBad: splitBad, count: count, est: est, base: m.price_per_guest };
   }
 
   /* ── תצוגה: רשימת תפריטים ── */
@@ -161,10 +163,37 @@
       var ex = generalExtras(m).filter(function (x) { return sel.extras.indexOf(x.id) >= 0; });
       if (ex.length) t += '\n*תוספות:* ' + ex.map(function (x) { return x.name + ' (' + money(x.price_per_guest) + ' לסועד)'; }).join(', ') + '\n';
       if (r.upg.length) t += '*שדרוגים:* ' + r.upg.map(function (u) { return u.x.name + ' – ' + u.qty + ' × ' + money(u.x.price_per_guest); }).join(', ') + '\n';
+      if (r.under.length) t += '⚠ לא הושלם: ' + r.under.map(function (u) { return underTxt(m, u); }).join(', ') + '\n';
       if (r.splitBad.length) t += '⚠ חלוקת מנות: ' + r.splitBad.map(function (b) { return CATS[b.s.category_id].name + ' ' + b.tot + ' מתוך ' + r.g; }).join(', ') + '\n';
       if (r.g && m.min_guests && r.g < m.min_guests) t += '⚠ פחות מהמינימום (' + m.min_guests + ' סועדים)\n';
       if (r.g && m.price_per_guest != null) t += '\n*סה"כ משוער: ' + money(r.est) + '*\n(הסכום הסופי ייקבע מול העסק)';
       return t;
+    },
+    missing: function () { var r = calc(); return r ? r.under.map(function (u) { return underTxt(r.m, u); }) : []; },
+    /* לפני פתיחת טופס ההזמנה: אם לא נבחרו כל הסוגים — הודעה. הלקוח מחליט: להשלים, או להמשיך בכל זאת */
+    confirmMissing: function (onGo) {
+      var r = calc(), opener = document.activeElement;
+      var sh = document.createElement('div'); sh.className = 'shade'; sh.id = 'mMissShade';
+      sh.innerHTML = '<div class="dlg eform mmiss" role="alertdialog" aria-modal="true" aria-labelledby="mMissT" aria-describedby="mMissD">' +
+        '<div class="eh"><h2 id="mMissT">עוד לא בחרתם הכול</h2><button type="button" class="x" data-mm="close" aria-label="סגירה">×</button></div>' +
+        '<div id="mMissD"><p>בתפריט "' + esc(r.m.name) + '" כלולים עוד:</p><ul>' + r.under.map(function (u) {
+          return '<li>' + esc(underTxt(r.m, u)) + '</li>'; }).join('') + '</ul><p class="ehint">אפשר להשלים עכשיו, או להמשיך — העסק יראה מה חסר.</p></div>' +
+        '<div class="mmbtns"><button type="button" class="btn btn-blue" data-mm="fix">להשלים את הבחירה</button><button type="button" class="btn btn-ghost" data-mm="go">להמשיך להזמנה</button></div></div>';
+      document.body.appendChild(sh); document.body.style.overflow = 'hidden';
+      function done(how) {
+        document.removeEventListener('keydown', key); sh.remove(); document.body.style.overflow = '';
+        if (how === 'go') return onGo();
+        if (how === 'fix') {
+          var first = r.under[0].s, sec = document.querySelector('#menuBox [data-sec="' + first.id + '"]'), hd = sec && sec.querySelector('h3,h4');
+          if (H.setBarOpen) H.setBarOpen(false);
+          if (hd) return H.goTo(hd);
+        }
+        if (opener && opener.focus && document.contains(opener)) opener.focus();
+      }
+      function key(e) { if (e.key === 'Escape') return done('close'); if (H.trapTab) H.trapTab(e, sh.firstChild); }
+      document.addEventListener('keydown', key);
+      sh.addEventListener('click', function (e) { var b = e.target.closest('[data-mm]'); if (b) done(b.getAttribute('data-mm')); else if (e.target === sh) done('close'); });
+      sh.querySelector('[data-mm="fix"]').focus();
     },
     estimateText: function () { var r = calc(); return r && r.g && r.m.price_per_guest != null ? money(r.est) : ''; }
   };
