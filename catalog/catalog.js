@@ -718,6 +718,8 @@
           if (!MENU) { renderCats(); renderGrid(); renderBar(); }
           bind();
           $('state').hidden = true; $('siteView').hidden = false; syncBar();
+          /* לעמודים עם פתיחה מורחבת (showcase.js): הנתונים מוכנים */
+          try { document.dispatchEvent(new CustomEvent('bizcat:ready', { detail: { C: C, cats: cats, items: items, menu: !!MENU } })); } catch (e) {}
           if (!MENU) fromHash();
           if (WINDOWS.length) {   // העמוד נשאר פתוח עד כניסת השבת: נסגר לבד
             setInterval(function () { if (closedNow()) showClosed(); }, 60000);

@@ -1,0 +1,66 @@
+/* פתיחה מורחבת לקטלוג (showcase.js): מנה גדולה על רקע צבעוני, מתחלפת בגלילה לפי קטגוריה.
+ * בתנועה: במה דביקה, הפאנלים מונחים זה על זה וה-JS מזיז אותם. בלי תנועה (prefers-reduced-motion): פאנלים רגילים זה מתחת לזה. */
+.sc-on .banner { display: none; }
+.sc { position: relative; --ink: #fff; color: #fff; font-family: var(--font); }
+.sc-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #2B1A12; transition: none; }
+.sc-p { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 4vw;
+  padding: 0 max(24px, calc((100vw - 1200px) / 2 + 24px)); color: var(--pin); pointer-events: none; }
+.sc-p.on { pointer-events: auto; }
+.sc-word { position: absolute; inset-inline: -10vw; top: 50%; transform: translateY(-50%); text-align: center; white-space: nowrap;
+  font-size: clamp(120px, 24vw, 380px); font-weight: 900; line-height: .8; letter-spacing: -.03em; color: currentColor; opacity: .1; pointer-events: none; user-select: none; }
+.sc-txt { position: relative; z-index: 2; max-width: 520px; }
+.sc-kick { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; letter-spacing: .02em; opacity: .85; margin-bottom: 14px; }
+.sc-kick::before { content: ''; width: 28px; height: 2px; background: currentColor; border-radius: 2px; }
+.sc-txt h2 { font-size: clamp(44px, 6.2vw, 92px); font-weight: 900; line-height: .95; letter-spacing: -.02em; margin: 0 0 18px; text-wrap: balance; }
+.sc-intro .sc-txt h2 { font-size: clamp(40px, 5.4vw, 80px); }
+.sc-dish { font-size: clamp(19px, 1.8vw, 24px); font-weight: 700; margin: 0 0 6px; }
+.sc-desc { font-size: 17px; line-height: 1.55; margin: 0 0 26px; opacity: .88; max-width: 44ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sc-cta { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 999px; border: 0; cursor: pointer;
+  font: 700 17px/1 var(--font); background: var(--cta-bg, #fff); color: var(--cta-ink, #1B120C); box-shadow: 0 10px 26px rgba(0,0,0,.22);
+  transition: transform 160ms cubic-bezier(.23,1,.32,1); }
+.sc-cta:active { transform: scale(.97); }
+.sc-cta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sc-cta:focus-visible, .sc-dot:focus-visible, .sc-skip:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.sc-art { position: relative; z-index: 1; height: 100%; display: grid; place-items: center; }
+.sc-plate { width: min(42vw, 68vh, 560px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #F4EFE8;
+  box-shadow: 0 0 0 clamp(6px, .9vw, 12px) rgba(255,255,255,.96), 0 40px 80px -20px rgba(0,0,0,.55), 0 18px 30px -12px rgba(0,0,0,.35); will-change: transform; }
+.sc-plate img, .sc-sat img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sc-sat { position: absolute; width: min(13vw, 160px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #F4EFE8;
+  box-shadow: 0 0 0 5px rgba(255,255,255,.95), 0 20px 36px -12px rgba(0,0,0,.45); will-change: transform; }
+.sc-sat.s1 { top: 12%; inset-inline-end: 4%; }
+.sc-sat.s2 { bottom: 10%; inset-inline-start: 6%; width: min(10vw, 124px); }
+.sc-dots { position: absolute; z-index: 5; inset-inline-end: max(14px, 2vw); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; }
+.sc-dot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 30px; border: 0; background: none; color: inherit; cursor: pointer; font: 600 13px/1 var(--font); padding: 0; }
+.sc-dot span { opacity: 0; transform: translateX(-6px); transition: opacity 200ms ease, transform 200ms ease; white-space: nowrap; }
+.sc-dot i { width: 10px; height: 10px; border-radius: 50%; background: currentColor; opacity: .4; transition: opacity 200ms ease, transform 200ms ease; flex: none; }
+.sc-dot.cur i { opacity: 1; transform: scale(1.35); }
+.sc-dot.cur span { opacity: .9; transform: none; }
+@media (hover: hover) and (pointer: fine) { .sc-dot:hover span { opacity: .9; transform: none; } .sc-cta:hover { transform: translateY(-1px); } }
+.sc-skip { position: absolute; z-index: 5; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid currentColor;
+  background: transparent; color: inherit; font: 600 15px/1 var(--font); cursor: pointer; opacity: .85; }
+.sc-skip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; animation: sc-bob 1.6s ease-in-out infinite; }
+@keyframes sc-bob { 50% { transform: translateY(3px); } }
+
+@media (max-width: 760px) {
+  .sc-p { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; gap: 0; padding: max(28px, 6svh) 22px 76px; }
+  .sc-txt { max-width: none; }
+  .sc-txt h2 { font-size: clamp(38px, 11vw, 56px); margin-bottom: 10px; }
+  .sc-intro .sc-txt h2 { font-size: clamp(34px, 9.6vw, 50px); }
+  .sc-kick { margin-bottom: 10px; font-size: 14px; }
+  .sc-dish { font-size: 18px; }
+  .sc-desc { font-size: 15.5px; margin-bottom: 18px; -webkit-line-clamp: 2; }
+  .sc-cta { min-height: 48px; font-size: 16px; padding: 0 22px; }
+  .sc-plate { width: min(74vw, 40svh); }
+  .sc-sat { width: 22vw; } .sc-sat.s1 { top: 4%; inset-inline-end: 0; } .sc-sat.s2 { bottom: 2%; inset-inline-start: 2%; width: 17vw; }
+  .sc-word { top: 66%; font-size: 38vw; }
+  .sc-dots { top: auto; bottom: 22px; inset-inline-end: 18px; transform: none; flex-direction: row; gap: 2px; }
+  .sc-dot { min-width: 22px; min-height: 44px; justify-content: center; } .sc-dot span { display: none; }
+  .sc-skip { left: auto; right: 22px; transform: none; bottom: 18px; }
+}
+
+/* בלי תנועה: פאנלים רגילים, כל אחד בצבע שלו */
+.sc.static .sc-stage { position: static; height: auto; background: none; }
+.sc.static .sc-p { position: relative; inset: auto; min-height: 88vh; min-height: 88svh; pointer-events: auto; background: var(--pbg); }
+.sc.static .sc-dots, .sc.static .sc-skip { display: none; }
+@media (max-width: 760px) { .sc.static .sc-art { min-height: 46svh; } }
