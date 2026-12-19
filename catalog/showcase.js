@@ -12,7 +12,7 @@
     { bg: '#A8481B', ink: '#FFFFFF', cta: '#FFFFFF', ctaInk: '#6E2E10' }
   ];
   var INTRO = { bg: '#2B1A12', ink: '#FFF3E6', cta: '#F2B705', ctaInk: '#2B1A12' };
-  var MAX = 5;
+  var MAX = 4;
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
   var DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
 
