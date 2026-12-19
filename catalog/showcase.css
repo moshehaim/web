@@ -68,20 +68,24 @@
 @media (max-width: 760px) { .sc.static .sc-art { min-height: 46svh; } }
 
 /* ── שאר העמוד באותה שפה: כותרת כהה כמו הפתיחה, רקע שמנת חם, קטגוריות בצבעים של הפתיחה ── */
-.wrap.sc-on { --page: #F7F0E6; --soft: #EFE3D3; --soft-2: #F9F4EC; --navy: #2B1A12; --strong: #A8481B; --line: #E5D6C3; --ink: #22160F; --ink-2: #4A3A2E; --ink-3: #6B5848; background: var(--page); }
+.wrap.sc-on { --sc-base: #2B1A12; --sc-deep: #1E120C; --sc-ink: #FFF3E6; --sc-page: #F7F0E6; --sc-acc: #F2B705; --sc-acc-ink: #2B1A12;
+  --page: var(--sc-page); --soft: #EFE3D3; --soft-2: #F9F4EC; --navy: var(--sc-base); --strong: #A8481B; --line: #E5D6C3; --ink: #22160F; --ink-2: #4A3A2E; --ink-3: #6B5848; background: var(--page); }
+.wrap.sc-on.sc-goods { --sc-base: #141B2D; --sc-deep: #0C111E; --sc-ink: #F2F5FA; --sc-page: #F3F5F9; --sc-acc: #FFC93C; --sc-acc-ink: #141B2D;
+  --soft: #E6EBF3; --soft-2: #F6F8FB; --strong: #1A56C4; --line: #DCE3EF; --ink: #14181F; --ink-2: #3A4250; --ink-3: #5B6472; }
 body:has(.wrap.sc-on) { background: #F7F0E6; }
-.sc-on .top { background: #1E120C; }
-.sc-on .bizhead { background: #2B1A12; color: #FFF3E6; --focus: #F2B705; }
-.sc-on .bizhead .logo, .sc-on .bizhead .headcontact a, .sc-on .bizhead .phone { color: #FFF3E6; }
-.sc-on .bizhead .logo .mark { background: #F2B705; color: #2B1A12; }
+body:has(.wrap.sc-goods) { background: #F3F5F9; }
+.sc-on .top { background: var(--sc-deep); }
+.sc-on .bizhead { background: var(--sc-base); color: var(--sc-ink); --focus: var(--sc-acc); }
+.sc-on .bizhead .logo, .sc-on .bizhead .headcontact a, .sc-on .bizhead .phone { color: var(--sc-ink); }
+.sc-on .bizhead .logo .mark { background: var(--sc-acc); color: var(--sc-acc-ink); }
 .sc-on .bizhead .headcontact .wa .ico { color: #7BD8A4; }
 .sc-on .bizhead .headcontact .sep { background: rgba(255,243,230,.25); }
-.sc-on .nav { background: #2B1A12; border-color: #2B1A12; --focus: #F2B705; }
+.sc-on .nav { background: var(--sc-base); border-color: var(--sc-base); --focus: var(--sc-acc); }
 .sc-on .nav button { color: rgba(255,243,230,.82); }
 .sc-on .nav button:hover { background: rgba(255,243,230,.08); }
-.sc-on .nav button.cur { background: #F2B705; color: #2B1A12; }
-.sc-on .site-foot { background: #2B1A12; }
-.sc-on .site-foot .logo .mark { background: #F2B705; color: #2B1A12; }
+.sc-on .nav button.cur { background: var(--sc-acc); color: var(--sc-acc-ink); }
+.sc-on .site-foot { background: var(--sc-base); }
+.sc-on .site-foot .logo .mark { background: var(--sc-acc); color: var(--sc-base); }
 
 /* תפריטים */
 .sc-on .mcard { border: 0; border-radius: 20px; box-shadow: 0 1px 2px rgba(43,26,18,.06), 0 10px 28px -12px rgba(43,26,18,.22); }
@@ -152,3 +156,19 @@ body:has(.wrap.sc-on) { background: #F7F0E6; }
 .sc-on .mit:has(.mph), .sc-noimg .mit { background: #fff; }
 .sc-noimg .mitems { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 @media (max-width: 760px) { .sc-noimg .mitems { grid-template-columns: 1fr; } }
+
+/* ── קטלוג מוצרים (ציוד לאירועים וכו'): תמונה מלבנית, מחיר בפרק, ועיצוב הכרטיסים מתחת ── */
+.sc-rect .sc-plate { width: min(36vw, 56vh, 470px); aspect-ratio: 4 / 5; border-radius: 22px;
+  box-shadow: 0 0 0 clamp(5px, .6vw, 8px) rgba(255,255,255,.96), 0 40px 80px -24px rgba(0,0,0,.55), 0 16px 28px -12px rgba(0,0,0,.3); }
+.sc-rect .sc-sat { border-radius: 14px; }
+.sc-price { display: flex; align-items: baseline; gap: 6px; margin: 2px 0 20px; font-size: 15px; font-weight: 600; opacity: .92; }
+.sc-price b { font-size: clamp(24px, 2.4vw, 32px); font-weight: 900; }
+@media (max-width: 760px) { .sc-rect .sc-plate { width: min(62vw, 36svh); } .sc-price { margin-bottom: 14px; } }
+.sc-goods .tile { border: 0; border-radius: 18px; box-shadow: 0 1px 2px rgba(20,27,45,.06), 0 8px 22px -12px rgba(20,27,45,.25); }
+.sc-goods .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--strong), 0 8px 22px -12px rgba(20,27,45,.25); }
+.sc-goods .card { border: 0; border-radius: 20px; box-shadow: 0 1px 2px rgba(20,27,45,.06), 0 12px 30px -14px rgba(20,27,45,.3); transition: transform 200ms cubic-bezier(.23,1,.32,1), box-shadow 200ms ease; }
+@media (hover: hover) and (pointer: fine) { .sc-goods .card:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(20,27,45,.06), 0 18px 40px -14px rgba(20,27,45,.35); } }
+.sc-goods .sec-h .rule { background: var(--sc-acc); }
+.sc-goods .steps li, .sc-goods .perks { border: 0; box-shadow: 0 1px 2px rgba(20,27,45,.05), 0 8px 24px -14px rgba(20,27,45,.22); }
+.sc-goods .perks { background: #fff; }
+.sc-goods .search input { border-color: #C9D1DC; }
