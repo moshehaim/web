@@ -66,3 +66,47 @@
 .sc.static .sc-p { position: relative; inset: auto; min-height: 88vh; min-height: 88svh; pointer-events: auto; background: var(--pbg); }
 .sc.static .sc-dots, .sc.static .sc-skip { display: none; }
 @media (max-width: 760px) { .sc.static .sc-art { min-height: 46svh; } }
+
+/* ── שאר העמוד באותה שפה: כותרת כהה כמו הפתיחה, רקע שמנת חם, קטגוריות בצבעים של הפתיחה ── */
+.wrap.sc-on { --page: #F7F0E6; --soft: #EFE3D3; --soft-2: #F9F4EC; --navy: #2B1A12; --strong: #A8481B; --line: #E5D6C3; --ink: #22160F; --ink-2: #4A3A2E; --ink-3: #6B5848; background: var(--page); }
+body:has(.wrap.sc-on) { background: #F7F0E6; }
+.sc-on .top { background: #1E120C; }
+.sc-on .bizhead { background: #2B1A12; color: #FFF3E6; --focus: #F2B705; }
+.sc-on .bizhead .logo, .sc-on .bizhead .headcontact a, .sc-on .bizhead .phone { color: #FFF3E6; }
+.sc-on .bizhead .logo .mark { background: #F2B705; color: #2B1A12; }
+.sc-on .bizhead .headcontact .wa .ico { color: #7BD8A4; }
+.sc-on .bizhead .headcontact .sep { background: rgba(255,243,230,.25); }
+.sc-on .nav { background: #2B1A12; border-color: #2B1A12; --focus: #F2B705; }
+.sc-on .nav button { color: rgba(255,243,230,.82); }
+.sc-on .nav button:hover { background: rgba(255,243,230,.08); }
+.sc-on .nav button.cur { background: #F2B705; color: #2B1A12; }
+.sc-on .site-foot { background: #2B1A12; }
+.sc-on .site-foot .logo .mark { background: #F2B705; color: #2B1A12; }
+
+/* תפריטים */
+.sc-on .mcard { border: 0; border-radius: 20px; box-shadow: 0 1px 2px rgba(43,26,18,.06), 0 10px 28px -12px rgba(43,26,18,.22); }
+.sc-on .mcard .btn, .sc-on .menubox .btn-blue { background: #2B1A12; color: #FFF3E6; }
+.sc-on .mprice b { color: #A8481B; }
+.sc-on .mhead { border-color: var(--line); }
+.sc-on .msec { --cc: #2B1A12; --cc-ink: #fff; background: #fff; border-radius: 20px; padding: 16px; box-shadow: 0 1px 2px rgba(43,26,18,.05), 0 8px 24px -14px rgba(43,26,18,.2); }
+.sc-on .msh h3, .sc-on .msh h4 { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 10px; background: var(--cc); color: var(--cc-ink); font-size: 18px; font-weight: 900; }
+.sc-on .mcount { background: var(--soft-2); color: var(--ink-2); }
+.sc-on .mmeal { background: #2B1A12; color: #FFF3E6; }
+.sc-on .mitems { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 12px; }
+.sc-on .mit { border: 0; border-radius: 16px; background: var(--soft-2); box-shadow: inset 0 0 0 1.5px var(--line); transition: box-shadow 160ms ease, transform 140ms cubic-bezier(.23,1,.32,1); }
+.sc-on .mit:active { transform: scale(.98); }
+.sc-on .mit.on { box-shadow: inset 0 0 0 3px var(--cc); background: #fff; }
+.sc-on .mtog { flex-direction: column; align-items: stretch; gap: 0; padding: 0; min-height: 0; position: relative; }
+.sc-on .mtog img, .sc-on .mtog .mph { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 16px 16px 0 0; }
+.sc-on .mtx { padding: 10px 12px 12px; }
+.sc-on .mtx b { font-size: 16px; line-height: 1.25; }
+.sc-on .mtx small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sc-on .mchk { position: absolute; top: 8px; inset-inline-start: 8px; width: 34px; height: 34px; background: rgba(255,255,255,.95); border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.18); color: #2B1A12; }
+.sc-on .mit.on .mchk { background: var(--cc); color: var(--cc-ink); }
+.sc-on .mex { background: #fff; }
+.sc-on .msum { border: 0; border-radius: 20px; box-shadow: 0 1px 2px rgba(43,26,18,.06), 0 10px 28px -12px rgba(43,26,18,.22); border-inline-start: 5px solid #F2B705; }
+@media (max-width: 760px) {
+  .sc-on .msec { padding: 12px; border-radius: 16px; }
+  .sc-on .mitems { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sc-on .mtx { padding: 8px 10px 10px; } .sc-on .mtx b { font-size: 15px; }
+}

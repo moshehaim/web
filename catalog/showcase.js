@@ -86,6 +86,18 @@
       }).join('') + '</div>' +
       '<button type="button" class="sc-skip" data-sc-skip>דילוג לקטלוג' + DOWN + '</button></div>';
     nav.parentNode.insertBefore(sec, nav);
+    /* בחירת המנות: כל קטגוריה בצבע שלה מהפתיחה (התפריט נבנה מחדש בכל שינוי, לכן צובעים שוב) */
+    var colorOf = {}; list.forEach(function (c, i) { colorOf[c.cat.name] = PAL[i % PAL.length]; });
+    var extra = 0, rest = {};
+    function tint() {
+      [].forEach.call(document.querySelectorAll('.msec'), function (m) {
+        var h = m.querySelector('.msh h3, .msh h4'); if (!h) return;
+        var name = h.textContent.trim(), pal = colorOf[name] || rest[name] || (rest[name] = PAL[(list.length + extra++) % PAL.length]);
+        if (m.style.getPropertyValue('--cc') !== pal.bg) { m.style.setProperty('--cc', pal.bg); m.style.setProperty('--cc-ink', pal.ink); }
+      });
+    }
+    tint();
+    if (window.MutationObserver) { var tq = 0; new MutationObserver(function () { if (!tq) tq = requestAnimationFrame(function () { tq = 0; tint(); }); }).observe(document.getElementById('main') || wrap, { childList: true, subtree: true }); }
     wrap.classList.add('sc-on');
 
     var stage = sec.firstChild, els = [].slice.call(sec.querySelectorAll('.sc-p')), dots = [].slice.call(sec.querySelectorAll('.sc-dot'));
