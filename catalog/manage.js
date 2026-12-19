@@ -806,9 +806,22 @@
     sb.from('bizcat_catalogs').update(f).eq('id', C.id).then(function (r) { ok(r); Object.assign(C, f); state.busy = false; state.saved = 'נשמר. השינוי מופיע בעמוד.'; render(); }).catch(fail);
   }
   /* תבנית וצורה נשמרות מיד בלחיצה (בלי "שמירה"), כדי שהשינוי יופיע בעמוד מיד */
+  var IS_DEMO = /[?&]demo=/.test(location.search);   // מסך ניהול להדגמה: לא נשמר כלום, ולכן "צפייה בעמוד" מעביר את הבחירות בכתובת
+  function designQS() {
+    if (!IS_DEMO || !C) return '';
+    var q = [], ds = C.design || {};
+    if (C.template) q.push('tpl=' + C.template);
+    if (ds.shape) q.push('shape=' + ds.shape);
+    if (ds.menu_images === false) q.push('menuimg=0');
+    return q.length ? '?' + q.join('&') : '';
+  }
   function saveDesign(patch, msg) {
     patch.updated_at = now();
-    return sb.from('bizcat_catalogs').update(patch).eq('id', C.id).then(function (r) { ok(r); Object.assign(C, patch); toast(msg); }).catch(fail);
+    return sb.from('bizcat_catalogs').update(patch).eq('id', C.id).then(function (r) {
+      ok(r); Object.assign(C, patch);
+      var vp = $('viewPage'); if (vp) vp.href = '/catalog/' + C.slug + '/' + designQS();
+      toast(IS_DEMO ? 'נבחר ✓ לחצו "צפייה בעמוד" כדי לראות' : msg);
+    }).catch(fail);
   }
   function setLogo(url, old) {
     return sb.from('bizcat_catalogs').update({ header_image_url: url, updated_at: now() }).eq('id', C.id).then(function (r) {
@@ -849,7 +862,7 @@
     $('aStatus').textContent = C.is_published ? 'מפורסם' : 'טיוטה — עוד לא פורסם';
     $('aStatus').className = 'badge' + (C.is_published ? '' : ' draft');
     $('aPlan').hidden = PLUS(); $('aPlan').textContent = 'מסלול בסיסי';   // כרגע מסלול אחיד — התווית מופיעה רק אם קטלוג הוגדר בסיסי
-    $('viewPage').href = '/catalog/' + C.slug + '/';
+    $('viewPage').href = '/catalog/' + C.slug + '/' + designQS();
     $('viewPage').textContent = C.is_published ? 'צפייה בעמוד' : 'תצוגה מקדימה';
     document.querySelectorAll('.atabs [data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tab === state.tab); });
     var tabItems = document.querySelector('.atabs [data-tab="items"]'), tabCats = document.querySelector('.atabs [data-tab="cats"]');
