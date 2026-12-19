@@ -13,15 +13,15 @@
   ];
   var INTRO = { bg: '#2B1A12', ink: '#FFF3E6', cta: '#F2B705', ctaInk: '#2B1A12' };
   /* קטלוג מוצרים (לא קייטרינג): צבעי אירוע, בסיס כחול לילה */
-  var PAL_GOODS = [
-    { bg: '#1A56C4', ink: '#FFFFFF', cta: '#FFFFFF', ctaInk: '#123B8A' },
-    { bg: '#FFC93C', ink: '#141B2D', cta: '#141B2D', ctaInk: '#FFE59A' },
-    { bg: '#B3265A', ink: '#FFFFFF', cta: '#FFFFFF', ctaInk: '#7E1A40' },
-    { bg: '#0B7465', ink: '#FFFFFF', cta: '#FFFFFF', ctaInk: '#085247' },
-    { bg: '#6B3FA8', ink: '#FFFFFF', cta: '#FFFFFF', ctaInk: '#4B2A78' },
-    { bg: '#C24A12', ink: '#FFFFFF', cta: '#FFFFFF', ctaInk: '#83310B' }
+  var PAL_GOODS = [   // אירועים: גוונים עמוקים ויוקרתיים, טקסט שנהב וזהב
+    { bg: '#0F3B2E', ink: '#F4EEE3', cta: '#C9A45C', ctaInk: '#17130C' },
+    { bg: '#4A1424', ink: '#F4EEE3', cta: '#C9A45C', ctaInk: '#17130C' },
+    { bg: '#14213D', ink: '#F4EEE3', cta: '#C9A45C', ctaInk: '#17130C' },
+    { bg: '#2E1A3A', ink: '#F4EEE3', cta: '#C9A45C', ctaInk: '#17130C' },
+    { bg: '#3A2A14', ink: '#F4EEE3', cta: '#C9A45C', ctaInk: '#17130C' },
+    { bg: '#1E2A2A', ink: '#F4EEE3', cta: '#C9A45C', ctaInk: '#17130C' }
   ];
-  var INTRO_GOODS = { bg: '#141B2D', ink: '#F2F5FA', cta: '#FFC93C', ctaInk: '#141B2D' };
+  var INTRO_GOODS = { bg: '#121212', ink: '#F4EEE3', cta: '#C9A45C', ctaInk: '#17130C' };
   var MAX = 4;
   /* סגנון כהה: רקע כהה קבוע עם הילה בצבע הקטגוריה, תמונה מלבנית במקום צלחת, בלי סיבוב. בינתיים בכתובת ?sc=dark */
   var DARK = /(^|[?&])sc=dark(&|$)/.test(location.search);
@@ -185,7 +185,7 @@
       var pos = Math.min(n - 1, base + ease(clamp((f - 0.22) / 0.56, 0, 1)));   // עצירה קצרה על כל פרק
       var a = Math.floor(pos), t = pos - a, A = panels[a].pal, B = panels[Math.min(n - 1, a + 1)].pal;
       if (DARK) { var g = mixHex(panels[a].glow, panels[Math.min(n - 1, a + 1)].glow, t); stage.style.background = 'radial-gradient(ellipse 60% 70% at 30% 55%, ' + rgba(g, 0.34) + ', transparent 70%), ' + DARK_BG; }
-      else stage.style.background = mix(A.bg, B.bg, t);
+      else stage.style.background = (FOOD ? '' : 'radial-gradient(ellipse 65% 75% at 32% 50%, rgba(255,255,255,.08), transparent 70%), ') + mix(A.bg, B.bg, t);
       stage.style.color = t < 0.5 ? A.ink : B.ink;
       var on = Math.round(pos);
       parts.forEach(function (q, i) {
@@ -194,7 +194,7 @@
         if (!vis) return;
         q.txt.style.opacity = clamp(1 - d * 2.6, 0, 1);
         q.txt.style.transform = 'translateY(' + (-u * 60) + 'px)';
-        q.plate.style.transform = TEXT ? 'translateY(' + (-u * 104) + 'vh) rotate(' + (-u * 8 + (i % 2 ? 1.5 : -1.5)) + 'deg) scale(' + (1 - Math.min(d, 1) * 0.1) + ')' : (DARK || !FOOD) ? 'translateY(' + (-u * 104) + 'vh)' + (DARK ? '' : ' rotate(' + (-u * 10 + (i % 2 ? 2 : -2)) + 'deg)') + ' scale(' + (1 - Math.min(d, 1) * 0.12) + ')' : 'translateY(' + (-u * 78) + 'vh) rotate(' + (-u * 110 + pos * 18) + 'deg) scale(' + (1 - Math.min(d, 1) * 0.22) + ')';
+        q.plate.style.transform = TEXT ? 'translateY(' + (-u * 104) + 'vh) rotate(' + (-u * 8 + (i % 2 ? 1.5 : -1.5)) + 'deg) scale(' + (1 - Math.min(d, 1) * 0.1) + ')' : (DARK || !FOOD) ? 'translateY(' + (-u * 104) + 'vh)' + '' + ' scale(' + (1 - Math.min(d, 1) * 0.12) + ')' : 'translateY(' + (-u * 78) + 'vh) rotate(' + (-u * 110 + pos * 18) + 'deg) scale(' + (1 - Math.min(d, 1) * 0.22) + ')';
         q.word.style.opacity = clamp(0.08 - d * 0.2, 0, 0.08);
         q.word.style.transform = 'translateY(-50%) translateX(' + (u * 18) + '%)';
         q.sats.forEach(function (s, k) { s.style.transform = 'translateY(' + (-u * (k ? 120 : 100)) + 'vh)' + (DARK || !FOOD ? '' : ' rotate(' + (-u * 60 + pos * (k ? -24 : 30)) + 'deg)'); });
