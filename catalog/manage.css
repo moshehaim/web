@@ -247,3 +247,14 @@ p.owarn { display: inline-block; margin: 4px 0; }
   .mgrid input[type=number] { width: 64px; height: 38px; }
   .gcell { flex-direction: column; gap: 4px; }
 }
+
+/* בורר תבניות */
+.tpv { position: relative; height: 96px; }
+.tpv .st { position: absolute; inset-inline: 0; bottom: 0; height: 22px; }
+.tpv .sh { position: absolute; top: 16px; left: 14px; width: 44px; height: 52px; background: linear-gradient(135deg, #C9B79C, #8C7457); }
+.tpv .sh.round { width: 50px; height: 50px; border-radius: 50%; box-shadow: 0 0 0 3px #fff; }
+.tpv .sh.rect { border-radius: 6px; box-shadow: 0 0 0 2px rgba(255,255,255,.9); }
+.tpv .sh.frame { border-radius: 1px; outline: 1px solid #C9A45C; outline-offset: 3px; }
+.tpv .cl { position: absolute; top: 18px; inset-inline: 14px; height: 30px; border-radius: 6px; background: #EEF4FF; }
+.tpv .ln { position: absolute; top: 22px; right: 14px; width: 40%; height: 7px; border-radius: 3px; }
+.pn .rec { font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: #E3F4EA; color: #17603B; vertical-align: 2px; }

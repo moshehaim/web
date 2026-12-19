@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var PAL = [
-    { bg: '#C7361B', ink: '#FFFFFF', cta: '#FFFFFF', ctaInk: '#8A2410' },
+    { bg: '#B5301A', ink: '#FFFFFF', cta: '#FFFFFF', ctaInk: '#7E200F' },
     { bg: '#F2B705', ink: '#2B1A12', cta: '#2B1A12', ctaInk: '#FFE7A3' },
     { bg: '#2F6B3A', ink: '#FFFFFF', cta: '#FFFFFF', ctaInk: '#1F4A27' },
     { bg: '#7A2E5A', ink: '#FFFFFF', cta: '#FFFFFF', ctaInk: '#5A1F42' },
@@ -22,9 +22,37 @@
     { bg: '#1E2A2A', ink: '#F4EEE3', cta: '#C9A45C', ctaInk: '#17130C' }
   ];
   var INTRO_GOODS = { bg: '#121212', ink: '#F4EEE3', cta: '#C9A45C', ctaInk: '#17130C' };
+  /* בהיר ואלגנטי: שנהב, שמפניה, ורוד עתיק, מרווה ואבן — טקסט פחם */
+  var PAL_LIGHT = [
+    { bg: '#EFE6D6', ink: '#1C1A17', cta: '#1C1A17', ctaInk: '#FBF8F3' },
+    { bg: '#F1E2DD', ink: '#1C1A17', cta: '#1C1A17', ctaInk: '#FBF8F3' },
+    { bg: '#E3E8DD', ink: '#1C1A17', cta: '#1C1A17', ctaInk: '#FBF8F3' },
+    { bg: '#E9E4DC', ink: '#1C1A17', cta: '#1C1A17', ctaInk: '#FBF8F3' },
+    { bg: '#E2E5EA', ink: '#1C1A17', cta: '#1C1A17', ctaInk: '#FBF8F3' },
+    { bg: '#F3EBDD', ink: '#1C1A17', cta: '#1C1A17', ctaInk: '#FBF8F3' }
+  ];
+  var INTRO_LIGHT = { bg: '#FBF8F3', ink: '#1C1A17', cta: '#1C1A17', ctaInk: '#FBF8F3' };
+  /* צבעוני ושמח: צבעים חזקים שמתאימים זה לזה — לאירועי ילדים ומסיבות */
+  var PAL_FUN = [
+    { bg: '#1A56C4', ink: '#FFFFFF', cta: '#FFFFFF', ctaInk: '#123B8A' },
+    { bg: '#FFC93C', ink: '#141B2D', cta: '#141B2D', ctaInk: '#FFE59A' },
+    { bg: '#C2185B', ink: '#FFFFFF', cta: '#FFFFFF', ctaInk: '#8A1040' },
+    { bg: '#0A7564', ink: '#FFFFFF', cta: '#FFFFFF', ctaInk: '#065446' },
+    { bg: '#7A4FD0', ink: '#FFFFFF', cta: '#FFFFFF', ctaInk: '#4F2F94' },
+    { bg: '#B4461A', ink: '#FFFFFF', cta: '#FFFFFF', ctaInk: '#7A2E0F' }
+  ];
+  var INTRO_FUN = { bg: '#141B2D', ink: '#F2F5FA', cta: '#FFC93C', ctaInk: '#141B2D' };
+  /* התבניות. צורה: plate = צלחת עגולה, dark = מלבן על רקע כהה קבוע, frame = מלבן עם מסגרת זהב, tilt = מלבן עם מסגרת לבנה והטיה */
+  var TPL = {
+    warm:  { shape: 'plate' },
+    dark:  { shape: 'dark' },
+    lux:   { shape: 'frame', serif: 1 },
+    light: { shape: 'frame', serif: 1 },
+    fun:   { shape: 'tilt' }
+  };
   var MAX = 4;
   /* סגנון כהה: רקע כהה קבוע עם הילה בצבע הקטגוריה, תמונה מלבנית במקום צלחת, בלי סיבוב. בינתיים בכתובת ?sc=dark */
-  var DARK = /(^|[?&])sc=dark(&|$)/.test(location.search);
+  var DARK = false;
   var DARK_BG = '#15100C', DARK_INK = '#F6EBDD';
   /* בלי תמונות: "תפריט מודפס" — כרטיס תפריט עם איור קו לכל קטגוריה. מופעל לבד כשאין מספיק תמונות; לבדיקה: ?noimg=1 */
   var NOIMG = /(^|[?&])noimg=1(&|$)/.test(location.search);
@@ -92,7 +120,14 @@
 
   function build(d) {
     var FOOD = !!(d.C.event_form || d.menu);
-    if (!FOOD) { PAL = PAL_GOODS; INTRO = INTRO_GOODS; }
+    /* התבנית: תצוגה מקדימה (?tpl=) קודמת לבחירה השמורה; בלי בחירה — חם לקייטרינג ויוקרתי לשאר */
+    var qs = new URLSearchParams(location.search), name = qs.get('tpl') || (qs.get('sc') === 'dark' ? 'dark' : '') || d.C.template || (FOOD ? 'warm' : 'lux');
+    if (!TPL[name]) return;   // classic או ערך לא מוכר: העמוד הרגיל
+    var T = TPL[name], RECT = T.shape !== 'plate';
+    DARK = name === 'dark';
+    if (name === 'lux') { PAL = PAL_GOODS; INTRO = INTRO_GOODS; }
+    else if (name === 'light') { PAL = PAL_LIGHT; INTRO = INTRO_LIGHT; }
+    else if (name === 'fun') { PAL = PAL_FUN; INTRO = INTRO_FUN; }
     var C = d.C, ch = NOIMG ? { list: [], spare: [] } : chapters(d.cats, d.items), list = ch.list, TEXT = false;
     if (list.length < 2) {   // אין מספיק תמונות: תפריט מודפס, קטגוריה לכל פרק
       TEXT = true;
@@ -129,10 +164,10 @@
 
     if (DARK) panels.forEach(function (p, i) { p.glow = i ? p.pal.bg : '#A8481B'; p.pal = { bg: DARK_BG, ink: DARK_INK, cta: '#D9A441', ctaInk: '#1A120C' }; });
     var sec = document.createElement('section');
-    sec.className = 'sc' + (DARK ? ' sc-dark' : '') + (TEXT ? ' sc-text' : '') + (FOOD ? '' : ' sc-rect'); sec.id = 'sc'; sec.setAttribute('aria-label', 'הצצה לתפריט');
+    sec.className = 'sc tpl-' + name + (DARK ? ' sc-dark' : '') + (TEXT ? ' sc-text' : '') + (RECT && !DARK ? ' sc-rect' : '') + (T.serif ? ' sc-serif' : ''); sec.id = 'sc'; sec.setAttribute('aria-label', 'הצצה לתפריט');
     sec.innerHTML = '<div class="sc-stage">' + panels.map(function (p, i) {
       return '<article class="sc-p ' + (p.cls || '') + '" data-i="' + i + '" style="--pin:' + p.pal.ink + ';--pbg:' + p.pal.bg + ';--cta-bg:' + p.pal.cta + ';--cta-ink:' + p.pal.ctaInk + '">' +
-        '<div class="sc-word" aria-hidden="true">' + esc(p.word) + '</div>' + p.html + '</article>';
+        '<div class="sc-word" aria-hidden="true" data-w="' + esc(p.word) + '"></div>' + p.html + '</article>';
     }).join('') +
       '<div class="sc-dots" role="group" aria-label="מעבר בין הקטגוריות">' + panels.map(function (p, i) {
         return '<button type="button" class="sc-dot" data-sc="' + i + '" aria-label="' + esc(p.label) + '"><span aria-hidden="true">' + esc(p.label) + '</span><i></i></button>';
@@ -151,7 +186,7 @@
     }
     tint();
     if (window.MutationObserver) { var tq = 0; new MutationObserver(function () { if (!tq) tq = requestAnimationFrame(function () { tq = 0; tint(); }); }).observe(document.getElementById('main') || wrap, { childList: true, subtree: true }); }
-    wrap.classList.add('sc-on'); if (NOIMG) wrap.classList.add('sc-noimg'); if (!FOOD) wrap.classList.add('sc-goods');
+    wrap.classList.add('sc-on'); if (NOIMG) wrap.classList.add('sc-noimg'); if (!FOOD) wrap.classList.add('sc-goods'); wrap.classList.add('th-' + name); if (T.serif) wrap.classList.add('th-serif');
 
     var stage = sec.firstChild, els = [].slice.call(sec.querySelectorAll('.sc-p')), dots = [].slice.call(sec.querySelectorAll('.sc-dot'));
     var parts = els.map(function (el) {
@@ -185,7 +220,7 @@
       var pos = Math.min(n - 1, base + ease(clamp((f - 0.22) / 0.56, 0, 1)));   // עצירה קצרה על כל פרק
       var a = Math.floor(pos), t = pos - a, A = panels[a].pal, B = panels[Math.min(n - 1, a + 1)].pal;
       if (DARK) { var g = mixHex(panels[a].glow, panels[Math.min(n - 1, a + 1)].glow, t); stage.style.background = 'radial-gradient(ellipse 60% 70% at 30% 55%, ' + rgba(g, 0.34) + ', transparent 70%), ' + DARK_BG; }
-      else stage.style.background = (FOOD ? '' : 'radial-gradient(ellipse 65% 75% at 32% 50%, rgba(255,255,255,.08), transparent 70%), ') + mix(A.bg, B.bg, t);
+      else stage.style.background = (T.shape === 'frame' ? 'radial-gradient(ellipse 65% 75% at 32% 50%, rgba(255,255,255,.08), transparent 70%), ' : '') + mix(A.bg, B.bg, t);
       stage.style.color = t < 0.5 ? A.ink : B.ink;
       var on = Math.round(pos);
       parts.forEach(function (q, i) {
@@ -194,10 +229,10 @@
         if (!vis) return;
         q.txt.style.opacity = clamp(1 - d * 2.6, 0, 1);
         q.txt.style.transform = 'translateY(' + (-u * 60) + 'px)';
-        q.plate.style.transform = TEXT ? 'translateY(' + (-u * 104) + 'vh) rotate(' + (-u * 8 + (i % 2 ? 1.5 : -1.5)) + 'deg) scale(' + (1 - Math.min(d, 1) * 0.1) + ')' : (DARK || !FOOD) ? 'translateY(' + (-u * 104) + 'vh)' + '' + ' scale(' + (1 - Math.min(d, 1) * 0.12) + ')' : 'translateY(' + (-u * 78) + 'vh) rotate(' + (-u * 110 + pos * 18) + 'deg) scale(' + (1 - Math.min(d, 1) * 0.22) + ')';
+        q.plate.style.transform = TEXT ? 'translateY(' + (-u * 104) + 'vh) rotate(' + (-u * 8 + (i % 2 ? 1.5 : -1.5)) + 'deg) scale(' + (1 - Math.min(d, 1) * 0.1) + ')' : RECT ? 'translateY(' + (-u * 104) + 'vh)' + (T.shape === 'tilt' ? ' rotate(' + (-u * 10 + (i % 2 ? 2 : -2)) + 'deg)' : '') + ' scale(' + (1 - Math.min(d, 1) * 0.12) + ')' : 'translateY(' + (-u * 78) + 'vh) rotate(' + (-u * 110 + pos * 18) + 'deg) scale(' + (1 - Math.min(d, 1) * 0.22) + ')';
         q.word.style.opacity = clamp(0.08 - d * 0.2, 0, 0.08);
         q.word.style.transform = 'translateY(-50%) translateX(' + (u * 18) + '%)';
-        q.sats.forEach(function (s, k) { s.style.transform = 'translateY(' + (-u * (k ? 120 : 100)) + 'vh)' + (DARK || !FOOD ? '' : ' rotate(' + (-u * 60 + pos * (k ? -24 : 30)) + 'deg)'); });
+        q.sats.forEach(function (s, k) { s.style.transform = 'translateY(' + (-u * (k ? 120 : 100)) + 'vh)' + (RECT ? '' : ' rotate(' + (-u * 60 + pos * (k ? -24 : 30)) + 'deg)'); });
       });
       if (on !== cur) {
         cur = on;
@@ -212,5 +247,7 @@
     if (window.matchMedia) { var mq = matchMedia('(prefers-reduced-motion: reduce)'); (mq.addEventListener ? mq.addEventListener('change', function () { layout(); cur = -1; req(); }) : 0); }
   }
 
-  document.addEventListener('bizcat:ready', function (e) { try { build(e.detail); } catch (err) { if (window.console) console.warn('showcase', err); } });
+  function run(d) { if (document.getElementById('sc')) return; try { build(d); } catch (err) { if (window.console) console.warn('showcase', err); } }
+  window.BizcatShowcase = run;
+  document.addEventListener('bizcat:ready', function (e) { run(e.detail); });
 })();

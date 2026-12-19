@@ -689,7 +689,8 @@
   }
 
   /* ── תפריטים לקייטרינג (menus.js): נטען רק בקטלוג עם טופס אירוע שיש בו תפריטים ── */
-  var MENU = null, MENUS_JS = '/catalog/menus.js?v=4', EV_INLINE = null;   // EV_INLINE: מעביר את טופס האירוע לתוך העמוד (קייטרינג עם תפריטים)
+  var MENU = null, MENUS_JS = '/catalog/menus.js?v=4', EV_INLINE = null;
+  var SHOWCASE_JS = '/catalog/showcase.js?v=12', SHOWCASE_CSS = '/catalog/showcase.css?v=12';   // EV_INLINE: מעביר את טופס האירוע לתוך העמוד (קייטרינג עם תפריטים)
   function startMenus() {
     if (!C.event_form) return Promise.resolve();
     var tok = sessionToken();
@@ -718,8 +719,14 @@
           if (!MENU) { renderCats(); renderGrid(); renderBar(); }
           bind();
           $('state').hidden = true; $('siteView').hidden = false; syncBar();
-          /* לעמודים עם פתיחה מורחבת (showcase.js): הנתונים מוכנים */
-          try { document.dispatchEvent(new CustomEvent('bizcat:ready', { detail: { C: C, cats: cats, items: items, menu: !!MENU } })); } catch (e) {}
+          /* תבנית עם פתיחה מורחבת (showcase.js): נטענת רק כשבעל העסק בחר תבנית, או בתצוגה מקדימה ?tpl= */
+          var detail = { C: C, cats: cats, items: items, menu: !!MENU };
+          try { document.dispatchEvent(new CustomEvent('bizcat:ready', { detail: detail })); } catch (e) {}
+          var tpl = new URLSearchParams(location.search).get('tpl') || C.template;
+          if (tpl && tpl !== 'classic' && !document.getElementById('sc')) {
+            if (!document.querySelector('link[href^="/catalog/showcase.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = SHOWCASE_CSS; document.head.appendChild(l); }
+            (window.BizcatShowcase ? Promise.resolve() : loadScript(SHOWCASE_JS)).then(function () { if (window.BizcatShowcase) window.BizcatShowcase(detail); }).catch(function () {});
+          }
           if (!MENU) fromHash();
           if (WINDOWS.length) {   // העמוד נשאר פתוח עד כניסת השבת: נסגר לבד
             setInterval(function () { if (closedNow()) showClosed(); }, 60000);

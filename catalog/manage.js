@@ -25,6 +25,22 @@
       '<span class="pv' + (p.dark ? ' dark' : '') + '" aria-hidden="true"><i class="t"></i><i class="h"><b></b><em></em><u></u></i><i class="r"><s></s><s></s><s></s></i></span>' +
       '<span class="pn"><b>' + p.name + '</b><small>' + p.desc + '</small></span></button>';
   }
+  /* תבניות העמוד (showcase.js). classic = העמוד הרגיל, ואז בוחרים גם צבע. בשאר התבניות הצבעים מתואמים מראש. */
+  var TEMPLATES = [
+    { id: 'classic', name: 'קלאסי', desc: 'העמוד הרגיל, בצבע שבוחרים כאן למטה', bg: '#FFFFFF', c: ['#EEF4FF', '#DCE3EF', '#EEF4FF', '#DCE3EF'], acc: '#1A56C4', shape: 'none' },
+    { id: 'warm', name: 'צבעוני חם', desc: 'צלחות גדולות על רקעים צבעוניים', bg: '#2B1A12', c: ['#B5301A', '#F2B705', '#2F6B3A', '#7A2E5A'], acc: '#F2B705', shape: 'round', food: 1 },
+    { id: 'dark', name: 'כהה ומעודן', desc: 'רקע כהה, תמונות גדולות והילה בצבע', bg: '#15100C', c: ['#15100C', '#2A1A12', '#15100C', '#2A1A12'], acc: '#D9A441', shape: 'rect' },
+    { id: 'lux', name: 'יוקרתי', desc: 'גוונים עמוקים, זהב ואות מעודנת', bg: '#121212', c: ['#0F3B2E', '#4A1424', '#14213D', '#2E1A3A'], acc: '#C9A45C', shape: 'frame', goods: 1 },
+    { id: 'light', name: 'בהיר ואלגנטי', desc: 'שנהב ושמפניה, הרבה אוויר', bg: '#FBF8F3', c: ['#EFE6D6', '#F1E2DD', '#E3E8DD', '#E2E5EA'], acc: '#1C1A17', shape: 'frame' },
+    { id: 'fun', name: 'צבעוני ושמח', desc: 'צבעים חזקים, לאירועי ילדים ומסיבות', bg: '#141B2D', c: ['#1A56C4', '#FFC93C', '#C2185B', '#0A7564'], acc: '#FFC93C', shape: 'rect' }
+  ];
+  function tplCard(p, on, food) {
+    var rec = food ? p.food : p.goods;
+    return '<button type="button" class="pal tpl" role="radio" aria-checked="' + on + '" data-tpl="' + p.id + '" style="--s:' + (p.id === 'light' || p.id === 'classic' ? '#1A56C4' : p.acc) + '">' +
+      '<span class="pv tpv" aria-hidden="true" style="background:' + p.bg + '"><i class="st" style="background:linear-gradient(90deg,' + p.c[0] + ' 0 25%,' + p.c[1] + ' 25% 50%,' + p.c[2] + ' 50% 75%,' + p.c[3] + ' 75%)"></i>' +
+      (p.shape === 'none' ? '<i class="cl"></i>' : '<i class="sh ' + p.shape + '"></i>') + '<i class="ln" style="background:' + p.acc + '"></i></span>' +
+      '<span class="pn"><b>' + p.name + (rec ? ' <em class="rec">מומלץ</em>' : '') + '</b><small>' + p.desc + '</small></span></button>';
+  }
   var BUCKET = 'catalog';
   /* מה כלול בכל מסלול (אותם מספרים גם ב-catalog.js). קטלוג בלי עמודת plan נחשב מורחב. */
   var LIMITS = { basic: { items: 40, images: 3 }, plus: { items: 100000, images: 6 } };
@@ -748,8 +764,11 @@
       (PROPS() ? '<label for="sLic">מספר רישיון תיווך (לא חובה)</label><input id="sLic" maxlength="20" dir="ltr" inputmode="numeric" value="' + esc(C.license_no) + '"><span class="hint">אם ממלאים, המספר מוצג בראש העמוד.</span>' : '') +
       (PROPS() ? '' : '<div class="two"><div><label for="sUnit">המחירים הם…</label><input id="sUnit" maxlength="20" value="' + esc(C.price_unit) + '" placeholder="למשל: ליום"></div>' +
       '<div><label for="sWord">איך קוראים לפריטים</label><input id="sWord" maxlength="20" value="' + esc(C.items_word) + '" placeholder="פריטים / ציוד / מוצרים"></div></div>') +
+      (PLUS() && !PROPS() && 'template' in C ? '<span class="flabel" id="tplL">תבנית העמוד</span><input type="hidden" id="sTpl" value="' + esc(C.template || 'classic') + '">' +
+        '<div class="pals tpls" role="radiogroup" aria-labelledby="tplL">' + TEMPLATES.map(function (p) { return tplCard(p, p.id === (C.template || 'classic'), !!C.event_form); }).join('') + '</div>' +
+        '<span class="hint">בתבניות (חוץ מקלאסי) הפתיחה נבנית לבד מהקטגוריות והתמונות שלכם, והצבעים מתואמים מראש. <a id="tplPeek" href="/catalog/' + esc(C.slug) + '/?tpl=' + esc(C.template || 'classic') + '" target="_blank" rel="noopener">הצצה בעמוד בתבנית שנבחרה</a></span>' : '') +
       (!PLUS() ? '<input type="hidden" id="sPal" value="' + esc(C.palette) + '"><p class="info" style="margin:0">' + esc(UPSELL) + '</p>' : '<span class="flabel" id="palL">סגנון וצבעי העמוד</span><input type="hidden" id="sPal" value="' + esc(C.palette) + '">' +
-      '<div class="pals" role="radiogroup" aria-labelledby="palL">' + PALETTES.map(function (p) { return paletteCard(p, p.id === C.palette); }).join('') + '</div>' +
+      '<div class="pals" id="palBox" role="radiogroup" aria-labelledby="palL"' + ('template' in C && C.template && C.template !== 'classic' ? ' hidden' : '') + '>' + PALETTES.map(function (p) { return paletteCard(p, p.id === C.palette); }).join('') + '</div>' +
       '<span class="hint">הבחירה נשמרת בלחיצה על "שמירה". <a id="palPeek" href="/catalog/' + esc(C.slug) + '/?palette=' + esc(C.palette) + '" target="_blank" rel="noopener">הצצה בעמוד בסגנון שנבחר</a></span>') +
       (PLUS() && 'hero_image_url' in C ? '<span class="flabel">תמונת פתיחה (לא חובה)</span><div class="logo-row"><span class="hero-pv">' + (C.hero_image_url ? '<img src="' + esc(C.hero_image_url) + '" alt="">' : '') + '</span>' +
         '<label class="btn-sm filebtn">' + (C.hero_image_url ? 'החלפת תמונה' : 'העלאת תמונה') + '<input type="file" id="sHero" accept="image/*"></label>' +
@@ -777,6 +796,7 @@
     if (PROPS()) f.license_no = $('sLic').value.trim() || null;
     else { f.price_unit = $('sUnit').value.trim(); f.items_word = $('sWord').value.trim() || 'פריטים'; }
     if (PLUS() && 'faq' in C) f.faq = readFaq();
+    if ($('sTpl')) f.template = $('sTpl').value;
     state.err = ''; state.saved = ''; state.busy = true; render();
     sb.from('bizcat_catalogs').update(f).eq('id', C.id).then(function (r) { ok(r); Object.assign(C, f); state.busy = false; state.saved = 'נשמר. השינוי מופיע בעמוד.'; render(); }).catch(fail);
   }
@@ -874,6 +894,12 @@
     else if (d.herodel) setHero(null, C.hero_image_url).then(function () { toast('התמונה הוסרה. לחצו שמירה אם שיניתם עוד דברים.'); }).catch(fail);
     else if (d.faqadd) { $('faqRows').insertAdjacentHTML('beforeend', faqRow(null)); var rows = document.querySelectorAll('#faqRows .fq'); rows[rows.length - 1].focus(); }
     else if (d.faqdel) t.closest('.faqrow').remove();
+    else if (d.tpl) {   // בחירת תבנית: מסמנים בלי לצייר מחדש
+      $('sTpl').value = d.tpl;
+      document.querySelectorAll('.tpls .tpl').forEach(function (b) { b.setAttribute('aria-checked', b === t); });
+      $('tplPeek').href = '/catalog/' + C.slug + '/?tpl=' + d.tpl;
+      var pb = $('palBox'); if (pb) pb.hidden = d.tpl !== 'classic';
+    }
     else if (d.pal) {   // בחירת פלטה: מסמנים בלי לצייר מחדש, כדי לא לאבד שדות שעוד לא נשמרו
       $('sPal').value = d.pal;
       document.querySelectorAll('.pals .pal').forEach(function (b) { b.setAttribute('aria-checked', b === t); });

@@ -11,6 +11,7 @@
 .sc-p.on { pointer-events: auto; }
 .sc-word { position: absolute; inset-inline: -10vw; top: 50%; transform: translateY(-50%); text-align: center; white-space: nowrap;
   font-size: clamp(120px, 24vw, 380px); font-weight: 900; line-height: .8; letter-spacing: -.03em; color: currentColor; opacity: .1; pointer-events: none; user-select: none; }
+.sc-word::before { content: attr(data-w); }   /* מילת רקע דקורטיבית: בפסאודו-אלמנט, כדי שלא תיקרא */
 .sc-txt { position: relative; z-index: 2; max-width: 520px; }
 .sc-kick { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; letter-spacing: .02em; opacity: .85; margin-bottom: 14px; }
 .sc-kick::before { content: ''; width: 28px; height: 2px; background: currentColor; border-radius: 2px; }
@@ -69,34 +70,44 @@
 @media (max-width: 760px) { .sc.static .sc-art { min-height: 46svh; } }
 
 /* ── שאר העמוד באותה שפה: כותרת כהה כמו הפתיחה, רקע שמנת חם, קטגוריות בצבעים של הפתיחה ── */
-.wrap.sc-on { --sc-base: #2B1A12; --sc-deep: #1E120C; --sc-ink: #FFF3E6; --sc-page: #F7F0E6; --sc-acc: #F2B705; --sc-acc-ink: #2B1A12;
+.wrap.sc-on { --sc-base: #2B1A12; --sc-deep: #1E120C; --sc-ink: #FFF3E6; --sc-page: #F7F0E6; --sc-acc: #F2B705; --sc-acc-ink: #2B1A12; --sc-btn: #2B1A12; --sc-btn-ink: #FFF3E6; --sc-r: 20px;
   --page: var(--sc-page); --soft: #EFE3D3; --soft-2: #F9F4EC; --navy: var(--sc-base); --strong: #A8481B; --line: #E5D6C3; --ink: #22160F; --ink-2: #4A3A2E; --ink-3: #6B5848; background: var(--page); }
-.wrap.sc-on.sc-goods { --sc-base: #141414; --sc-deep: #0B0B0B; --sc-ink: #F4EEE3; --sc-page: #F6F2EB; --sc-acc: #C9A45C; --sc-acc-ink: #17130C;
+/* תבניות: כל אחת קובעת את צבעי שאר העמוד, כדי שהפתיחה והקטלוג ייראו אתר אחד */
+.wrap.sc-on.th-dark { --sc-base: #15100C; --sc-deep: #0D0A07; --sc-ink: #F6EBDD; --sc-acc: #D9A441; --sc-acc-ink: #1A120C; --sc-btn: #15100C; --sc-btn-ink: #F6EBDD; }
+.wrap.sc-on.th-lux { --sc-base: #141414; --sc-deep: #0B0B0B; --sc-ink: #F4EEE3; --sc-page: #F6F2EB; --sc-acc: #C9A45C; --sc-acc-ink: #17130C; --sc-btn: #1C1A17; --sc-btn-ink: #F4EEE3; --sc-r: 4px;
   --soft: #EDE6DA; --soft-2: #FAF7F2; --navy: #1C1A17; --strong: #7E6128; --line: #E3DACB; --ink: #1C1A17; --ink-2: #47403A; --ink-3: #6A6158; }
-body:has(.wrap.sc-on) { background: #F7F0E6; }
-body:has(.wrap.sc-goods) { background: #F6F2EB; }
+.wrap.sc-on.th-light { --sc-base: #FBF8F3; --sc-deep: #1C1A17; --sc-ink: #1C1A17; --sc-page: #F4EFE7; --sc-acc: #1C1A17; --sc-acc-ink: #FBF8F3; --sc-btn: #1C1A17; --sc-btn-ink: #FBF8F3; --sc-r: 4px;
+  --soft: #EAE3D7; --soft-2: #FBF8F3; --navy: #1C1A17; --strong: #7E6128; --line: #E1D8C9; --ink: #1C1A17; --ink-2: #47403A; --ink-3: #6A6158; }
+.wrap.sc-on.th-fun { --sc-base: #141B2D; --sc-deep: #0C111E; --sc-ink: #F2F5FA; --sc-page: #F3F5F9; --sc-acc: #FFC93C; --sc-acc-ink: #141B2D; --sc-btn: #1A56C4; --sc-btn-ink: #FFFFFF; --sc-r: 20px;
+  --soft: #E6EBF3; --soft-2: #F6F8FB; --navy: #141B2D; --strong: #1A56C4; --line: #DCE3EF; --ink: #14181F; --ink-2: #3A4250; --ink-3: #5B6472; }
+body:has(.wrap.sc-on) { background: var(--sc-page, #F7F0E6); }
+body:has(.th-lux) { background: #F6F2EB; } body:has(.th-light) { background: #F4EFE7; } body:has(.th-fun) { background: #F3F5F9; } body:has(.th-warm), body:has(.th-dark) { background: #F7F0E6; }
 .sc-on .top { background: var(--sc-deep); }
 .sc-on .bizhead { background: var(--sc-base); color: var(--sc-ink); --focus: var(--sc-acc); }
 .sc-on .bizhead .logo, .sc-on .bizhead .headcontact a, .sc-on .bizhead .phone { color: var(--sc-ink); }
 .sc-on .bizhead .logo .mark { background: var(--sc-acc); color: var(--sc-acc-ink); }
 .sc-on .bizhead .headcontact .wa .ico { color: #7BD8A4; }
-.sc-on .bizhead .headcontact .sep { background: rgba(255,243,230,.25); }
+.th-light .bizhead .headcontact .wa .ico { color: var(--wa); }
+.sc-on .bizhead .headcontact .sep { background: color-mix(in srgb, var(--sc-ink) 25%, transparent); }
 .sc-on .nav { background: var(--sc-base); border-color: var(--sc-base); --focus: var(--sc-acc); }
-.sc-on .nav button { color: rgba(255,243,230,.82); }
-.sc-on .nav button:hover { background: rgba(255,243,230,.08); }
+.th-light .nav { border-bottom: 1px solid var(--line); }
+.sc-on .nav button { color: color-mix(in srgb, var(--sc-ink) 84%, transparent); }
+.sc-on .nav button:hover { background: color-mix(in srgb, var(--sc-ink) 8%, transparent); }
 .sc-on .nav button.cur { background: var(--sc-acc); color: var(--sc-acc-ink); }
-.sc-on .site-foot { background: var(--sc-base); }
-.sc-on .site-foot .logo .mark { background: var(--sc-acc); color: var(--sc-base); }
+.sc-on .site-foot { background: var(--sc-deep); }
+.th-warm .site-foot, .th-dark .site-foot { background: var(--sc-base); }
+.sc-on .site-foot .logo .mark { background: var(--sc-acc); color: var(--sc-acc-ink); }
+.th-light .site-foot .logo .mark { background: #FBF8F3; color: #1C1A17; }
 
 /* תפריטים */
 .sc-on .mcard { border: 0; border-radius: 20px; box-shadow: 0 1px 2px rgba(43,26,18,.06), 0 10px 28px -12px rgba(43,26,18,.22); }
-.sc-on .mcard .btn, .sc-on .menubox .btn-blue { background: #2B1A12; color: #FFF3E6; }
+.sc-on .mcard .btn, .sc-on .menubox .btn-blue { background: var(--sc-btn); color: var(--sc-btn-ink); }
 .sc-on .mprice b { color: #A8481B; }
 .sc-on .mhead { border-color: var(--line); }
 .sc-on .msec { --cc: #2B1A12; --cc-ink: #fff; background: #fff; border-radius: 20px; padding: 16px; box-shadow: 0 1px 2px rgba(43,26,18,.05), 0 8px 24px -14px rgba(43,26,18,.2); }
 .sc-on .msh h3, .sc-on .msh h4 { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 10px; background: var(--cc); color: var(--cc-ink); font-size: 18px; font-weight: 900; }
 .sc-on .mcount { background: var(--soft-2); color: var(--ink-2); }
-.sc-on .mmeal { background: #2B1A12; color: #FFF3E6; }
+.sc-on .mmeal { background: var(--sc-btn); color: var(--sc-btn-ink); }
 .sc-on .mitems { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 12px; }
 .sc-on .mit { border: 0; border-radius: 16px; background: var(--soft-2); box-shadow: inset 0 0 0 1.5px var(--line); transition: box-shadow 160ms ease, transform 140ms cubic-bezier(.23,1,.32,1); }
 .sc-on .mit:active { transform: scale(.98); }
@@ -109,7 +120,7 @@ body:has(.wrap.sc-goods) { background: #F6F2EB; }
 .sc-on .mchk { position: absolute; top: 8px; inset-inline-start: 8px; width: 34px; height: 34px; background: rgba(255,255,255,.95); border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.18); color: #2B1A12; }
 .sc-on .mit.on .mchk { background: var(--cc); color: var(--cc-ink); }
 .sc-on .mex { background: #fff; }
-.sc-on .msum { border: 0; border-radius: 20px; box-shadow: 0 1px 2px rgba(43,26,18,.06), 0 10px 28px -12px rgba(43,26,18,.22); border-inline-start: 5px solid #F2B705; }
+.sc-on .msum { border: 0; border-radius: 20px; box-shadow: 0 1px 2px rgba(43,26,18,.06), 0 10px 28px -12px rgba(43,26,18,.22); border-inline-start: 5px solid var(--sc-acc); }
 @media (max-width: 760px) {
   .sc-on .msec { padding: 12px; border-radius: 16px; }
   .sc-on .mitems { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -130,8 +141,6 @@ body:has(.wrap.sc-goods) { background: #F6F2EB; }
 .sc-dark .sc-cta { box-shadow: 0 10px 30px -8px rgba(217,164,65,.45); }
 .sc-dark.static .sc-p { background: radial-gradient(ellipse 60% 70% at 30% 55%, rgba(168,72,27,.28), transparent 70%), #15100C; }
 @media (max-width: 760px) { .sc-dark .sc-plate { width: min(64vw, 34svh); } .sc-dark .sc-sat { width: 20vw; } }
-.wrap.sc-on:has(.sc-dark) .bizhead, .wrap.sc-on:has(.sc-dark) .nav, .wrap.sc-on:has(.sc-dark) .site-foot { background: #15100C; border-color: #15100C; }
-.wrap.sc-on:has(.sc-dark) .nav button.cur, .wrap.sc-on:has(.sc-dark) .bizhead .logo .mark { background: #D9A441; }
 
 /* ── בלי תמונות: כרטיס תפריט מודפס ── */
 .sc .sc-plate.sc-menu { width: min(36vw, 440px); aspect-ratio: auto; border-radius: 6px; overflow: visible; background: #FBF5EC; color: #2B1A12; padding: 30px 34px 34px; text-align: center;
@@ -158,36 +167,53 @@ body:has(.wrap.sc-goods) { background: #F6F2EB; }
 .sc-noimg .mitems { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 @media (max-width: 760px) { .sc-noimg .mitems { grid-template-columns: 1fr; } }
 
-/* ── קטלוג מוצרים (ציוד ואירועים): יוקרתי — גוונים עמוקים, מסגרת זהב דקה, כותרות באות סריפית ── */
-.sc-rect { --serif: "Frank Ruhl Libre", "David Libre", Georgia, serif; }
-.sc-rect .sc-plate { width: min(34vw, 54vh, 450px); aspect-ratio: 4 / 5; border-radius: 4px; background: #222;
-  outline: 1px solid rgba(201,164,92,.7); outline-offset: 12px; box-shadow: 0 50px 90px -30px rgba(0,0,0,.75); }
-.sc-rect .sc-sat { border-radius: 3px; outline: 1px solid rgba(201,164,92,.6); outline-offset: 5px; box-shadow: 0 24px 40px -16px rgba(0,0,0,.7); }
-.sc-rect .sc-txt h2 { font-family: var(--serif); font-weight: 500; letter-spacing: 0; line-height: 1.02; }
-.sc-rect .sc-intro .sc-txt h2 { font-size: clamp(38px, 4.8vw, 72px); }
-.sc-rect .sc-kick { color: #C9A45C; opacity: 1; letter-spacing: .22em; font-weight: 600; }
-.sc-rect .sc-kick::before { background: #C9A45C; }
-.sc-rect .sc-word { font-family: var(--serif); font-weight: 500; color: transparent; -webkit-text-stroke: 1px #C9A45C; opacity: .2; }
-.sc-rect .sc-dish { font-family: var(--serif); font-weight: 500; font-size: clamp(21px, 2vw, 27px); }
-.sc-rect .sc-desc { opacity: .78; }
-.sc-rect .sc-cta { border-radius: 2px; letter-spacing: .04em; box-shadow: none; }
-.sc-rect .sc-dot i { background: #C9A45C; }
-.sc-rect .sc-skip { border-radius: 2px; border-color: rgba(201,164,92,.7); color: #E8DCC4; }
-.sc-rect .sc-mh { font-family: var(--serif); font-weight: 500; }
-.sc-price { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 24px; font-size: 15px; font-weight: 500; opacity: .85; }
-.sc-price b { font-family: var(--serif); font-size: clamp(24px, 2.2vw, 30px); font-weight: 500; color: #E3C787; }
-@media (max-width: 760px) { .sc-rect .sc-plate { width: min(58vw, 34svh); outline-offset: 8px; } .sc-price { margin-bottom: 14px; } }
-.sc-goods .bizhead .logo b, .sc-goods .sec-h h2 { font-family: "Frank Ruhl Libre", Georgia, serif; font-weight: 700; }
-.sc-goods .tile { border: 0; border-radius: 4px; box-shadow: 0 1px 2px rgba(28,26,23,.05), 0 8px 22px -14px rgba(28,26,23,.25); }
-.sc-goods .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px #C9A45C, 0 8px 22px -14px rgba(28,26,23,.25); background: #fff; }
-.sc-goods .card { border: 0; border-radius: 4px; box-shadow: 0 1px 2px rgba(28,26,23,.05), 0 12px 30px -16px rgba(28,26,23,.28); transition: transform 220ms cubic-bezier(.23,1,.32,1), box-shadow 220ms ease; }
+/* ── תבניות עם תמונה מלבנית ── */
+.sc { --serif: "Frank Ruhl Libre", "David Libre", Georgia, serif; }
+.sc-rect .sc-plate { width: min(34vw, 54vh, 450px); aspect-ratio: 4 / 5; border-radius: 4px; background: #222; box-shadow: 0 50px 90px -30px rgba(0,0,0,.7); }
+.sc-rect .sc-sat { border-radius: 3px; box-shadow: 0 24px 40px -16px rgba(0,0,0,.6); }
+@media (max-width: 760px) { .sc-rect .sc-plate { width: min(58vw, 34svh); } }
+/* יוקרתי ובהיר: מסגרת זהב דקה */
+.tpl-lux .sc-plate, .tpl-light .sc-plate { outline: 1px solid var(--frame); outline-offset: 12px; }
+.tpl-lux .sc-sat, .tpl-light .sc-sat { outline: 1px solid var(--frame); outline-offset: 5px; }
+.tpl-lux { --frame: rgba(201,164,92,.7); --gold: #C9A45C; --price: #E3C787; }
+.tpl-light { --frame: rgba(126,97,40,.55); --gold: #7E6128; --price: #7E6128; }
+.tpl-light .sc-plate { box-shadow: 0 40px 70px -30px rgba(28,26,23,.35); }
+.tpl-light .sc-sat { box-shadow: 0 18px 30px -14px rgba(28,26,23,.3); }
+@media (max-width: 760px) { .tpl-lux .sc-plate, .tpl-light .sc-plate { outline-offset: 8px; } }
+/* צבעוני: מסגרת לבנה עבה והטיה קלה */
+.tpl-fun .sc-plate { border-radius: 22px; box-shadow: 0 0 0 clamp(5px, .6vw, 8px) rgba(255,255,255,.96), 0 40px 80px -24px rgba(0,0,0,.5); }
+.tpl-fun .sc-sat { border-radius: 14px; box-shadow: 0 0 0 4px rgba(255,255,255,.95), 0 20px 36px -12px rgba(0,0,0,.4); }
+/* אות סריפית וזהב */
+.sc-serif .sc-txt h2 { font-family: var(--serif); font-weight: 500; letter-spacing: 0; line-height: 1.02; }
+.sc-serif .sc-intro .sc-txt h2 { font-size: clamp(38px, 4.8vw, 72px); }
+.sc-serif .sc-kick { color: var(--gold); opacity: 1; letter-spacing: .22em; font-weight: 600; }
+.sc-serif .sc-kick::before { background: var(--gold); }
+.sc-serif .sc-word { font-family: var(--serif); font-weight: 500; color: transparent; -webkit-text-stroke: 1px var(--gold); opacity: .2; }
+.sc-serif .sc-dish { font-family: var(--serif); font-weight: 500; font-size: clamp(21px, 2vw, 27px); }
+.sc-serif .sc-desc { opacity: .8; }
+.sc-serif .sc-cta { border-radius: 2px; letter-spacing: .04em; box-shadow: none; }
+.sc-serif .sc-dot i { background: var(--gold); }
+.sc-serif .sc-skip { border-radius: 2px; border-color: var(--frame); }
+.sc-serif .sc-mh { font-family: var(--serif); font-weight: 500; }
+.sc-price { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 24px; font-size: 15px; font-weight: 500; opacity: .9; }
+.sc-price b { font-size: clamp(24px, 2.2vw, 30px); font-weight: 800; }
+.sc-serif .sc-price b { font-family: var(--serif); font-weight: 500; color: var(--price); }
+@media (max-width: 760px) { .sc-price { margin-bottom: 14px; } }
+
+/* ── שאר העמוד בקטלוג מוצרים ── */
+.th-serif .bizhead .logo b, .th-serif .sec-h h2 { font-family: "Frank Ruhl Libre", Georgia, serif; font-weight: 700; }
+.sc-goods .tile { border: 0; border-radius: var(--sc-r); box-shadow: 0 1px 2px rgba(28,26,23,.05), 0 8px 22px -14px rgba(28,26,23,.25); }
+.sc-goods .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--strong), 0 8px 22px -14px rgba(28,26,23,.25); background: #fff; }
+.sc-goods .card { border: 0; border-radius: var(--sc-r); box-shadow: 0 1px 2px rgba(28,26,23,.05), 0 12px 30px -16px rgba(28,26,23,.28); transition: transform 220ms cubic-bezier(.23,1,.32,1), box-shadow 220ms ease; }
 @media (hover: hover) and (pointer: fine) { .sc-goods .card:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(28,26,23,.05), 0 20px 44px -16px rgba(28,26,23,.32); } }
-.sc-goods .card .add, .sc-goods .card .btn, .sc-goods .btn-blue { background: #1C1A17; color: #F4EEE3; border-radius: 2px; }
-.sc-goods .sec-h .rule { background: #C9A45C; height: 1px; }
-.sc-goods .sec-h h2 .ico { color: #C9A45C; fill: #C9A45C; stroke: #C9A45C; }
-.sc-goods .steps li, .sc-goods .perks { border: 0; border-radius: 4px; box-shadow: 0 1px 2px rgba(28,26,23,.05), 0 8px 24px -16px rgba(28,26,23,.22); }
-.sc-goods .steps .num { background: #1C1A17; color: #E3C787; border-radius: 2px; font-family: "Frank Ruhl Libre", Georgia, serif; font-weight: 500; }
+.sc-goods .card .add, .sc-goods .card .btn, .sc-goods .btn-blue { background: var(--sc-btn); color: var(--sc-btn-ink); }
+.th-serif .card .add, .th-serif .card .btn, .th-serif .btn-blue, .th-serif .search input { border-radius: 2px; }
+.sc-goods .sec-h .rule { background: var(--strong); height: 2px; }
+.th-serif .sec-h .rule { background: #C9A45C; height: 1px; }
+.th-serif .sec-h h2 .ico { color: #C9A45C; fill: #C9A45C; stroke: #C9A45C; }
+.sc-goods .steps li, .sc-goods .perks { border: 0; border-radius: var(--sc-r); box-shadow: 0 1px 2px rgba(28,26,23,.05), 0 8px 24px -16px rgba(28,26,23,.22); }
+.sc-goods .steps .num { background: var(--sc-btn); color: var(--sc-btn-ink); }
+.th-serif .steps .num { color: #E3C787; border-radius: 2px; font-family: "Frank Ruhl Libre", Georgia, serif; font-weight: 500; }
 .sc-goods .perks { background: #fff; }
-.sc-goods .perk .ico { color: #9C7B3A; }
-.sc-goods .search input { border-color: #D9CFBF; border-radius: 4px; }
-.sc-goods .nav button.cur { border-radius: 2px 2px 0 0; }
+.th-serif .perk .ico { color: #9C7B3A; }
+.th-serif .nav button.cur { border-radius: 2px 2px 0 0; }
