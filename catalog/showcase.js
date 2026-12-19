@@ -138,7 +138,7 @@
     if (!nav || !wrap) return;
     var mainBtn = document.querySelector('.banner .acts [data-go]');
     var go = mainBtn ? mainBtn.getAttribute('data-go') : 'all', goTxt = mainBtn ? mainBtn.textContent.trim() : 'לקטלוג';
-    var introImg = TEXT ? '' : ch.spare[0] || C.hero_image_url || list[0].img;
+    var introImg = TEXT ? '' : C.hero_image_url || ch.spare[0] || list[0].img;   // תמונת הפתיחה שבעל העסק בחר קודמת
     var introArt = TEXT ? menuCard(FOOD ? 'התפריט' : 'מה יש אצלנו', list.map(function (c) { return [c.cat.name, short(c.dishes.slice(0, 3).map(function (x) { return x.name; }).join(' · '), 48)]; }), FOOD ? '' : null)
       : plate(introImg, '') + sat(ch.spare[1] || list[1].img, 's1') + sat(ch.spare[2] || (list[2] && list[2].img), 's2');
     var panels = [], n = list.length + 1;
