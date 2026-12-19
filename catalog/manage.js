@@ -766,7 +766,7 @@
       '<div><label for="sWord">איך קוראים לפריטים</label><input id="sWord" maxlength="20" value="' + esc(C.items_word) + '" placeholder="פריטים / ציוד / מוצרים"></div></div>') +
       (PLUS() && !PROPS() && 'template' in C ? '<span class="flabel" id="tplL">תבנית העמוד</span><input type="hidden" id="sTpl" value="' + esc(C.template || 'classic') + '">' +
         '<div class="pals tpls" role="radiogroup" aria-labelledby="tplL">' + TEMPLATES.map(function (p) { return tplCard(p, p.id === (C.template || 'classic'), !!C.event_form); }).join('') + '</div>' +
-        '<span class="hint">בתבניות (חוץ מקלאסי) הפתיחה נבנית לבד מהקטגוריות והתמונות שלכם, והצבעים מתואמים מראש. <a id="tplPeek" href="/catalog/' + esc(C.slug) + '/?tpl=' + esc(C.template || 'classic') + '" target="_blank" rel="noopener">הצצה בעמוד בתבנית שנבחרה</a></span>' +
+        '<span class="hint">הבחירה נשמרת מיד. בתבניות (חוץ מקלאסי) הפתיחה נבנית לבד מהקטגוריות והתמונות שלכם, והצבעים מתואמים מראש. <a id="tplPeek" href="/catalog/' + esc(C.slug) + '/?tpl=' + esc(C.template || 'classic') + '" target="_blank" rel="noopener">הצצה בעמוד בתבנית שנבחרה</a></span>' +
         ('design' in C ? '<div class="dsgn"><span class="flabel" id="shpL">צורת התמונות בפתיחה</span><div class="seg" role="radiogroup" aria-labelledby="shpL">' +
           [['', 'לפי התבנית'], ['round', 'עיגול'], ['square', 'מרובע']].map(function (o) { var cur = ((C.design && C.design.shape) || '') === o[0]; return '<button type="button" class="segb" role="radio" aria-checked="' + cur + '" data-shape="' + o[0] + '">' + o[1] + '</button>'; }).join('') +
           '</div><input type="hidden" id="sShape" value="' + esc((C.design && C.design.shape) || '') + '">' +
@@ -804,6 +804,11 @@
     if ($('sShape')) { f.design = Object.assign({}, C.design || {}, { shape: $('sShape').value || null }); if ($('sMenuTxt')) f.design.menu_images = !$('sMenuTxt').checked; }
     state.err = ''; state.saved = ''; state.busy = true; render();
     sb.from('bizcat_catalogs').update(f).eq('id', C.id).then(function (r) { ok(r); Object.assign(C, f); state.busy = false; state.saved = 'נשמר. השינוי מופיע בעמוד.'; render(); }).catch(fail);
+  }
+  /* תבנית וצורה נשמרות מיד בלחיצה (בלי "שמירה"), כדי שהשינוי יופיע בעמוד מיד */
+  function saveDesign(patch, msg) {
+    patch.updated_at = now();
+    return sb.from('bizcat_catalogs').update(patch).eq('id', C.id).then(function (r) { ok(r); Object.assign(C, patch); toast(msg); }).catch(fail);
   }
   function setLogo(url, old) {
     return sb.from('bizcat_catalogs').update({ header_image_url: url, updated_at: now() }).eq('id', C.id).then(function (r) {
@@ -903,12 +908,14 @@
       $('sShape').value = d.shape;
       document.querySelectorAll('.seg .segb').forEach(function (b) { b.setAttribute('aria-checked', b === t); });
       var pk = $('tplPeek'); if (pk) pk.href = '/catalog/' + C.slug + '/?tpl=' + $('sTpl').value + (d.shape ? '&shape=' + d.shape : '');
+      saveDesign({ design: Object.assign({}, C.design || {}, { shape: d.shape || null }) }, 'צורת התמונות נשמרה ✓');
     }
     else if (d.tpl) {   // בחירת תבנית: מסמנים בלי לצייר מחדש
       $('sTpl').value = d.tpl;
       document.querySelectorAll('.tpls .tpl').forEach(function (b) { b.setAttribute('aria-checked', b === t); });
       $('tplPeek').href = '/catalog/' + C.slug + '/?tpl=' + d.tpl;
       var pb = $('palBox'); if (pb) pb.hidden = d.tpl !== 'classic';
+      if ('template' in C) saveDesign({ template: d.tpl }, 'התבנית נשמרה ✓ השינוי כבר מופיע בעמוד');
     }
     else if (d.pal) {   // בחירת פלטה: מסמנים בלי לצייר מחדש, כדי לא לאבד שדות שעוד לא נשמרו
       $('sPal').value = d.pal;
@@ -929,6 +936,7 @@
   });
   document.addEventListener('input', function (e) { if (!C) return; if (e.target.dataset && e.target.dataset.gn) { var gi = $('gin_' + e.target.dataset.gn); if (gi && e.target.value !== '') gi.checked = true; return; } if (state.tab === 'orders' && ordInput(e)) return; if (e.target.id === 'aq') { state.q = e.target.value; render(); } });
   document.addEventListener('change', function (e) {
+    if (C && e.target.id === 'sMenuTxt') { saveDesign({ design: Object.assign({}, C.design || {}, { menu_images: !e.target.checked }) }, 'נשמר ✓'); return; }
     if (!C) return;
     var md = e.target.dataset || {};
     if (md.gon) { var gn = $('g_' + md.gon); if (e.target.checked && gn && !gn.value) gn.value = '1'; return; }
