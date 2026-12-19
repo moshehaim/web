@@ -859,7 +859,7 @@
 
   document.addEventListener('click', function (e) {
     if (!C) return;
-    var t = e.target.closest('[data-mnew],[data-medit],[data-mback],[data-mhide],[data-mdel],[data-xdel],[data-tab],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
+    var t = e.target.closest('[data-tpl],[data-mnew],[data-medit],[data-mback],[data-mhide],[data-mdel],[data-xdel],[data-tab],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
     if (!t || t.disabled) return;
     var d = t.dataset;
     if (state.tab === 'menus' && menuClick(d)) return;
