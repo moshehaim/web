@@ -114,7 +114,8 @@
     function frame() {
       ticking = false;
       if (sec.classList.contains('static')) return;
-      var p = clamp(-sec.getBoundingClientRect().top / Math.max(1, total()), 0, 1);
+      var rc = sec.getBoundingClientRect(), p = clamp(-rc.top / Math.max(1, total()), 0, 1);
+      wrap.classList.toggle('sc-in', rc.top < innerHeight * 0.5 && rc.bottom > innerHeight * 0.6);   // פס ההזמנה מוסתר בזמן הפתיחה
       var raw = p * (n - 1), base = Math.floor(raw), f = raw - base;
       var pos = Math.min(n - 1, base + ease(clamp((f - 0.22) / 0.56, 0, 1)));   // עצירה קצרה על כל פרק
       var a = Math.floor(pos), t = pos - a, A = panels[a].pal, B = panels[Math.min(n - 1, a + 1)].pal;

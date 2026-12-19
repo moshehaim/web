@@ -1,6 +1,8 @@
 /* פתיחה מורחבת לקטלוג (showcase.js): מנה גדולה על רקע צבעוני, מתחלפת בגלילה לפי קטגוריה.
  * בתנועה: במה דביקה, הפאנלים מונחים זה על זה וה-JS מזיז אותם. בלי תנועה (prefers-reduced-motion): פאנלים רגילים זה מתחת לזה. */
 .sc-on .banner { display: none; }
+.sc-on .bar { transition: opacity 200ms ease, visibility 200ms; }
+.sc-in .bar { opacity: 0; visibility: hidden; }
 .sc { position: relative; --ink: #fff; color: #fff; font-family: var(--font); }
 .sc-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #2B1A12; transition: none; }
 .sc-p { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 4vw;
