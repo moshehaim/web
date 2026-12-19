@@ -182,7 +182,7 @@ body:has(.wrap.sc-goods) { background: #F6F2EB; }
 .sc-goods .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px #C9A45C, 0 8px 22px -14px rgba(28,26,23,.25); background: #fff; }
 .sc-goods .card { border: 0; border-radius: 4px; box-shadow: 0 1px 2px rgba(28,26,23,.05), 0 12px 30px -16px rgba(28,26,23,.28); transition: transform 220ms cubic-bezier(.23,1,.32,1), box-shadow 220ms ease; }
 @media (hover: hover) and (pointer: fine) { .sc-goods .card:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(28,26,23,.05), 0 20px 44px -16px rgba(28,26,23,.32); } }
-.sc-goods .card .btn, .sc-goods .btn-blue { background: #1C1A17; color: #F4EEE3; border-radius: 2px; }
+.sc-goods .card .add, .sc-goods .card .btn, .sc-goods .btn-blue { background: #1C1A17; color: #F4EEE3; border-radius: 2px; }
 .sc-goods .sec-h .rule { background: #C9A45C; height: 1px; }
 .sc-goods .sec-h h2 .ico { color: #C9A45C; fill: #C9A45C; stroke: #C9A45C; }
 .sc-goods .steps li, .sc-goods .perks { border: 0; border-radius: 4px; box-shadow: 0 1px 2px rgba(28,26,23,.05), 0 8px 24px -16px rgba(28,26,23,.22); }
