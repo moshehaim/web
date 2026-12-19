@@ -13,6 +13,9 @@
   ];
   var INTRO = { bg: '#2B1A12', ink: '#FFF3E6', cta: '#F2B705', ctaInk: '#2B1A12' };
   var MAX = 4;
+  /* סגנון כהה: רקע כהה קבוע עם הילה בצבע הקטגוריה, תמונה מלבנית במקום צלחת, בלי סיבוב. בינתיים בכתובת ?sc=dark */
+  var DARK = /(^|[?&])sc=dark(&|$)/.test(location.search);
+  var DARK_BG = '#15100C', DARK_INK = '#F6EBDD';
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
   var DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
 
@@ -21,6 +24,8 @@
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function ease(x) { return x * x * (3 - 2 * x); }
   function hex(c) { return [1, 3, 5].map(function (i) { return parseInt(c.substr(i, 2), 16); }); }
+  function rgba(c, a) { return 'rgba(' + hex(c).join(',') + ',' + a + ')'; }
+  function mixHex(a, b, t) { var x = hex(a), y = hex(b); return '#' + x.map(function (v, i) { return ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2); }).join(''); }
   function mix(a, b, t) { var x = hex(a), y = hex(b); return 'rgb(' + x.map(function (v, i) { return Math.round(v + (y[i] - v) * t); }).join(',') + ')'; }
 
   /* פרק לכל קטגוריה שיש בה תמונה: המנה המובחרת (או הראשונה עם תמונה), ועוד שתיים קטנות מסביב. תמונה שכבר הופיעה לא חוזרת. */
@@ -75,8 +80,9 @@
         '<div class="sc-art">' + plate(c.img, c.item.name) + sat(c.sats[0], 's1') + sat(c.sats[1], 's2') + '</div>' });
     });
 
+    if (DARK) panels.forEach(function (p, i) { p.glow = i ? p.pal.bg : '#A8481B'; p.pal = { bg: DARK_BG, ink: DARK_INK, cta: '#D9A441', ctaInk: '#1A120C' }; });
     var sec = document.createElement('section');
-    sec.className = 'sc'; sec.id = 'sc'; sec.setAttribute('aria-label', 'הצצה לתפריט');
+    sec.className = 'sc' + (DARK ? ' sc-dark' : ''); sec.id = 'sc'; sec.setAttribute('aria-label', 'הצצה לתפריט');
     sec.innerHTML = '<div class="sc-stage">' + panels.map(function (p, i) {
       return '<article class="sc-p ' + (p.cls || '') + '" data-i="' + i + '" style="--pin:' + p.pal.ink + ';--pbg:' + p.pal.bg + ';--cta-bg:' + p.pal.cta + ';--cta-ink:' + p.pal.ctaInk + '">' +
         '<div class="sc-word" aria-hidden="true">' + esc(p.word) + '</div>' + p.html + '</article>';
@@ -131,7 +137,8 @@
       var raw = p * (n - 1), base = Math.floor(raw), f = raw - base;
       var pos = Math.min(n - 1, base + ease(clamp((f - 0.22) / 0.56, 0, 1)));   // עצירה קצרה על כל פרק
       var a = Math.floor(pos), t = pos - a, A = panels[a].pal, B = panels[Math.min(n - 1, a + 1)].pal;
-      stage.style.background = mix(A.bg, B.bg, t);
+      if (DARK) { var g = mixHex(panels[a].glow, panels[Math.min(n - 1, a + 1)].glow, t); stage.style.background = 'radial-gradient(ellipse 60% 70% at 30% 55%, ' + rgba(g, 0.34) + ', transparent 70%), ' + DARK_BG; }
+      else stage.style.background = mix(A.bg, B.bg, t);
       stage.style.color = t < 0.5 ? A.ink : B.ink;
       var on = Math.round(pos);
       parts.forEach(function (q, i) {
@@ -140,10 +147,10 @@
         if (!vis) return;
         q.txt.style.opacity = clamp(1 - d * 2.6, 0, 1);
         q.txt.style.transform = 'translateY(' + (-u * 60) + 'px)';
-        q.plate.style.transform = 'translateY(' + (-u * 78) + 'vh) rotate(' + (-u * 110 + pos * 18) + 'deg) scale(' + (1 - Math.min(d, 1) * 0.22) + ')';
+        q.plate.style.transform = DARK ? 'translateY(' + (-u * 104) + 'vh) scale(' + (1 - Math.min(d, 1) * 0.12) + ')' : 'translateY(' + (-u * 78) + 'vh) rotate(' + (-u * 110 + pos * 18) + 'deg) scale(' + (1 - Math.min(d, 1) * 0.22) + ')';
         q.word.style.opacity = clamp(0.08 - d * 0.2, 0, 0.08);
         q.word.style.transform = 'translateY(-50%) translateX(' + (u * 18) + '%)';
-        q.sats.forEach(function (s, k) { s.style.transform = 'translateY(' + (-u * (k ? 120 : 100)) + 'vh) rotate(' + (-u * 60 + pos * (k ? -24 : 30)) + 'deg)'; });
+        q.sats.forEach(function (s, k) { s.style.transform = 'translateY(' + (-u * (k ? 120 : 100)) + 'vh)' + (DARK ? '' : ' rotate(' + (-u * 60 + pos * (k ? -24 : 30)) + 'deg)'); });
       });
       if (on !== cur) {
         cur = on;

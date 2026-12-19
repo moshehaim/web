@@ -110,3 +110,20 @@ body:has(.wrap.sc-on) { background: #F7F0E6; }
   .sc-on .mitems { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .sc-on .mtx { padding: 8px 10px 10px; } .sc-on .mtx b { font-size: 15px; }
 }
+
+/* ── סגנון כהה ── */
+.sc-dark .sc-stage { background: #15100C; }
+.sc-dark .sc-plate { width: min(34vw, 52vh, 440px); aspect-ratio: 4 / 5; border-radius: 26px; background: #2A211B;
+  box-shadow: 0 0 0 1px rgba(246,235,221,.1), 0 50px 90px -30px rgba(0,0,0,.85); }
+.sc-dark .sc-sat { border-radius: 16px; aspect-ratio: 1; box-shadow: 0 0 0 1px rgba(246,235,221,.14), 0 24px 40px -16px rgba(0,0,0,.8); }
+.sc-dark .sc-sat.s1 { top: 14%; inset-inline-end: 10%; }
+.sc-dark .sc-sat.s2 { bottom: 12%; inset-inline-start: 12%; }
+.sc-dark .sc-word { color: transparent; -webkit-text-stroke: 1.5px currentColor; opacity: .14; }
+.sc-dark .sc-kick { color: #D9A441; opacity: 1; letter-spacing: .14em; }
+.sc-dark .sc-txt h2 { letter-spacing: -.01em; }
+.sc-dark .sc-dot i { background: #D9A441; }
+.sc-dark .sc-cta { box-shadow: 0 10px 30px -8px rgba(217,164,65,.45); }
+.sc-dark.static .sc-p { background: radial-gradient(ellipse 60% 70% at 30% 55%, rgba(168,72,27,.28), transparent 70%), #15100C; }
+@media (max-width: 760px) { .sc-dark .sc-plate { width: min(64vw, 34svh); } .sc-dark .sc-sat { width: 20vw; } }
+.wrap.sc-on:has(.sc-dark) .bizhead, .wrap.sc-on:has(.sc-dark) .nav, .wrap.sc-on:has(.sc-dark) .site-foot { background: #15100C; border-color: #15100C; }
+.wrap.sc-on:has(.sc-dark) .nav button.cur, .wrap.sc-on:has(.sc-dark) .bizhead .logo .mark { background: #D9A441; }
