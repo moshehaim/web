@@ -127,3 +127,28 @@ body:has(.wrap.sc-on) { background: #F7F0E6; }
 @media (max-width: 760px) { .sc-dark .sc-plate { width: min(64vw, 34svh); } .sc-dark .sc-sat { width: 20vw; } }
 .wrap.sc-on:has(.sc-dark) .bizhead, .wrap.sc-on:has(.sc-dark) .nav, .wrap.sc-on:has(.sc-dark) .site-foot { background: #15100C; border-color: #15100C; }
 .wrap.sc-on:has(.sc-dark) .nav button.cur, .wrap.sc-on:has(.sc-dark) .bizhead .logo .mark { background: #D9A441; }
+
+/* ── בלי תמונות: כרטיס תפריט מודפס ── */
+.sc .sc-plate.sc-menu { width: min(36vw, 440px); aspect-ratio: auto; border-radius: 6px; overflow: visible; background: #FBF5EC; color: #2B1A12; padding: 30px 34px 34px; text-align: center;
+  box-shadow: inset 0 0 0 8px #FBF5EC, inset 0 0 0 9px rgba(43,26,18,.35), inset 0 0 0 12px #FBF5EC, inset 0 0 0 13px rgba(43,26,18,.18), 0 40px 80px -24px rgba(0,0,0,.55), 0 14px 26px -12px rgba(0,0,0,.3); }
+.sc-ill { width: 64px; height: 64px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; margin: 4px auto 6px; color: var(--ill, #A8481B); }
+.sc-mh { display: block; font-size: clamp(22px, 2vw, 28px); font-weight: 900; letter-spacing: .01em; }
+.sc-orn { display: block; font-size: 13px; color: var(--ill, #A8481B); margin: 6px 0 12px; }
+.sc-menu ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.sc-menu li { padding: 11px 0; border-top: 1px dashed rgba(43,26,18,.22); }
+.sc-menu li:first-child { border-top: 0; }
+.sc-menu li b { display: block; font-size: 18px; font-weight: 800; }
+.sc-menu li small { display: block; font-size: 14px; color: #6B5848; line-height: 1.4; margin-top: 2px; }
+.sc-text .sc-p:not(.sc-intro) .sc-menu { --ill: var(--pbg); }
+.sc-dark.sc-text .sc-menu { --ill: #A8481B; }
+@media (max-width: 760px) {
+  .sc .sc-plate.sc-menu { width: min(84vw, 360px); padding: 20px 22px 22px; }
+  .sc-ill { width: 48px; height: 48px; } .sc-menu li { padding: 8px 0; } .sc-menu li b { font-size: 16px; } .sc-menu li small { font-size: 13px; }
+  .sc-text .sc-menu li:nth-child(n+4) { display: none; }
+}
+/* בחירת מנות בלי תמונה: כרטיס טקסט */
+.sc-on .mit:has(.mph) .mph, .sc-noimg .mtog img, .sc-noimg .mtog .mph { display: none; }
+.sc-on .mit:has(.mph) .mtx, .sc-noimg .mtx { padding: 14px 14px 14px 14px; padding-inline-start: 54px; min-height: 72px; }
+.sc-on .mit:has(.mph), .sc-noimg .mit { background: #fff; }
+.sc-noimg .mitems { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+@media (max-width: 760px) { .sc-noimg .mitems { grid-template-columns: 1fr; } }

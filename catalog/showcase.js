@@ -16,6 +16,33 @@
   /* סגנון כהה: רקע כהה קבוע עם הילה בצבע הקטגוריה, תמונה מלבנית במקום צלחת, בלי סיבוב. בינתיים בכתובת ?sc=dark */
   var DARK = /(^|[?&])sc=dark(&|$)/.test(location.search);
   var DARK_BG = '#15100C', DARK_INK = '#F6EBDD';
+  /* בלי תמונות: "תפריט מודפס" — כרטיס תפריט עם איור קו לכל קטגוריה. מופעל לבד כשאין מספיק תמונות; לבדיקה: ?noimg=1 */
+  var NOIMG = /(^|[?&])noimg=1(&|$)/.test(location.search);
+  var ILL = {
+    bowl: '<path d="M8 30h48a24 20 0 0 1-48 0z"/><path d="M20 50h24"/><path d="M22 30c0-7 5-12 11-13"/><path d="M30 30c1-9 8-15 17-14-1 8-8 14-17 14"/><path d="M18 30c-3-6-1-11 4-13 3 5 2 10-4 13"/><circle cx="40" cy="25" r="2.5"/>',
+    fish: '<path d="M6 32c10-12 30-14 42 0-12 14-32 12-42 0z"/><path d="M48 32l11-9v18z"/><circle cx="16" cy="30" r="1.8"/><path d="M26 25c3 4 3 10 0 14"/><path d="M33 24c3 5 3 11 0 16"/>',
+    cloche: '<path d="M10 44a22 22 0 0 1 44 0"/><path d="M5 44h54"/><path d="M12 50h40"/><circle cx="32" cy="19" r="2.5"/><path d="M32 22v0"/><path d="M19 36a14 14 0 0 1 8-9"/>',
+    pot: '<path d="M12 28h40v16a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z"/><path d="M9 28h46"/><path d="M5 32h7M52 32h7"/><path d="M25 20c-2-3 2-5 0-8"/><path d="M32 20c-2-3 2-5 0-8"/><path d="M39 20c-2-3 2-5 0-8"/>',
+    rice: '<path d="M8 32h48a24 18 0 0 1-48 0z"/><path d="M20 50h24"/><path d="M14 32c4-9 32-9 36 0"/><path d="M24 25l2 1M31 23l2 1M38 25l2 1M28 28l2 1M35 28l2 1"/><path d="M44 10l-6 16M50 12l-9 15"/>',
+    bread: '<path d="M8 42c0-13 11-21 24-21s24 8 24 21v6H8z"/><path d="M20 30l5 7M30 27l5 7M40 29l5 7"/><path d="M8 48h48"/>',
+    cake: '<path d="M12 50V32l40-12v30z"/><path d="M12 41l40-11"/><path d="M12 32c6 3 12-2 18-1s12-4 22-11"/><circle cx="44" cy="13" r="3"/><path d="M44 16v4"/>'
+  };
+  function illFor(name) {
+    var n = name || '';
+    if (/סלט|מטבל|ירק/.test(n)) return 'bowl';
+    if (/דג|ראשונ/.test(n)) return 'fish';
+    if (/תוספ|אורז|פסט/.test(n)) return 'rice';
+    if (/לחם|חל(ה|ות)|מאפ/.test(n)) return 'bread';
+    if (/קינוח|עוג|מתוק/.test(n)) return 'cake';
+    if (/חמין|תבשיל|מרק|סיר/.test(n)) return 'pot';
+    return 'cloche';
+  }
+  function ill(name) { return '<svg class="sc-ill" viewBox="0 0 64 64" aria-hidden="true">' + ILL[illFor(name)] + '</svg>'; }
+  function menuCard(title, lines, icon) {
+    return '<div class="sc-plate sc-menu">' + ill(icon) + '<b class="sc-mh">' + esc(title) + '</b><span class="sc-orn" aria-hidden="true">✦</span><ul>' +
+      lines.map(function (l) { return '<li><b>' + esc(l[0]) + '</b>' + (l[1] ? '<small>' + esc(l[1]) + '</small>' : '') + '</li>'; }).join('') + '</ul></div>';
+  }
+  function short(t, n) { t = String(t || ''); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t; }
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
   var DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
 
@@ -53,13 +80,19 @@
   function sat(url, cls) { return url ? '<div class="sc-sat ' + cls + '" aria-hidden="true"><img src="' + esc(sized(url, 320)) + '" alt="" decoding="async"></div>' : ''; }
 
   function build(d) {
-    var C = d.C, ch = chapters(d.cats, d.items), list = ch.list;
-    if (list.length < 2) return;
+    var C = d.C, ch = NOIMG ? { list: [], spare: [] } : chapters(d.cats, d.items), list = ch.list, TEXT = false;
+    if (list.length < 2) {   // אין מספיק תמונות: תפריט מודפס, קטגוריה לכל פרק
+      TEXT = true;
+      list = d.cats.map(function (c) { return { cat: c, dishes: d.items.filter(function (i) { return i.category_id === c.id; }) }; }).filter(function (x) { return x.dishes.length; }).slice(0, MAX);
+      if (list.length < 2) return;
+    }
     var nav = document.querySelector('.nav'), wrap = document.getElementById('wrap');
     if (!nav || !wrap) return;
     var mainBtn = document.querySelector('.banner .acts [data-go]');
     var go = mainBtn ? mainBtn.getAttribute('data-go') : 'all', goTxt = mainBtn ? mainBtn.textContent.trim() : 'לקטלוג';
-    var introImg = ch.spare[0] || C.hero_image_url || list[0].img;
+    var introImg = TEXT ? '' : ch.spare[0] || C.hero_image_url || list[0].img;
+    var introArt = TEXT ? menuCard('התפריט', list.map(function (c) { return [c.cat.name, short(c.dishes.slice(0, 3).map(function (x) { return x.name; }).join(' · '), 48)]; }), '')
+      : plate(introImg, '') + sat(ch.spare[1] || list[1].img, 's1') + sat(ch.spare[2] || (list[2] && list[2].img), 's2');
     var panels = [], n = list.length + 1;
 
     panels.push({ pal: INTRO, word: C.title || '', html:
@@ -67,7 +100,7 @@
       '<h2>' + esc(C.headline || C.title || '') + '</h2>' +
       (C.description ? '<p class="sc-desc">' + esc(C.description) + '</p>' : '') +
       '<button type="button" class="sc-cta" data-go="' + esc(go) + '">' + esc(goTxt) + ARROW + '</button></div>' +
-      '<div class="sc-art">' + plate(introImg, '') + sat(ch.spare[1] || list[1].img, 's1') + sat(ch.spare[2] || (list[2] && list[2].img), 's2') + '</div>', cls: 'sc-intro', label: 'פתיחה' });
+      '<div class="sc-art">' + introArt + '</div>', cls: 'sc-intro', label: 'פתיחה' });
 
     list.forEach(function (c, i) {
       var btn = d.menu
@@ -75,14 +108,15 @@
         : '<button type="button" class="sc-cta" data-cat="' + esc(c.cat.id) + '">לראות ' + esc(c.cat.name) + ARROW + '</button>';
       panels.push({ pal: PAL[i % PAL.length], word: c.cat.name, label: c.cat.name, html:
         '<div class="sc-txt"><span class="sc-kick">' + ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + list.length).slice(-2) + '</span>' +
-        '<h2>' + esc(c.cat.name) + '</h2><p class="sc-dish">' + esc(c.item.name) + '</p>' +
-        (c.item.desc ? '<p class="sc-desc">' + esc(c.item.desc) + '</p>' : '') + btn + '</div>' +
-        '<div class="sc-art">' + plate(c.img, c.item.name) + sat(c.sats[0], 's1') + sat(c.sats[1], 's2') + '</div>' });
+        '<h2>' + esc(c.cat.name) + '</h2>' +
+        (TEXT ? '' : '<p class="sc-dish">' + esc(c.item.name) + '</p>' + (c.item.desc ? '<p class="sc-desc">' + esc(c.item.desc) + '</p>' : '')) + btn + '</div>' +
+        '<div class="sc-art">' + (TEXT ? menuCard(c.cat.name, c.dishes.slice(0, 4).map(function (x) { return [x.name, short(x.desc, 60)]; }), c.cat.name)
+          : plate(c.img, c.item.name) + sat(c.sats[0], 's1') + sat(c.sats[1], 's2')) + '</div>' });
     });
 
     if (DARK) panels.forEach(function (p, i) { p.glow = i ? p.pal.bg : '#A8481B'; p.pal = { bg: DARK_BG, ink: DARK_INK, cta: '#D9A441', ctaInk: '#1A120C' }; });
     var sec = document.createElement('section');
-    sec.className = 'sc' + (DARK ? ' sc-dark' : ''); sec.id = 'sc'; sec.setAttribute('aria-label', 'הצצה לתפריט');
+    sec.className = 'sc' + (DARK ? ' sc-dark' : '') + (TEXT ? ' sc-text' : ''); sec.id = 'sc'; sec.setAttribute('aria-label', 'הצצה לתפריט');
     sec.innerHTML = '<div class="sc-stage">' + panels.map(function (p, i) {
       return '<article class="sc-p ' + (p.cls || '') + '" data-i="' + i + '" style="--pin:' + p.pal.ink + ';--pbg:' + p.pal.bg + ';--cta-bg:' + p.pal.cta + ';--cta-ink:' + p.pal.ctaInk + '">' +
         '<div class="sc-word" aria-hidden="true">' + esc(p.word) + '</div>' + p.html + '</article>';
@@ -104,7 +138,7 @@
     }
     tint();
     if (window.MutationObserver) { var tq = 0; new MutationObserver(function () { if (!tq) tq = requestAnimationFrame(function () { tq = 0; tint(); }); }).observe(document.getElementById('main') || wrap, { childList: true, subtree: true }); }
-    wrap.classList.add('sc-on');
+    wrap.classList.add('sc-on'); if (NOIMG) wrap.classList.add('sc-noimg');
 
     var stage = sec.firstChild, els = [].slice.call(sec.querySelectorAll('.sc-p')), dots = [].slice.call(sec.querySelectorAll('.sc-dot'));
     var parts = els.map(function (el) {
@@ -147,7 +181,7 @@
         if (!vis) return;
         q.txt.style.opacity = clamp(1 - d * 2.6, 0, 1);
         q.txt.style.transform = 'translateY(' + (-u * 60) + 'px)';
-        q.plate.style.transform = DARK ? 'translateY(' + (-u * 104) + 'vh) scale(' + (1 - Math.min(d, 1) * 0.12) + ')' : 'translateY(' + (-u * 78) + 'vh) rotate(' + (-u * 110 + pos * 18) + 'deg) scale(' + (1 - Math.min(d, 1) * 0.22) + ')';
+        q.plate.style.transform = TEXT ? 'translateY(' + (-u * 104) + 'vh) rotate(' + (-u * 8 + (i % 2 ? 1.5 : -1.5)) + 'deg) scale(' + (1 - Math.min(d, 1) * 0.1) + ')' : DARK ? 'translateY(' + (-u * 104) + 'vh) scale(' + (1 - Math.min(d, 1) * 0.12) + ')' : 'translateY(' + (-u * 78) + 'vh) rotate(' + (-u * 110 + pos * 18) + 'deg) scale(' + (1 - Math.min(d, 1) * 0.22) + ')';
         q.word.style.opacity = clamp(0.08 - d * 0.2, 0, 0.08);
         q.word.style.transform = 'translateY(-50%) translateX(' + (u * 18) + '%)';
         q.sats.forEach(function (s, k) { s.style.transform = 'translateY(' + (-u * (k ? 120 : 100)) + 'vh)' + (DARK ? '' : ' rotate(' + (-u * 60 + pos * (k ? -24 : 30)) + 'deg)'); });
