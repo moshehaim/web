@@ -258,3 +258,7 @@ p.owarn { display: inline-block; margin: 4px 0; }
 .tpv .cl { position: absolute; top: 18px; inset-inline: 14px; height: 30px; border-radius: 6px; background: #EEF4FF; }
 .tpv .ln { position: absolute; top: 22px; right: 14px; width: 40%; height: 7px; border-radius: 3px; }
 .pn .rec { font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: #E3F4EA; color: #17603B; vertical-align: 2px; }
+/* בתבנית שאינה קלאסית: בורר הצבעים הישן לא רלוונטי */
+.tpls:has([aria-checked="true"]:not([data-tpl="classic"])) ~ #palL,
+.tpls:has([aria-checked="true"]:not([data-tpl="classic"])) ~ #palBox,
+.tpls:has([aria-checked="true"]:not([data-tpl="classic"])) ~ #palBox + .hint { display: none; }
