@@ -690,7 +690,7 @@
 
   /* ── תפריטים לקייטרינג (menus.js): נטען רק בקטלוג עם טופס אירוע שיש בו תפריטים ── */
   var MENU = null, MENUS_JS = '/catalog/menus.js?v=4', EV_INLINE = null;
-  var SHOWCASE_JS = '/catalog/showcase.js?v=13', SHOWCASE_CSS = '/catalog/showcase.css?v=13';   // EV_INLINE: מעביר את טופס האירוע לתוך העמוד (קייטרינג עם תפריטים)
+  var SHOWCASE_JS = '/catalog/showcase.js?v=14', SHOWCASE_CSS = '/catalog/showcase.css?v=14';   // EV_INLINE: מעביר את טופס האירוע לתוך העמוד (קייטרינג עם תפריטים)
   function startMenus() {
     if (!C.event_form) return Promise.resolve();
     var tok = sessionToken();

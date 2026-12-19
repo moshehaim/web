@@ -161,11 +161,11 @@ body:has(.th-lux) { background: #F6F2EB; } body:has(.th-light) { background: #F4
   .sc-text .sc-menu li:nth-child(n+4) { display: none; }
 }
 /* בחירת מנות בלי תמונה: כרטיס טקסט */
-.sc-on .mit:has(.mph) .mph, .sc-noimg .mtog img, .sc-noimg .mtog .mph { display: none; }
-.sc-on .mit:has(.mph) .mtx, .sc-noimg .mtx { padding: 14px 14px 14px 14px; padding-inline-start: 54px; min-height: 72px; }
-.sc-on .mit:has(.mph), .sc-noimg .mit { background: #fff; }
-.sc-noimg .mitems { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-@media (max-width: 760px) { .sc-noimg .mitems { grid-template-columns: 1fr; } }
+.sc-on .mit:has(.mph) .mph, .sc-noimg .mtog img, .sc-noimg .mtog .mph, .sc-menutext .mtog img, .sc-menutext .mtog .mph { display: none; }
+.sc-on .mit:has(.mph) .mtx, .sc-noimg .mtx, .sc-menutext .mtx { padding: 14px 14px 14px 14px; padding-inline-start: 54px; min-height: 72px; }
+.sc-on .mit:has(.mph), .sc-noimg .mit, .sc-menutext .mit { background: #fff; }
+.sc-noimg .mitems, .sc-menutext .mitems { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+@media (max-width: 760px) { .sc-noimg .mitems, .sc-menutext .mitems { grid-template-columns: 1fr; } }
 
 /* ── תבניות עם תמונה מלבנית ── */
 .sc { --serif: "Frank Ruhl Libre", "David Libre", Georgia, serif; }
@@ -217,3 +217,16 @@ body:has(.th-lux) { background: #F6F2EB; } body:has(.th-light) { background: #F4
 .sc-goods .perks { background: #fff; }
 .th-serif .perk .ico { color: #9C7B3A; }
 .th-serif .nav button.cur { border-radius: 2px 2px 0 0; }
+
+/* ── צורת התמונה לפי בחירת בעל העסק ── */
+/* עיגול בתבניות שהצורה שלהן מלבנית */
+.sc.sc-round .sc-plate { width: min(40vw, 64vh, 540px); aspect-ratio: 1; border-radius: 50%; }
+.sc.sc-round .sc-sat { aspect-ratio: 1; border-radius: 50%; }
+.sc-dark.sc-round .sc-plate, .tpl-lux.sc-round .sc-plate, .tpl-light.sc-round .sc-plate { box-shadow: 0 50px 90px -30px rgba(0,0,0,.6); }
+.tpl-light.sc-round .sc-plate { box-shadow: 0 40px 70px -30px rgba(28,26,23,.35); }
+.sc-dark.sc-round .sc-sat, .tpl-lux.sc-round .sc-sat, .tpl-light.sc-round .sc-sat { box-shadow: 0 24px 40px -16px rgba(0,0,0,.5); }
+.sc-dark.sc-round .sc-plate { box-shadow: 0 0 0 1px rgba(246,235,221,.14), 0 50px 90px -30px rgba(0,0,0,.85); }
+@media (max-width: 760px) { .sc.sc-round .sc-plate { width: min(70vw, 38svh); } }
+/* מרובע בתבנית החמה: מסגרת לבנה כמו בצבעוני */
+.tpl-warm.sc-rect .sc-plate { border-radius: 22px; box-shadow: 0 0 0 clamp(5px, .6vw, 8px) rgba(255,255,255,.96), 0 40px 80px -24px rgba(0,0,0,.5); }
+.tpl-warm.sc-rect .sc-sat { border-radius: 14px; box-shadow: 0 0 0 4px rgba(255,255,255,.95), 0 20px 36px -12px rgba(0,0,0,.4); }

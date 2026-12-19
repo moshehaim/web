@@ -123,7 +123,11 @@
     /* התבנית: תצוגה מקדימה (?tpl=) קודמת לבחירה השמורה; בלי בחירה — חם לקייטרינג ויוקרתי לשאר */
     var qs = new URLSearchParams(location.search), name = qs.get('tpl') || (qs.get('sc') === 'dark' ? 'dark' : '') || d.C.template || (FOOD ? 'warm' : 'lux');
     if (!TPL[name]) return;   // classic או ערך לא מוכר: העמוד הרגיל
-    var T = TPL[name], RECT = T.shape !== 'plate';
+    /* בחירות נוספות של בעל העסק (עמודה design): צורת התמונות בפתיחה, ובחירת מנות בלי תמונות */
+    var DES = d.C.design && typeof d.C.design === 'object' ? d.C.design : {};
+    var SHAPE = qs.get('shape') || DES.shape || '';   // round / square / ריק = לפי התבנית
+    var MENU_TEXT = qs.get('menuimg') === '0' || (qs.get('menuimg') !== '1' && DES.menu_images === false);
+    var T = TPL[name], ROUND = SHAPE === 'round' || (SHAPE !== 'square' && T.shape === 'plate'), RECT = !ROUND;
     DARK = name === 'dark';
     if (name === 'lux') { PAL = PAL_GOODS; INTRO = INTRO_GOODS; }
     else if (name === 'light') { PAL = PAL_LIGHT; INTRO = INTRO_LIGHT; }
@@ -164,7 +168,7 @@
 
     if (DARK) panels.forEach(function (p, i) { p.glow = i ? p.pal.bg : '#A8481B'; p.pal = { bg: DARK_BG, ink: DARK_INK, cta: '#D9A441', ctaInk: '#1A120C' }; });
     var sec = document.createElement('section');
-    sec.className = 'sc tpl-' + name + (DARK ? ' sc-dark' : '') + (TEXT ? ' sc-text' : '') + (RECT && !DARK ? ' sc-rect' : '') + (T.serif ? ' sc-serif' : ''); sec.id = 'sc'; sec.setAttribute('aria-label', 'הצצה לתפריט');
+    sec.className = 'sc tpl-' + name + (DARK ? ' sc-dark' : '') + (TEXT ? ' sc-text' : '') + (RECT && !DARK ? ' sc-rect' : '') + (ROUND ? ' sc-round' : '') + (T.serif ? ' sc-serif' : ''); sec.id = 'sc'; sec.setAttribute('aria-label', 'הצצה לתפריט');
     sec.innerHTML = '<div class="sc-stage">' + panels.map(function (p, i) {
       return '<article class="sc-p ' + (p.cls || '') + '" data-i="' + i + '" style="--pin:' + p.pal.ink + ';--pbg:' + p.pal.bg + ';--cta-bg:' + p.pal.cta + ';--cta-ink:' + p.pal.ctaInk + '">' +
         '<div class="sc-word" aria-hidden="true" data-w="' + esc(p.word) + '"></div>' + p.html + '</article>';
@@ -186,7 +190,7 @@
     }
     tint();
     if (window.MutationObserver) { var tq = 0; new MutationObserver(function () { if (!tq) tq = requestAnimationFrame(function () { tq = 0; tint(); }); }).observe(document.getElementById('main') || wrap, { childList: true, subtree: true }); }
-    wrap.classList.add('sc-on'); if (NOIMG) wrap.classList.add('sc-noimg'); if (!FOOD) wrap.classList.add('sc-goods'); wrap.classList.add('th-' + name); if (T.serif) wrap.classList.add('th-serif');
+    wrap.classList.add('sc-on'); if (NOIMG) wrap.classList.add('sc-noimg'); if (MENU_TEXT) wrap.classList.add('sc-menutext'); if (!FOOD) wrap.classList.add('sc-goods'); wrap.classList.add('th-' + name); if (T.serif) wrap.classList.add('th-serif');
 
     var stage = sec.firstChild, els = [].slice.call(sec.querySelectorAll('.sc-p')), dots = [].slice.call(sec.querySelectorAll('.sc-dot'));
     var parts = els.map(function (el) {

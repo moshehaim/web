@@ -766,7 +766,11 @@
       '<div><label for="sWord">איך קוראים לפריטים</label><input id="sWord" maxlength="20" value="' + esc(C.items_word) + '" placeholder="פריטים / ציוד / מוצרים"></div></div>') +
       (PLUS() && !PROPS() && 'template' in C ? '<span class="flabel" id="tplL">תבנית העמוד</span><input type="hidden" id="sTpl" value="' + esc(C.template || 'classic') + '">' +
         '<div class="pals tpls" role="radiogroup" aria-labelledby="tplL">' + TEMPLATES.map(function (p) { return tplCard(p, p.id === (C.template || 'classic'), !!C.event_form); }).join('') + '</div>' +
-        '<span class="hint">בתבניות (חוץ מקלאסי) הפתיחה נבנית לבד מהקטגוריות והתמונות שלכם, והצבעים מתואמים מראש. <a id="tplPeek" href="/catalog/' + esc(C.slug) + '/?tpl=' + esc(C.template || 'classic') + '" target="_blank" rel="noopener">הצצה בעמוד בתבנית שנבחרה</a></span>' : '') +
+        '<span class="hint">בתבניות (חוץ מקלאסי) הפתיחה נבנית לבד מהקטגוריות והתמונות שלכם, והצבעים מתואמים מראש. <a id="tplPeek" href="/catalog/' + esc(C.slug) + '/?tpl=' + esc(C.template || 'classic') + '" target="_blank" rel="noopener">הצצה בעמוד בתבנית שנבחרה</a></span>' +
+        ('design' in C ? '<div class="dsgn"><span class="flabel" id="shpL">צורת התמונות בפתיחה</span><div class="seg" role="radiogroup" aria-labelledby="shpL">' +
+          [['', 'לפי התבנית'], ['round', 'עיגול'], ['square', 'מרובע']].map(function (o) { var cur = ((C.design && C.design.shape) || '') === o[0]; return '<button type="button" class="segb" role="radio" aria-checked="' + cur + '" data-shape="' + o[0] + '">' + o[1] + '</button>'; }).join('') +
+          '</div><input type="hidden" id="sShape" value="' + esc((C.design && C.design.shape) || '') + '">' +
+          (C.event_form ? '<label class="chk"><input type="checkbox" id="sMenuTxt"' + (C.design && C.design.menu_images === false ? ' checked' : '') + '> בבחירת המנות בתפריט: רק שם ותיאור, בלי תמונות (התמונות יופיעו רק בפתיחה)</label>' : '') + '</div>' : '') : '') +
       (!PLUS() ? '<input type="hidden" id="sPal" value="' + esc(C.palette) + '"><p class="info" style="margin:0">' + esc(UPSELL) + '</p>' : '<span class="flabel" id="palL">סגנון וצבעי העמוד</span><input type="hidden" id="sPal" value="' + esc(C.palette) + '">' +
       '<div class="pals" id="palBox" role="radiogroup" aria-labelledby="palL"' + ('template' in C && C.template && C.template !== 'classic' ? ' hidden' : '') + '>' + PALETTES.map(function (p) { return paletteCard(p, p.id === C.palette); }).join('') + '</div>' +
       '<span class="hint">הבחירה נשמרת בלחיצה על "שמירה". <a id="palPeek" href="/catalog/' + esc(C.slug) + '/?palette=' + esc(C.palette) + '" target="_blank" rel="noopener">הצצה בעמוד בסגנון שנבחר</a></span>') +
@@ -797,6 +801,7 @@
     else { f.price_unit = $('sUnit').value.trim(); f.items_word = $('sWord').value.trim() || 'פריטים'; }
     if (PLUS() && 'faq' in C) f.faq = readFaq();
     if ($('sTpl')) f.template = $('sTpl').value;
+    if ($('sShape')) { f.design = Object.assign({}, C.design || {}, { shape: $('sShape').value || null }); if ($('sMenuTxt')) f.design.menu_images = !$('sMenuTxt').checked; }
     state.err = ''; state.saved = ''; state.busy = true; render();
     sb.from('bizcat_catalogs').update(f).eq('id', C.id).then(function (r) { ok(r); Object.assign(C, f); state.busy = false; state.saved = 'נשמר. השינוי מופיע בעמוד.'; render(); }).catch(fail);
   }
@@ -859,7 +864,7 @@
 
   document.addEventListener('click', function (e) {
     if (!C) return;
-    var t = e.target.closest('[data-tpl],[data-mnew],[data-medit],[data-mback],[data-mhide],[data-mdel],[data-xdel],[data-tab],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
+    var t = e.target.closest('[data-shape],[data-tpl],[data-mnew],[data-medit],[data-mback],[data-mhide],[data-mdel],[data-xdel],[data-tab],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
     if (!t || t.disabled) return;
     var d = t.dataset;
     if (state.tab === 'menus' && menuClick(d)) return;
@@ -894,6 +899,11 @@
     else if (d.herodel) setHero(null, C.hero_image_url).then(function () { toast('התמונה הוסרה. לחצו שמירה אם שיניתם עוד דברים.'); }).catch(fail);
     else if (d.faqadd) { $('faqRows').insertAdjacentHTML('beforeend', faqRow(null)); var rows = document.querySelectorAll('#faqRows .fq'); rows[rows.length - 1].focus(); }
     else if (d.faqdel) t.closest('.faqrow').remove();
+    else if (d.shape !== undefined && t.classList.contains('segb')) {
+      $('sShape').value = d.shape;
+      document.querySelectorAll('.seg .segb').forEach(function (b) { b.setAttribute('aria-checked', b === t); });
+      var pk = $('tplPeek'); if (pk) pk.href = '/catalog/' + C.slug + '/?tpl=' + $('sTpl').value + (d.shape ? '&shape=' + d.shape : '');
+    }
     else if (d.tpl) {   // בחירת תבנית: מסמנים בלי לצייר מחדש
       $('sTpl').value = d.tpl;
       document.querySelectorAll('.tpls .tpl').forEach(function (b) { b.setAttribute('aria-checked', b === t); });

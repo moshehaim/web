@@ -262,3 +262,11 @@ p.owarn { display: inline-block; margin: 4px 0; }
 .tpls:has([aria-checked="true"]:not([data-tpl="classic"])) ~ #palL,
 .tpls:has([aria-checked="true"]:not([data-tpl="classic"])) ~ #palBox,
 .tpls:has([aria-checked="true"]:not([data-tpl="classic"])) ~ #palBox + .hint { display: none; }
+
+/* צורת התמונות + בחירת מנות בלי תמונות (מוצג רק כשנבחרה תבנית) */
+.dsgn { display: flex; flex-direction: column; gap: 8px; }
+.tpls:has([data-tpl="classic"][aria-checked="true"]) ~ .dsgn { display: none; }
+.seg { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.segb { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 999px; border: 2px solid var(--line); background: #fff; font-weight: 700; color: var(--navy); }
+.segb[aria-checked="true"] { border-color: var(--strong); background: var(--soft); }
+.segb:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
