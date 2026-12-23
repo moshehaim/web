@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הוספת משפחתון, מעון או גן פרטי | שכונה</title>
+<meta name="description" content="מטפלת או מנהלת? הוסיפו את המשפחתון, המעון או הגן הפרטי לשכונה בחינם, והורים בשכונה ימצאו אתכם.">
+<link rel="canonical" href="https://shchuna.co.il/mishpachton/">
+<meta property="og:title" content="הוספת משפחתון, מעון או גן פרטי לשכונה">
+<meta property="og:description" content="בחינם, בלי הרשמה. הורים בשכונה ימצאו אתכם.">
+<meta property="og:image" content="https://shchuna.co.il/app_icon.png">
+<link rel="icon" href="/app_icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#172F57;--blue:#2A6FB8;--ink:#1C2B45;--mute:#6B7689;--line:#DCE2EC;--soft:#F1F4F9}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Assistant',system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(180deg,#eaf3ff 0,#f6faff 260px,#f6faff 100%);min-height:100vh}
+  header{display:flex;align-items:center;gap:10px;max-width:560px;margin:0 auto;padding:16px 20px}
+  header a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--navy);font-weight:800;font-size:19px}
+  header img{width:34px;height:34px;border-radius:9px}
+  main{max-width:560px;margin:0 auto;padding:0 16px 40px}
+  .hero{padding:6px 4px 18px}
+  h1{font-size:clamp(26px,6vw,32px);line-height:1.2;margin:0 0 8px;color:var(--navy)}
+  .hero p{margin:0;font-size:17px;color:#41506A;font-weight:600;line-height:1.5}
+  .pts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+  .pts li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14.5px;font-weight:700;color:var(--navy)}
+  .card{background:#fff;border-radius:20px;padding:22px 18px;box-shadow:0 10px 36px rgba(23,47,87,.10)}
+  form{display:flex;flex-direction:column;gap:16px}
+  .f{display:flex;flex-direction:column;gap:6px}
+  .f>label,.f>.lb{font-weight:800;font-size:15.5px;color:var(--navy)}
+  .f small.opt{font-weight:600;color:#5F6B7E;font-size:13px}
+  input[type=text],input[type=tel],textarea{border-radius:14px;border:1.5px solid var(--line);padding:0 14px;height:50px;font:inherit;font-size:16px;color:var(--ink);background:#fff;width:100%}
+  textarea{height:auto;min-height:96px;padding:12px 14px;resize:vertical}
+  input:focus,textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px rgba(42,111,184,.18)}
+  button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  input[dir=ltr]{text-align:right}
+  .seg{display:grid;gap:6px;background:var(--soft);border-radius:999px;padding:4px}
+  .seg.c2{grid-template-columns:1fr 1fr}.seg.c3{grid-template-columns:1fr 1fr 1fr}
+  .seg button{min-height:44px;border:0;border-radius:999px;background:none;font:inherit;font-size:15.5px;font-weight:800;color:#4A5568;cursor:pointer;padding:0 6px}
+  .seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips button{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
+  .chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+  .hint{margin:0;font-size:14px;color:var(--mute);font-weight:600}
+  .sug{border:1px solid var(--line);border-radius:12px;background:#fff;max-height:240px;overflow:auto;margin-top:4px}
+  .sug button{display:block;width:100%;text-align:right;padding:11px 12px;border:0;border-bottom:1px solid #F1F3F6;background:none;font:inherit;font-size:15.5px;cursor:pointer;color:var(--ink)}
+  .sug button:hover,.sug button:focus{background:#F0F6FF}
+  .sug small{color:var(--mute);font-weight:600}
+  .rel{position:relative}
+  .hp{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
+  .err{background:#FFF1F1;border:1px solid #F3B4B4;color:#8A1C1C;border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px;margin:0}
+  .go{height:54px;border:0;border-radius:14px;background:var(--navy);color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+  .go[disabled]{opacity:.6;cursor:default}
+  .done{text-align:center;padding:10px 4px}
+  .done .ic{font-size:46px;line-height:1}
+  .done h2{color:var(--navy);margin:10px 0 6px;font-size:24px}
+  .done p{color:#41506A;font-weight:600;font-size:16px;line-height:1.5;margin:0 0 10px}
+  .done button{margin-top:6px;background:none;border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;font:inherit;font-weight:800;color:var(--navy);cursor:pointer}
+  [hidden]{display:none!important}
+  footer{text-align:center;font-size:13.5px;color:var(--mute);padding:18px}
+  footer a{color:var(--mute)}
+</style>
+</head>
+<body>
+<header><a href="/"><img src="/app_icon.png" alt="">שכונה</a></header>
+<main>
+  <div class="hero">
+    <h1>הוספת משפחתון, מעון או גן פרטי</h1>
+    <p>הורים בשכונה מחפשים מסגרת קרובה. הוסיפו את שלכם והם ימצאו אתכם באפליקציה ובאתר של שכונה.</p>
+    <ul class="pts"><li>בחינם</li><li>בלי הרשמה</li><li>טופס קצר</li></ul>
+  </div>
+
+  <div class="card">
+    <form id="f" novalidate>
+      <div class="f">
+        <span class="lb" id="l-type">סוג המסגרת *</span>
+        <div class="seg c3" role="group" aria-labelledby="l-type">
+          <button type="button" data-type="משפחתון" aria-pressed="true">משפחתון</button>
+          <button type="button" data-type="מעון" aria-pressed="false">מעון</button>
+          <button type="button" data-type="גן פרטי" aria-pressed="false">גן פרטי</button>
+        </div>
+      </div>
+
+      <div class="f">
+        <label for="name">שם המסגרת *</label>
+        <input type="text" id="name" name="name" maxlength="80" autocomplete="organization" placeholder="לדוגמה: המשפחתון של רחל" required>
+      </div>
+
+      <div class="f">
+        <span class="lb" id="l-city">עיר</span>
+        <div class="seg c2" role="group" aria-labelledby="l-city">
+          <button type="button" data-city="ירושלים" aria-pressed="true">ירושלים</button>
+          <button type="button" data-city="גבעת זאב" aria-pressed="false">גבעת זאב</button>
+        </div>
+      </div>
+
+      <div class="f">
+        <label for="addr">רחוב ומספר בית *</label>
+        <div class="rel">
+          <input type="text" id="addr" name="addr" maxlength="120" autocomplete="off" placeholder="התחילו להקליד שם רחוב" aria-describedby="addr-h" aria-autocomplete="list" aria-controls="sug" required>
+          <div class="sug" id="sug" hidden></div>
+        </div>
+        <p class="hint" id="addr-h" aria-live="polite">בחרו את הרחוב מהרשימה והוסיפו מספר בית</p>
+      </div>
+
+      <div class="f">
+        <label for="phone">טלפון *</label>
+        <input type="tel" id="phone" name="phone" dir="ltr" inputmode="tel" autocomplete="tel" maxlength="14" placeholder="050-0000000" required>
+      </div>
+
+      <div class="f">
+        <label for="principal">שם המטפלת או המנהלת <small class="opt">לא חובה</small></label>
+        <input type="text" id="principal" name="principal" maxlength="60" autocomplete="name">
+      </div>
+
+      <div class="f">
+        <span class="lb" id="l-ages">גילאים <small class="opt">אפשר לבחור כמה</small></span>
+        <div class="chips" id="ages" role="group" aria-labelledby="l-ages"></div>
+      </div>
+
+      <div class="f" id="own" hidden>
+        <span class="lb" id="l-own">בעלות</span>
+        <div class="seg c2" role="group" aria-labelledby="l-own">
+          <button type="button" data-own="פרטי" aria-pressed="false">פרטי</button>
+          <button type="button" data-own="ציבורי" aria-pressed="false">ציבורי</button>
+        </div>
+      </div>
+
+      <div class="f" id="gen" hidden>
+        <span class="lb" id="l-gen">הגן מיועד ל</span>
+        <div class="seg c3" role="group" aria-labelledby="l-gen">
+          <button type="button" data-gen="בנים" aria-pressed="false">בנים</button>
+          <button type="button" data-gen="בנות" aria-pressed="false">בנות</button>
+          <button type="button" data-gen="בנים ובנות" aria-pressed="false">בנים ובנות</button>
+        </div>
+      </div>
+
+      <div class="f">
+        <label for="desc">כמה מילים על המסגרת <small class="opt">לא חובה</small></label>
+        <textarea id="desc" name="desc" maxlength="600" placeholder="שעות, ארוחות, גודל הקבוצה, חצר..."></textarea>
+      </div>
+
+      <div class="hp" aria-hidden="true"><label for="website">אתר</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+
+      <p class="err" id="err" role="alert" hidden></p>
+      <button class="go" id="go" type="submit">הוספה לשכונה</button>
+    </form>
+
+    <div class="done" id="done" hidden tabindex="-1">
+      <div class="ic" aria-hidden="true">🎉</div>
+      <h2>תודה! המסגרת נוספה</h2>
+      <p>היא תופיע להורים באפליקציה מיד, ובאתר תוך כשעה.</p>
+      <button type="button" id="again">הוספת מסגרת נוספת</button>
+    </div>
+  </div>
+</main>
+<footer><a href="/">shchuna.co.il</a> · <a href="/accessibility.html">הצהרת נגישות</a></footer>
+
+<script src="/js/t.js?v=7" defer></script>
+<script>
+(function () {
+  var SB = 'https://mebomrqnfnbqijiuawdh.supabase.co';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1lYm9tcnFuZm5icWlqaXVhd2RoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzkxOTc3MDEsImV4cCI6MjA1NDc3MzcwMX0.OSpzG4pnsgIiOEefWK0Z29ZHOo12bIhp0QXTdk2Hsg4';
+  var H = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+  var AGES = { small: [['0-1', 'עד שנה'], ['1-2', 'שנה עד שנתיים'], ['2-3', 'שנתיים עד 3']], gan: [['3-4', '3 עד 4'], ['4-5', '4 עד 5'], ['5-6', '5 עד 6']] };
+  var $ = function (id) { return document.getElementById(id); };
+  var f = $('f'), addr = $('addr'), sug = $('sug'), hint = $('addr-h'), err = $('err'), go = $('go');
+  var st = { type: 'משפחתון', city: 'ירושלים', own: null, gen: null, ages: [], pick: null };
+
+  function press(attr, val) { [].forEach.call(f.querySelectorAll('[' + attr + ']'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute(attr) === val)); }); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function drawAges() {
+    var list = st.type === 'גן פרטי' ? AGES.gan : AGES.small;
+    st.ages = st.ages.filter(function (a) { return list.some(function (x) { return x[0] === a; }); });
+    $('ages').innerHTML = list.map(function (x) { return '<button type="button" data-age="' + x[0] + '" aria-pressed="' + (st.ages.indexOf(x[0]) > -1) + '">' + x[1] + '</button>'; }).join('');
+    $('own').hidden = st.type !== 'מעון';
+    $('gen').hidden = st.type !== 'גן פרטי';
+  }
+  f.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.type === 'submit') return;
+    if (b.hasAttribute('data-type')) { st.type = b.getAttribute('data-type'); press('data-type', st.type); drawAges(); }
+    else if (b.hasAttribute('data-city')) { st.city = b.getAttribute('data-city'); press('data-city', st.city); st.pick = null; hint.textContent = 'בחרו את הרחוב מהרשימה והוסיפו מספר בית'; }
+    else if (b.hasAttribute('data-own')) { st.own = b.getAttribute('data-own'); press('data-own', st.own); }
+    else if (b.hasAttribute('data-gen')) { st.gen = b.getAttribute('data-gen'); press('data-gen', st.gen); }
+    else if (b.hasAttribute('data-age')) {
+      var a = b.getAttribute('data-age'), i = st.ages.indexOf(a);
+      if (i > -1) st.ages.splice(i, 1); else st.ages.push(a);
+      b.setAttribute('aria-pressed', String(i < 0));
+    }
+  });
+  drawAges();
+
+  /* רחוב: הצעות מ-search_streets. השכונה נקבעת לפי הרחוב שנבחר (כמו באפליקציה ובטפסים באתר) */
+  function streetPart(v) { return String(v || '').replace(/^רחוב\s+/, '').replace(/\s+\d+.*$/, '').trim(); }
+  function streets(q, n) {
+    return fetch(SB + '/rest/v1/rpc/search_streets', { method: 'POST', headers: H, body: JSON.stringify({ p_city: st.city, p_query: q, p_limit: n || 12 }) })
+      .then(function (r) { return r.ok ? r.json() : []; }, function () { return []; });
+  }
+  function say(x) { hint.textContent = x ? 'שכונה: ' + x.community_name : 'בחרו את הרחוב מהרשימה והוסיפו מספר בית'; }
+  var t = null, seq = 0;
+  addr.addEventListener('input', function () {
+    if (st.pick && streetPart(addr.value) !== st.pick.street_name) { st.pick = null; say(null); }
+    clearTimeout(t); var q = streetPart(addr.value);
+    if (q.length < 2 || (st.pick && q === st.pick.street_name)) { sug.hidden = true; return; }
+    t = setTimeout(function () {
+      var my = ++seq;
+      streets(q).then(function (rows) {
+        if (my !== seq) return;
+        if (!rows.length) { sug.hidden = true; return; }
+        sug.innerHTML = rows.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + esc(x.street_name) + ' <small>· ' + esc(x.community_name || '') + '</small></button>'; }).join('');
+        sug.hidden = false;
+        sug.onclick = function (e) {
+          var b = e.target.closest('[data-i]'); if (!b) return;
+          var x = rows[+b.getAttribute('data-i')], num = (addr.value.match(/\s+(\d+[א-ת]?)\s*$/) || [])[1];
+          addr.value = x.street_name + (num ? ' ' + num : ' '); sug.hidden = true; st.pick = x; say(x); addr.focus();
+        };
+      });
+    }, 250);
+  });
+  addr.addEventListener('blur', function () { setTimeout(function () { sug.hidden = true; }, 200); });
+
+  /* נקודה: Nominatim רק כשיש מספר בית (כמו בטפסים האחרים באתר); אחרת השרת קובע לפי הרחוב */
+  function geocode(address) {
+    return fetch('https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ q: address + ', ' + st.city + ', ישראל', format: 'json', limit: '1', countrycodes: 'il,ps', 'accept-language': 'he' }))
+      .then(function (r) { return r.ok ? r.json() : []; }).then(function (j) { return j && j[0] ? { lat: +j[0].lat, lng: +j[0].lon } : null; }, function () { return null; });
+  }
+  function fail(m, el) { err.textContent = m; err.hidden = false; go.disabled = false; go.textContent = 'הוספה לשכונה'; if (el) el.focus(); }
+
+  f.addEventListener('submit', function (e) {
+    e.preventDefault(); err.hidden = true;
+    var name = $('name').value.trim(), phone = $('phone').value.replace(/\D/g, ''), address = addr.value.trim().replace(/\s+/g, ' ');
+    if (name.length < 2) return fail('נא למלא את שם המסגרת', $('name'));
+    if (!address) return fail('נא למלא רחוב ומספר בית', addr);
+    if (!/^0\d{8,9}$/.test(phone)) return fail('נא למלא מספר טלפון תקין', $('phone'));
+    go.disabled = true; go.textContent = 'שומרים...';
+    var street = streetPart(address);
+    var pickP = st.pick ? Promise.resolve(st.pick) : streets(street, 10).then(function (rows) {
+      var ex = rows.filter(function (x) { return x.street_name === street; });
+      return ex.length === 1 ? ex[0] : null;
+    });
+    pickP.then(function (x) {
+      if (!x) { fail('לא מצאנו את הרחוב. נא לבחור אותו מהרשימה שנפתחת בזמן ההקלדה', addr); return null; }
+      st.pick = x; say(x);
+      return (/\d/.test(address) ? geocode(address) : Promise.resolve(null)).then(function (p) {
+        var body = { type: st.type, name: name, address: address, phone: phone, community_id: x.community_id,
+          principal_name: $('principal').value.trim(), description: $('desc').value.trim(), age_groups: st.ages,
+          ownership_type: st.own, gender_type: st.gen, website: $('website').value };
+        if (p) { body.latitude = p.lat; body.longitude = p.lng; }
+        return fetch(SB + '/functions/v1/add-childcare', { method: 'POST', headers: H, body: JSON.stringify(body) });
+      });
+    }).then(function (r) {
+      if (!r) return;
+      return r.json().then(function (j) {
+        if (!r.ok || !j.ok) return fail(j.error || 'השמירה נכשלה. נסו שוב.');
+        try { if (window.shchunaTrack) window.shchunaTrack('post', 'childcare'); } catch (e2) {}
+        f.hidden = true; $('done').hidden = false; $('done').focus();
+      });
+    }).catch(function () { fail('אין חיבור כרגע. נסו שוב.'); });
+  });
+
+  $('again').addEventListener('click', function () {
+    f.reset(); st.pick = null; st.ages = []; st.own = null; st.gen = null;
+    press('data-own', ''); press('data-gen', ''); drawAges(); say(null);
+    $('done').hidden = true; f.hidden = false; go.disabled = false; go.textContent = 'הוספה לשכונה'; $('name').focus();
+  });
+})();
+</script>
+</body>
+</html>
