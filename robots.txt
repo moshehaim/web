@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /app/
+Disallow: /rest/
 
 Sitemap: https://shchuna.co.il/sitemap.xml

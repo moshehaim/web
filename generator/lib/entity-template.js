@@ -176,7 +176,7 @@ export function detailPage(vm, e, { base, home, kind, listLabel, ldType, listHre
   if (e.providerHref) acts.push(`<a class="e-map" href="${esc(e.providerHref)}">לעמוד העסק</a>`);
   // קביעת תור: ישר לעסק באתר הדינמי (/app/business/<id> → EntityLinkScreen עם "קבע תור")
   const bookPath = e.table === 'professionals' ? 'professional' : e.table === 'businesses' ? 'business' : null;
-  if (d.booking) acts.push(`<a class="e-book" href="${APP}${bookPath && e.id ? `${bookPath}/${encodeURIComponent(e.id)}?book=1` : ''}">${svg(ICON.cal, 19, 'currentColor', 2)}קביעת תור</a>`);
+  if (d.booking) acts.push(`<a class="e-book" rel="nofollow" href="${APP}${bookPath && e.id ? `${bookPath}/${encodeURIComponent(e.id)}?book=1` : ''}">${svg(ICON.cal, 19, 'currentColor', 2)}קביעת תור</a>`);
   // קטלוג העסק (קטלוג בשכונה /catalog/<slug>/ או אתר חיצוני) — אותו כלל כמו באפליקציה; הלחיצה נספרת ב-increment_catalog_click
   // קישור חיצוני נפתח בלשונית חדשה, בלי להעביר דירוג (nofollow)
   const catExt = d.catalog && !/^https:\/\/(www\.)?shchuna\.co\.il\//.test(d.catalog);
@@ -184,7 +184,7 @@ export function detailPage(vm, e, { base, home, kind, listLabel, ldType, listHre
   const noContact = !acts.length;
   // המלצה: באתר עצמו (/js/auth.js — התחברות + אימות טלפון + set_recommendation). בלי JS: לאפליקציה (?recommend=1)
   const recPath = e.table === 'professionals' ? 'professional' : e.table === 'businesses' ? 'business' : null;
-  if (recPath && e.id) acts.push(`<a class="e-rec" href="${APP}${recPath}/${encodeURIComponent(e.id)}?recommend=1" data-rec="${recPath}" data-id="${esc(e.id)}" data-has="${e.rec > 0 ? 1 : 0}" role="button" aria-pressed="false">${svg(ICON.heart, 19, 'currentColor', 2.2)}${e.rec > 0 ? 'אני ממליץ' : 'היה הראשון להמליץ'}</a>`);
+  if (recPath && e.id) acts.push(`<a class="e-rec" rel="nofollow" href="${APP}${recPath}/${encodeURIComponent(e.id)}?recommend=1" data-rec="${recPath}" data-id="${esc(e.id)}" data-has="${e.rec > 0 ? 1 : 0}" role="button" aria-pressed="false">${svg(ICON.heart, 19, 'currentColor', 2.2)}${e.rec > 0 ? 'אני ממליץ' : 'היה הראשון להמליץ'}</a>`);
   if (noContact) acts.push(`<a class="e-map" href="${APP}">${e.appOnly ? 'ליצירת קשר באפליקציה' : 'לפרטים באפליקציה'}</a>`);
 
   const JS = `(function(){
