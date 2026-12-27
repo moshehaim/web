@@ -56,10 +56,15 @@
   /* קטלוג מסוג "דירות" (עמוד מתווך): הנכסים אינם בטבלאות הקטלוג אלא באפליקציה. כאן רק מציגים אותם ומפנים לטופס הפרסום הקיים של האתר. */
   var props = { sale: [], rent: [] }, propCid = '', team = [], joinCode = '', orders = [];
   function PROPS() { return !!C && C.kind === 'properties'; }
+  /* סוג הקטלוג — קובע אילו שדות מופיעים */
+  var KIND_NAME = { properties: 'מתווכים', catering: 'קייטרינג', events: 'אירועים', products: 'מוצרים', weight: 'מכירה במשקל' };
+  function KIND() { return (C && C.kind) || (C && C.event_form ? 'catering' : 'products'); }
+  function WEIGHT() { return KIND() === 'weight'; }
+  var W_UNITS = [['kg', 'ק"ג'], ['100g', '100 גרם'], ['unit', 'יחידה'], ['pack', 'מארז']], W_PER = { kg: 'לק"ג', '100g': 'ל־100 גרם', unit: 'ליחידה', pack: 'למארז' };
   var PTYPES = { apartment: 'דירה', cottage: 'קוטג׳', duplex: 'דופלקס', penthouse: 'פנטהאוז', gardenApartment: 'דירת גן', lot: 'מגרש', business: 'נכס מסחרי', other: 'נכס' };
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function fmt(n) { return Number(n).toLocaleString('he-IL') + ' ₪'; }
+  function fmt(n) { n = Number(n); return n.toLocaleString('he-IL', n % 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {}) + ' ₪'; }   // 21.9 → 21.90
   function bySort(a, b) { return (a.sort_order - b.sort_order) || (a.created_at < b.created_at ? -1 : 1); }
   function now() { return new Date().toISOString(); }
   function uuid() {
@@ -531,7 +536,7 @@
           '<span class="th" style="background:' + tintOf(i.category_id) + '">' + (im ? '<img src="' + esc(im.thumb_url) + '" alt="" loading="lazy">' : '') + '</span>' +
           '<span class="nm">' + esc(i.name) + (i.is_featured && PLUS() ? ' <span class="star">★ מבוקש</span>' : '') + (im ? '' : ' <span class="fhid">· בלי תמונה</span>') + '</span>' +
           '<span class="ct">' + esc(c ? c.name : '') + '</span>' +
-          '<span class="pr">' + (NOPRICE() ? '' : i.price == null ? 'לפי פנייה' : SALES_ON && i.sale_price != null ? fmt(i.sale_price) + ' <span class="saleb">מבצע</span>' : fmt(i.price)) + '</span>' +
+          '<span class="pr">' + (NOPRICE() ? '' : i.price == null ? 'לפי פנייה' : SALES_ON && i.sale_price != null ? fmt(i.sale_price) + ' <span class="saleb">מבצע</span>' : fmt(i.price)) + (WEIGHT() && i.price != null ? ' <small>' + (W_PER[i.unit] || 'ליחידה') + '</small>' : '') + '</span>' +
           '<button type="button" class="sw" role="switch" aria-checked="' + !i.is_hidden + '" aria-label="' + (i.is_hidden ? 'מוסתר' : 'מוצג') + ': ' + esc(i.name) + '" data-flip="' + i.id + '"><i></i></button>' +
           '<span class="racts">' + (q ? '' :
             '<button type="button" class="mini" data-itemup="' + i.id + '" aria-label="הזזה למעלה: ' + esc(i.name) + '"' + (at === 0 ? ' disabled' : '') + '>▲</button>' +
@@ -562,10 +567,13 @@
       '<div class="fgrid"><div class="fcol">' +
       '<label for="fName">שם הפריט *</label><input id="fName" maxlength="80" value="' + esc(it.name) + '">' +
       '<div class="two"><div><label for="fCat">קטגוריה *</label><select id="fCat">' + cats.map(function (c) { return '<option value="' + c.id + '"' + (c.id === it.category_id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></div>' +
-      (NOPRICE() ? '' : '<div><label for="fPrice">מחיר' + esc(U) + ' (₪)</label><input id="fPrice" type="number" min="0" step="any" inputmode="decimal" value="' + (it.price == null ? '' : esc(it.price)) + '"></div>') + '</div>' +
+      (NOPRICE() ? '' : '<div><label for="fPrice">מחיר' + (WEIGHT() ? '' : esc(U)) + ' (₪)</label><input id="fPrice" type="number" min="0" step="any" inputmode="decimal" value="' + (it.price == null ? '' : esc(it.price)) + '"></div>') + '</div>' +
       (NOPRICE() ? '<span class="hint">המחיר נקבע לסועד, בלשונית "תפריטים".</span>' : !hasSale() ? '' : '<label for="fSale">מחיר מבצע (₪) — לא חובה</label><input id="fSale" type="number" min="0" step="any" inputmode="decimal" value="' + (it.sale_price == null ? '' : esc(it.sale_price)) + '">' +
       '<span class="hint">כשממלאים, הפריט מסומן "מבצע": המחיר הרגיל מוצג מחוק ולידו מחיר המבצע. כדי לסיים את המבצע מוחקים את השדה.</span>') +
       (NOPRICE() ? '' : '<span class="hint">אם משאירים את המחיר ריק, בעמוד יופיע "מחיר לפי פנייה".</span>') +
+      (WEIGHT() ? '<div class="two"><div><label for="fUnit">המחיר הוא…</label><select id="fUnit">' + W_UNITS.map(function (u) { return '<option value="' + u[0] + '"' + ((it.unit || 'kg') === u[0] ? ' selected' : '') + '>' + W_PER[u[0]] + '</option>'; }).join('') + '</select></div>' +
+        '<div><label for="fStep">מדרגת כמות (לא חובה)</label><input id="fStep" type="number" min="0" step="any" inputmode="decimal" value="' + (it.step == null ? '' : esc(it.step)) + '" placeholder="למשל 0.5"></div></div>' +
+        '<span class="hint">הלקוח מוסיף ומוריד לפי המדרגה. בק"ג: ברירת המחדל היא חצי קילו. ביחידה, מארז ו־100 גרם: אחד.</span>' : '') +
       '<label for="fDesc">תיאור</label><textarea id="fDesc" rows="6">' + esc(it.description) + '</textarea>' +
       '<span class="hint">כל שורה מופיעה כשורה נפרדת בעמוד הפריט. בכרטיס מוצגת השורה הראשונה.</span>' +
       '<label class="chk"><input type="checkbox" id="fShow"' + (it.is_hidden ? '' : ' checked') + '> מוצג בקטלוג</label>' +
@@ -595,6 +603,11 @@
     if (sale !== null && !(sale >= 0 && sale < price)) { state.err = 'מחיר המבצע צריך להיות נמוך מהמחיר הרגיל.'; return render(); }
     var f = { name: name, price: price, category_id: $('fCat').value, description: $('fDesc').value.trim(), is_hidden: !$('fShow').checked, is_featured: PLUS() ? $('fFeat').checked : !!(itemOf(state.edit) || {}).is_featured, updated_at: now() };
     if (hasSale() && !NOPRICE()) f.sale_price = sale;
+    if (WEIGHT()) {
+      var rawSt = $('fStep').value.trim(), st = rawSt === '' ? null : Number(rawSt);
+      if (st !== null && !(st > 0 && st <= 100)) { state.err = 'מדרגת הכמות צריכה להיות מספר גדול מאפס, למשל 0.5. אפשר להשאיר ריק.'; state.busy = false; return render(); }
+      f.unit = $('fUnit').value; f.step = st;
+    }
     if (NOPRICE()) delete f.price;   // לא נוגעים במחיר קיים
     state.err = ''; state.busy = true; render();
     var isNew = state.edit === 'new', p;
@@ -750,6 +763,7 @@
     var url = 'shchuna.co.il/catalog/' + C.slug + '/';
     return '<form class="aform" id="setForm" novalidate><h2>הגדרות העמוד</h2>' +
       (state.err ? '<p class="ferr" role="alert">' + esc(state.err) + '</p>' : '') +
+      '<p class="info" style="margin:0">סוג הקטלוג: <b>' + esc(KIND_NAME[KIND()] || KIND()) + '</b>. הסוג נקבע בהקמה.</p>' +
       '<span class="flabel">כתובת העמוד</span><div class="addr"><span dir="ltr">' + esc(url) + '</span><button type="button" class="btn-sm" data-copyaddr="1">העתקה</button></div><span class="hint">הכתובת נקבעת בהקמה.</span>' +
       '<label for="sTitle">שם העסק בעמוד *</label><input id="sTitle" maxlength="60" value="' + esc(C.title) + '">' +
       (!PLUS() ? '' : '<span class="flabel">לוגו (לא חובה)</span><div class="logo-row"><span class="logo-pv">' + (C.header_image_url ? '<img src="' + esc(C.header_image_url) + '" alt="">' : '') + '</span>' +
@@ -762,7 +776,7 @@
       '<div><label for="sPhone">טלפון</label><input id="sPhone" dir="ltr" inputmode="tel" value="' + esc(C.phone) + '"></div></div>' +
       '<label class="chk"><input type="checkbox" id="sShow"' + (C.show_phone ? ' checked' : '') + '> להציג את מספר הטלפון בעמוד (אם לא מסומן, מופיע רק כפתור "חיוג")</label>' +
       (PROPS() ? '<label for="sLic">מספר רישיון תיווך (לא חובה)</label><input id="sLic" maxlength="20" dir="ltr" inputmode="numeric" value="' + esc(C.license_no) + '"><span class="hint">אם ממלאים, המספר מוצג בראש העמוד.</span>' : '') +
-      (PROPS() ? '' : '<div class="two"><div><label for="sUnit">המחירים הם…</label><input id="sUnit" maxlength="20" value="' + esc(C.price_unit) + '" placeholder="למשל: ליום"></div>' +
+      (PROPS() ? '' : '<div class="two">' + (WEIGHT() || KIND() === 'catering' ? '' : '<div><label for="sUnit">המחירים הם…</label><input id="sUnit" maxlength="20" value="' + esc(C.price_unit) + '" placeholder="למשל: ליום"></div>') +
       '<div><label for="sWord">איך קוראים לפריטים</label><input id="sWord" maxlength="20" value="' + esc(C.items_word) + '" placeholder="פריטים / ציוד / מוצרים"></div></div>') +
       (PLUS() && !PROPS() && 'template' in C ? '<span class="flabel" id="tplL">תבנית העמוד</span><input type="hidden" id="sTpl" value="' + esc(C.template || 'classic') + '">' +
         '<div class="pals tpls" role="radiogroup" aria-labelledby="tplL">' + TEMPLATES.map(function (p) { return tplCard(p, p.id === (C.template || 'classic'), !!C.event_form); }).join('') + '</div>' +
@@ -798,7 +812,7 @@
     var f = { title: title, headline: $('sHead').value.trim(), description: $('sDesc').value.trim(), service_area: $('sArea').value.trim(), whatsapp: wa, phone: $('sPhone').value.trim(),
       show_phone: $('sShow').checked, palette: $('sPal').value, updated_at: now() };
     if (PROPS()) f.license_no = $('sLic').value.trim() || null;
-    else { f.price_unit = $('sUnit').value.trim(); f.items_word = $('sWord').value.trim() || 'פריטים'; }
+    else { if ($('sUnit')) f.price_unit = $('sUnit').value.trim(); f.items_word = $('sWord').value.trim() || 'פריטים'; }
     if (PLUS() && 'faq' in C) f.faq = readFaq();
     if ($('sTpl')) f.template = $('sTpl').value;
     if ($('sShape')) { f.design = Object.assign({}, C.design || {}, { shape: $('sShape').value || null }); if ($('sMenuTxt')) f.design.menu_images = !$('sMenuTxt').checked; }
