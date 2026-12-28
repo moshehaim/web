@@ -280,3 +280,16 @@ p.owarn { display: inline-block; margin: 4px 0; }
 .arow .pin input.ok { border-color: #1B8A4B; background: #E9F7EF; }
 .arow .pin small { flex-basis: 100%; color: #5B6472; font-size: 12px; }
 .arow .pin .saleb { flex-basis: 100%; }
+/* עדכון מחירים בקול */
+.voice { margin: 12px 0; border: 2px solid #C7D7F5; }
+.vrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vrec { min-width: 150px; min-height: 48px; font-size: 16px; }
+.vstat { color: #1E3A6E; font-weight: 700; }
+.vtable { display: flex; flex-direction: column; border: 1px solid #E3E8EF; border-radius: 12px; overflow: hidden; }
+.vtr { display: grid; grid-template-columns: 40px minmax(0, 1.6fr) 110px minmax(0, 1.2fr); gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #EEF1F5; }
+.vtr:last-child { border-bottom: 0; }
+.vtr.hd { background: #F6F8FB; font-size: 13px; font-weight: 700; color: #4A5563; }
+.vtr input[type=checkbox] { width: 22px; height: 22px; }
+.vtr input[type=text] { width: 84px; height: 38px; border: 1px solid #C9D1DC; border-radius: 10px; padding: 0 8px; font: inherit; font-weight: 700; text-align: right; }
+.vtr small { color: #5B6472; }
+@media (max-width: 640px) { .vtr { grid-template-columns: 32px minmax(0, 1fr) auto; } .vtr > :nth-child(3) { display: none; } .vtr.hd { display: none; } }

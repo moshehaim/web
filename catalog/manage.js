@@ -519,6 +519,122 @@
           '<span class="pr">' + (p.price ? fmt(p.price) + (x.rent ? ' לחודש' : '') : 'לא צוין') + '</span></div>';
       }).join('') || '<p class="aempty">עדיין אין נכסים בחשבון הזה. לחצו "פרסום מהיר מטקסט" כדי לפרסם את הראשון.</p>') + '</div>';
   }
+  /* ── עדכון מחירים בקול (מכירה במשקל ומוצרים): מקליטים → Gemini מתאים לפריטים → טבלת אישור. שום מחיר לא נשמר בלי "אישור" ── */
+  var VOICE_URL = 'https://mebomrqnfnbqijiuawdh.supabase.co/functions/v1/voice-prices';
+  var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1lYm9tcnFuZm5icWlqaXVhd2RoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzkxOTc3MDEsImV4cCI6MjA1NDc3MzcwMX0.OSpzG4pnsgIiOEefWK0Z29ZHOo12bIhp0QXTdk2Hsg4';
+  var VMAX = 60, vRec = null, vChunks = [], vTimer = null;
+  function VOICE_ON() { return WEIGHT() || KIND() === 'products'; }
+  function viewVoice() {
+    var v = state.voice, h = '<section class="aform voice" aria-labelledby="vH"><h2 id="vH">עדכון מחירים בקול</h2>';
+    if (v.stage !== 'result') {
+      h += '<p class="hint">לוחצים "הקלטה" ואומרים שם ומחיר, למשל: "עגבניות חמש תשעים, מלפפונים שלוש תשעים, אבטיח שלוש וחצי". עד דקה. אחרי זה בודקים ומאשרים — שום מחיר לא משתנה בלי אישור.</p>' +
+        '<div class="vrow"><button type="button" class="btn-sm ' + (v.stage === 'rec' ? 'danger' : 'primary') + ' vrec" data-voice="' + (v.stage === 'rec' ? 'stop' : 'rec') + '"' + (v.stage === 'busy' ? ' disabled' : '') + '>' +
+          (v.stage === 'rec' ? '■ סיום הקלטה' : '● הקלטה') + '</button>' +
+          '<span class="vstat" role="status">' + (v.stage === 'rec' ? 'מקליטים… ' + v.secs + ' / ' + VMAX + ' שניות' : v.stage === 'busy' ? 'מזהים את המחירים…' : '') + '</span></div>' +
+        '<label for="vText">או כותבים (גם הכתבה מהמקלדת עובדת)</label><textarea id="vText" rows="2" placeholder="עגבניות 5.90, מלפפונים 3.90">' + esc(v.text || '') + '</textarea>' +
+        '<div class="atool"><button type="button" class="btn-sm" data-voice="text"' + (v.stage === 'busy' || v.stage === 'rec' ? ' disabled' : '') + '>זיהוי מהטקסט</button><button type="button" class="btn-sm" data-voice="close">סגירה</button></div>';
+    } else {
+      var r = v.res, rows = r.updates || [];
+      if (r.transcript) h += '<p class="hint">נשמע: "' + esc(r.transcript) + '"</p>';
+      if (!rows.length) h += '<p class="info">לא זוהו מוצרים מהקטלוג. אפשר לנסות שוב, לאט יותר ועם שמות המוצרים כמו שהם בקטלוג.</p>';
+      else h += '<div class="vtable" role="table" aria-label="המחירים שזוהו"><div class="vtr hd" role="row"><span role="columnheader"><span class="sr">לעדכן</span></span><span role="columnheader">מוצר</span><span role="columnheader">מחיר נוכחי</span><span role="columnheader">מחיר חדש</span></div>' +
+        rows.map(function (u, n) {
+          var same = u.old_price != null && Number(u.old_price) === Number(u.price);
+          return '<div class="vtr" role="row"><span role="cell"><input type="checkbox" id="vc' + n + '" data-vchk="' + n + '"' + (same || u.skip ? '' : ' checked') + ' aria-label="לעדכן: ' + esc(u.name) + '"></span>' +
+            '<span role="cell"><label for="vc' + n + '"><b>' + esc(u.name) + '</b></label>' + (u.heard && u.heard !== u.name ? '<small> · נשמע: ' + esc(u.heard) + '</small>' : '') + '</span>' +
+            '<span role="cell">' + (u.old_price == null ? 'לפי פנייה' : fmt(u.old_price)) + '</span>' +
+            '<span role="cell"><input type="text" inputmode="decimal" dir="ltr" data-vprice="' + n + '" value="' + esc(u.price) + '" aria-label="מחיר חדש: ' + esc(u.name) + '"> ₪' + (WEIGHT() ? ' <small>' + (W_PER[u.unit] || 'ליחידה') + '</small>' : '') + (same ? ' <small>(ללא שינוי)</small>' : '') + '</span></div>';
+        }).join('') + '</div>';
+      if ((r.unmatched || []).length) h += '<p class="ferr" style="margin:0">לא נמצאו בקטלוג: ' + r.unmatched.map(function (x) { return esc(x.heard) + ' (' + fmt(x.price) + ')'; }).join(', ') + '. אפשר לעדכן אותם ידנית ברשימה.</p>';
+      h += '<div class="atool">' + (rows.length ? '<button type="button" class="btn-sm primary" data-voice="apply"' + (v.saving ? ' disabled' : '') + '>' + (v.saving ? 'מעדכנים…' : 'אישור ועדכון המחירים המסומנים') + '</button>' : '') +
+        '<button type="button" class="btn-sm" data-voice="again">הקלטה חדשה</button><button type="button" class="btn-sm" data-voice="close">סגירה</button></div>';
+    }
+    if (v.err) h += '<p class="ferr" role="alert" style="margin:0">' + esc(v.err) + '</p>';
+    return h + '</section>';
+  }
+  function voiceToken() {
+    if (!IS_DEMO && sb && sb.auth && sb.auth.getSession) return sb.auth.getSession().then(function (r) { return r && r.data && r.data.session ? r.data.session.access_token : null; });
+    try { var t = JSON.parse(localStorage.getItem('sb-mebomrqnfnbqijiuawdh-auth-token') || 'null'); return Promise.resolve(t && t.access_token); } catch (e) { return Promise.resolve(null); }
+  }
+  function voiceSend(body) {
+    state.voice.stage = 'busy'; state.voice.err = ''; render();
+    voiceToken().then(function (tok) {
+      if (!tok) throw { msg: IS_DEMO ? 'כדי לנסות בהדגמה צריך להיות מחוברים לשכונה בחשבון עם הרשאת ניהול.' : 'צריך להתחבר מחדש.' };
+      body.catalog_id = C.id;
+      return fetch(VOICE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw { code: j.error || r.status }; return j; }); });
+    }).then(function (j) {
+      state.voice.stage = 'result'; state.voice.res = j; render();
+      var f = document.querySelector('[data-voice="apply"]') || $('vH'); if (f) f.focus();
+    }).catch(function (e) {
+      var m = e && e.msg || ({ forbidden: 'אין הרשאה לעדכן את הקטלוג הזה.', unauthorized: 'צריך להתחבר מחדש.', too_long: 'ההקלטה ארוכה מדי. עד דקה.', empty: 'לא נשמע כלום. נסו שוב.', timeout: 'הזיהוי לקח יותר מדי זמן. נסו הקלטה קצרה יותר.' }[e && e.code]) || 'הזיהוי לא הצליח. נסו שוב, או כתבו בתיבה.';
+      state.voice.stage = 'idle'; state.voice.err = m; render();
+    });
+  }
+  function voiceRec() {
+    if (!navigator.mediaDevices || !window.MediaRecorder) { state.voice.err = 'הדפדפן לא תומך בהקלטה. אפשר לכתוב בתיבה.'; return render(); }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      vChunks = []; vRec = new MediaRecorder(stream);
+      vRec.ondataavailable = function (e) { if (e.data && e.data.size) vChunks.push(e.data); };
+      vRec.onstop = function () {
+        stream.getTracks().forEach(function (t) { t.stop(); }); clearInterval(vTimer);
+        var blob = new Blob(vChunks, { type: vRec.mimeType || 'audio/webm' });
+        toWav(blob).then(function (b64) { voiceSend({ audio_base64: b64, mime: 'audio/wav' }); })
+          .catch(function () { state.voice.stage = 'idle'; state.voice.err = 'לא הצלחנו לקרוא את ההקלטה. נסו שוב, או כתבו בתיבה.'; render(); });
+      };
+      vRec.start(); state.voice.stage = 'rec'; state.voice.secs = 0; state.voice.err = ''; render();
+      var b = document.querySelector('[data-voice="stop"]'); if (b) b.focus();
+      vTimer = setInterval(function () { state.voice.secs++; if (state.voice.secs >= VMAX) vRec.stop(); else { var st = document.querySelector('.vstat'); if (st) st.textContent = 'מקליטים… ' + state.voice.secs + ' / ' + VMAX + ' שניות'; } }, 1000);
+    }).catch(function () { state.voice.err = 'אין גישה למיקרופון. צריך לאשר בדפדפן, או לכתוב בתיבה.'; render(); });
+  }
+  /* ממירים את ההקלטה ל־WAV ‏16kHz מונו (פורמט שכל שירותי הזיהוי מקבלים) */
+  function toWav(blob) {
+    return blob.arrayBuffer().then(function (buf) {
+      var AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+      return new Promise(function (ok, bad) { ac.decodeAudioData(buf, ok, bad); }).then(function (au) {
+        ac.close && ac.close();
+        var rate = 16000, len = Math.ceil(au.duration * rate), off = new OfflineAudioContext(1, len, rate), src = off.createBufferSource();
+        src.buffer = au; src.connect(off.destination); src.start();
+        return off.startRendering();
+      });
+    }).then(function (r) {
+      var d = r.getChannelData(0), n = d.length, out = new DataView(new ArrayBuffer(44 + n * 2));
+      function w(o, s) { for (var i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); }
+      w(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+      out.setUint32(24, 16000, true); out.setUint32(28, 32000, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * 2, true);
+      for (var i = 0; i < n; i++) { var x = Math.max(-1, Math.min(1, d[i])); out.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7FFF, true); }
+      var bytes = new Uint8Array(out.buffer), bin = '', CH = 0x8000;
+      for (var j = 0; j < bytes.length; j += CH) bin += String.fromCharCode.apply(null, bytes.subarray(j, j + CH));
+      return btoa(bin);
+    });
+  }
+  function voiceApply() {
+    var v = state.voice, rows = v.res.updates || [], todo = [];
+    rows.forEach(function (u, n) {
+      var chk = document.querySelector('[data-vchk="' + n + '"]'), inp = document.querySelector('[data-vprice="' + n + '"]');
+      if (!chk || !chk.checked) return;
+      var p = Number(String(inp.value).trim().replace(',', '.')), it = itemOf(u.item_id);
+      if (!(p > 0 && p < 100000) || !it) return;
+      if (it.sale_price != null && !(it.sale_price < p)) return;   // מחיר מבצע — מעדכנים בכרטיס
+      todo.push({ it: it, price: Math.round(p * 100) / 100 });
+    });
+    if (!todo.length) { v.err = 'לא סומן אף מחיר לעדכון.'; return render(); }
+    v.saving = true; v.err = ''; render();
+    Promise.all(todo.map(function (t) {
+      return sb.from('bizcat_items').update({ price: t.price, updated_at: now() }).eq('id', t.it.id).then(function (r) { ok(r); t.it.price = t.price; });
+    })).then(function () { state.voice = null; render(); toast('עודכנו ' + todo.length + ' מחירים ✓'); },
+      function () { v.saving = false; v.err = 'חלק מהעדכונים לא נשמרו. נסו שוב.'; render(); });
+  }
+  function voiceClick(d) {
+    if (d === 'open') { state.voice = state.voice ? null : { stage: 'idle', secs: 0 }; render(); var b = document.querySelector('[data-voice="rec"]'); if (b) b.focus(); return; }
+    if (!state.voice) return;
+    if (d === 'rec') voiceRec();
+    else if (d === 'stop') { if (vRec && vRec.state === 'recording') vRec.stop(); }
+    else if (d === 'text') { var t = ($('vText').value || '').trim(); state.voice.text = t; if (!t) { state.voice.err = 'כותבים מוצרים ומחירים, למשל: עגבניות 5.90'; return render(); } voiceSend({ text: t }); }
+    else if (d === 'again') { state.voice = { stage: 'idle', secs: 0, text: state.voice.text }; render(); }
+    else if (d === 'apply') voiceApply();
+    else if (d === 'close') { if (vRec && vRec.state === 'recording') { vRec.onstop = null; vRec.stop(); clearInterval(vTimer); } state.voice = null; render(); var o = document.querySelector('[data-voice="open"]'); if (o) o.focus(); }
+  }
   function viewItems() {
     if (state.edit) return itemForm();
     if (!cats.length) return '<p class="aempty">קודם מוסיפים קטגוריה אחת לפחות (בלשונית "קטגוריות"), ואז אפשר להוסיף פריטים.</p>';
@@ -527,7 +643,8 @@
     return '<div class="atool">' +
       '<label class="sr" for="aq">חיפוש פריט</label><input id="aq" type="search" placeholder="חיפוש פריט…" value="' + esc(state.q) + '" autocomplete="off">' +
       '<label for="acat" class="sr">קטגוריה</label><select id="acat"><option value="">כל הקטגוריות</option>' + cats.map(function (c) { return '<option value="' + c.id + '"' + (c.id === state.cat ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>' +
-      '<button class="btn-sm primary push" type="button" data-new="1">+ פריט חדש</button></div>' +
+      (VOICE_ON() ? '<button class="btn-sm" type="button" data-voice="open" aria-expanded="' + !!state.voice + '">עדכון מחירים בקול</button>' : '') +
+      '<button class="btn-sm primary push" type="button" data-new="1">+ פריט חדש</button></div>' + (state.voice ? viewVoice() : '') +
       (state.err ? '<p class="ferr" role="alert">' + esc(state.err) + '</p>' : '') +
       '<div class="atable"><div class="arow ahd"><span>תמונה</span><span>שם</span><span class="ct">קטגוריה</span><span>מחיר</span><span>מוצג</span><span></span></div>' +
       (rows.map(function (i) {
@@ -923,9 +1040,10 @@
 
   document.addEventListener('click', function (e) {
     if (!C) return;
-    var t = e.target.closest('[data-shape],[data-tpl],[data-mnew],[data-medit],[data-mback],[data-mhide],[data-mdel],[data-xdel],[data-tab],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
+    var t = e.target.closest('[data-voice],[data-shape],[data-tpl],[data-mnew],[data-medit],[data-mback],[data-mhide],[data-mdel],[data-xdel],[data-tab],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
     if (!t || t.disabled) return;
     var d = t.dataset;
+    if (d.voice) return voiceClick(d.voice);
     if (state.tab === 'menus' && menuClick(d)) return;
     if (d.reload) { state.err = ''; loadProps().then(function () { render(); toast('הרשימה עודכנה'); }).catch(fail); return; }
     if (d.joincopy) { try { navigator.clipboard.writeText(joinUrl()).then(function () { t.textContent = 'הועתק ✓'; }, function () { $('jLink').select(); }); } catch (err) { $('jLink').select(); } return; }
@@ -938,7 +1056,7 @@
     if (d.ordsave) { saveOrder(); return; }
     if (d.exadd) { state.ordDraft.extras.push({ label: '', amount: '' }); render(); var l = document.querySelectorAll('[data-exl]'); if (l.length) l[l.length - 1].focus(); return; }
     if (d.exdel) { state.ordDraft.extras.splice(+d.exdel, 1); render(); return; }
-    if (d.tab) { state.menuDraft = null; state.newExtras = []; state.menuEdit = null; state.menuEditNew = false; state.ord = null; state.ordDraft = null; state.tab = d.tab; state.edit = null; state.err = ''; state.saved = ''; state.arm = null; state.catEdit = null; state.up = ''; render(); }
+    if (d.tab) { if (state.voice) voiceClick('close'); state.menuDraft = null; state.newExtras = []; state.menuEdit = null; state.menuEditNew = false; state.ord = null; state.ordDraft = null; state.tab = d.tab; state.edit = null; state.err = ''; state.saved = ''; state.arm = null; state.catEdit = null; state.up = ''; render(); }
     else if (d.new && items.length >= lim().items) { state.err = 'המסלול הבסיסי כולל עד ' + lim().items + ' פריטים. ' + UPSELL; render(); }
     else if (d.new) { state.edit = 'new'; state.err = ''; state.up = ''; render(); $('fName').focus(); window.scrollTo(0, 0); }
     else if (d.edit) { state.edit = d.edit; state.err = ''; state.arm = null; state.up = ''; render(); window.scrollTo(0, 0); }
