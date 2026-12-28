@@ -693,6 +693,11 @@
     // שורת שם העסק + וואטסאפ מיותרת מעל הבאנר (וואטסאפ גם מתבלבל עם "שליחת ההזמנה"; יצירת קשר נשארת בסוף העמוד).
     // שם העסק נשאר כ־h1 לקוראי מסך בלבד
     var bh = document.querySelector('.bizhead'); if (bh) bh.classList.add('sr');
+    // הכול בעמוד אחד (חיפוש, קטגוריות, מוצרים, איך זה עובד, צור קשר) — פס הלשוניות מיותר
+    var nv = document.querySelector('.nav'); if (nv) nv.style.display = 'none';
+    // בתחתית: "צור קשר" ולא "שלחו לנו בוואטסאפ", שלא יתבלבל עם "שליחת ההזמנה"
+    var fw = document.querySelector('.site-foot .fitem[data-wa]');
+    if (fw) { var tn = [].filter.call(fw.childNodes, function (x) { return x.nodeType === 3 && x.nodeValue.trim(); })[0]; if (tn) tn.nodeValue = 'צור קשר'; fw.setAttribute('aria-label', 'צור קשר בוואטסאפ (נפתח בחלון חדש)'); }
   }
   function setBarOpen(on) {
     $('bar').classList.toggle('open', on); $('barToggle').setAttribute('aria-expanded', on);
