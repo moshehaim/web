@@ -47,7 +47,7 @@
   function bySort(a, b) { return (a.sort_order - b.sort_order) || (a.created_at < b.created_at ? -1 : 1); }
 
   var C = null, cats = [], items = [], catById = {}, itemById = {};
-  var state = { cat: ALL, q: '', picked: [], qty: {}, note: {}, open: null, img: 0 };
+  var state = { cat: ALL, q: '', picked: [], qty: {}, note: {}, del: { how: '', addr: '', when: '' }, open: null, img: 0 };
   var LIST_KEY = '', PLAN = 'plus';
   /* מה כלול בכל מסלול (אותם מספרים גם ב-manage.js) */
   var LIMITS = { basic: { items: 40, images: 3 }, plus: { items: 100000, images: 6 } };
@@ -130,9 +130,9 @@
     cats = cats.filter(function (c) { return items.some(function (i) { return i.category_id === c.id; }); });
     LIST_KEY = 'bizcat-list-' + row.slug;
     try { var s = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); if (Array.isArray(s)) state.picked = s.filter(function (id) { return itemById[id]; }); } catch (e) {}
-    try { var sq = JSON.parse(localStorage.getItem(LIST_KEY + '-q') || 'null'); if (sq) { state.qty = sq.q || {}; state.note = sq.n || {}; } } catch (e) {}
+    try { var sq = JSON.parse(localStorage.getItem(LIST_KEY + '-q') || 'null'); if (sq) { state.qty = sq.q || {}; state.note = sq.n || {}; if (sq.d) state.del = Object.assign(state.del, sq.d); } } catch (e) {}
   }
-  function savePicks() { try { localStorage.setItem(LIST_KEY, JSON.stringify(state.picked)); localStorage.setItem(LIST_KEY + '-q', JSON.stringify({ q: state.qty, n: state.note })); } catch (e) {} }
+  function savePicks() { try { localStorage.setItem(LIST_KEY, JSON.stringify(state.picked)); localStorage.setItem(LIST_KEY + '-q', JSON.stringify({ q: state.qty, n: state.note, d: state.del })); } catch (e) {} }
 
   /* ── סוג הקטלוג קובע את ההתנהגות: properties / catering / events / products / weight ──
      מוצרים ומכירה במשקל: כמות לכל פריט (במשקל — לפי יחידת הפריט: ק"ג / 100 גרם / יחידה / מארז), והערה לכל פריט במשקל */
@@ -156,6 +156,11 @@
     return q === 1 ? 'יחידה אחת' : num(q) + ' יחידות';
   }
   function unitPer(it) { return KIND() === 'weight' ? UNIT_PER[unitOf(it)] : (C.price_unit || ''); }
+  /* משלוח (מכירה במשקל ומוצרים): delivery_mode נקבע בהקמה (pickup / both / delivery); המחיר, משלוח חינם, מינימום ואזורים — בעל העסק */
+  function DMODE() { return QTY() && ['pickup', 'both', 'delivery'].indexOf(C.delivery_mode) >= 0 ? C.delivery_mode : null; }
+  function DCONF() { var d = C.delivery || {}; return { fee: Number(d.fee) || 0, free: Number(d.free_from) || 0, min: Number(d.min) || 0, areas: String(d.areas || '').trim() }; }
+  function howNow() { var m = DMODE(); return m === 'both' ? (state.del.how === 'delivery' ? 'delivery' : 'pickup') : m; }
+  function dFee(sub) { var c = DCONF(); return howNow() !== 'delivery' ? 0 : c.free && sub >= c.free ? 0 : c.fee; }
   function lineTotal(it) { return it.price == null ? null : Number(it.eff) * (QTY() ? qtyOf(it) : 1); }
   function setQty(id, dir) {
     var it = itemById[id]; if (!it) return;
@@ -353,6 +358,8 @@
     }).join('');
     if (!picked.length) setBarOpen(false);
     total = Math.round(total * 100) / 100;
+    SUBTOTAL = total;
+    if (DMODE()) { paintDeliv(total); total = Math.round((total + dFee(total)) * 100) / 100; }
     var totalTxt = fmt(total) + (ask ? ' + ' + (ask === 1 ? 'פריט אחד' : ask + ' פריטים') + ' לפי פנייה' : '');
     $('total').textContent = totalTxt;
     $('barTitle').textContent = QTY() ? (picked.length === 1 ? 'מוצר אחד' : picked.length + ' מוצרים') + ' · ' + totalTxt : $('barTitle').textContent;
@@ -360,7 +367,12 @@
     if (C.event_form) { $('send').textContent = 'המשך להזמנה'; $('send').removeAttribute('target'); $('send').setAttribute('href', '#order'); $('total').parentNode.hidden = true; }   /* קייטרינג: בלי סה"כ — העסק מתמחר */
     syncBar();
   }
-  var LAST_TOTAL = '';
+  var LAST_TOTAL = '', SUBTOTAL = 0;
+  function delivMsg() {
+    var h = howNow(), fee = dFee(SUBTOTAL);
+    if (h !== 'delivery') return '\nאופן קבלה: איסוף עצמי';
+    return '\nאופן קבלה: משלוח' + '\nכתובת: ' + state.del.addr.trim() + '\nדמי משלוח: ' + (fee ? fmt(fee) : 'חינם');
+  }
   function setSendHref() {
     var picked = pickedItems(), totalTxt = LAST_TOTAL, msg;
     if (QTY()) {
@@ -370,7 +382,9 @@
           var note = W8 && (state.note[i.id] || '').trim();
           return (n + 1) + '. ' + i.name + ' – ' + qtyTxt(i, qtyOf(i)) + (i.price == null ? ' (מחיר לפי פנייה)' : ' – ' + (W8 ? 'כ־' : '') + fmt(Math.round(lineTotal(i) * 100) / 100) + (i.sale ? ' (מבצע)' : '')) + (note ? '\n   הערה: ' + note : '');
         }).join('\n') +
-        '\nסה"כ משוער: ' + totalTxt + (W8 ? '\nהמחיר הסופי לפי שקילה.' : '') + '\nאיסוף או משלוח: \nשעה מבוקשת: ';
+        (DMODE() ? delivMsg() : '') +
+        '\nסה"כ משוער' + (howNow() === 'delivery' ? ' (כולל משלוח)' : '') + ': ' + totalTxt + (W8 ? '\nהמחיר הסופי לפי שקילה.' : '') +
+        (DMODE() ? (state.del.when.trim() ? '\nמתי נוח: ' + state.del.when.trim() : '') : '\nאיסוף או משלוח: \nשעה מבוקשת: ');
       $('send').href = waUrl(msg); return;
     }
     var U = C.price_unit ? ' ' + C.price_unit : '';
@@ -614,7 +628,7 @@
     bar.innerHTML = (cart ? '<h2 class="carth">ההזמנה שלי</h2>' : '') +
       '<button type="button" class="btoggle" id="barToggle" aria-expanded="false" aria-controls="chips"><strong id="barTitle"></strong>' +
       (cart ? '<span class="bshow" id="barShow">הצג הזמנה</span>' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>') + '</button>' +
-      '<div class="chips" id="chips"></div>' +
+      '<div class="chips" id="chips"></div>' + (DMODE() ? delivHTML() : '') +
       '<div class="sum"><span>סה״כ משוער: <b id="total"></b></span><a class="btn btn-wa" id="send" href="#" target="_blank" rel="noopener">שליחת הרשימה לוואטסאפ</a></div>';
     $('main').appendChild(bar);
     if (QTY()) $('send').textContent = 'שליחת ההזמנה לוואטסאפ';
@@ -623,6 +637,38 @@
       if (on) { var f = $('chips').querySelector('button'); if (f) f.focus(); }
     });
     window.addEventListener('resize', syncBar);
+  }
+  function delivHTML() {
+    var m = DMODE(), c = DCONF(), h = howNow();
+    var feeTxt = c.fee ? fmt(c.fee) + (c.free ? ' (חינם מעל ' + fmt(c.free) + ')' : '') : 'ללא תשלום';
+    return '<div class="delv" id="delv">' +
+      (m === 'both' ? '<fieldset class="dhow"><legend>איך לקבל את ההזמנה?</legend>' +
+        '<label><input type="radio" name="dhow" value="pickup"' + (h === 'pickup' ? ' checked' : '') + '> איסוף עצמי</label>' +
+        '<label><input type="radio" name="dhow" value="delivery"' + (h === 'delivery' ? ' checked' : '') + '> משלוח <small>' + esc(feeTxt) + '</small></label></fieldset>'
+        : '<p class="donly">' + (m === 'pickup' ? 'איסוף עצמי מהעסק' : 'משלוח: ' + esc(feeTxt)) + '</p>') +
+      '<div class="daddr" id="dAddrBox"' + (h === 'delivery' ? '' : ' hidden') + '><label for="dAddr">כתובת למשלוח</label><input id="dAddr" maxlength="120" autocomplete="street-address" value="' + esc(state.del.addr) + '" placeholder="רחוב, מספר בית, קומה">' +
+        (c.areas ? '<small>משלוחים ל: ' + esc(c.areas) + '</small>' : '') + '</div>' +
+      '<label for="dWhen">מתי נוח לכם? (לא חובה)</label><input id="dWhen" maxlength="60" value="' + esc(state.del.when) + '" placeholder="למשל: מחר אחרי 16:00">' +
+      '<div class="dsum" id="dSum" aria-live="polite"></div><p class="ferr" id="dErr" role="alert" hidden></p></div>';
+  }
+  /* שורות הסכום: משלוח, כמה חסר למשלוח חינם / למינימום. מחזיר שגיאה אם אי אפשר לשלוח */
+  function delivState(sub) {
+    var c = DCONF(), h = howNow(), fee = dFee(sub), err = '', lines = [];
+    if (h === 'delivery') {
+      lines.push(fee ? 'משלוח: ' + fmt(fee) : 'משלוח: חינם');
+      if (c.free && sub < c.free && c.fee) lines.push('עוד ' + fmt(Math.round((c.free - sub) * 100) / 100) + ' למשלוח חינם');
+      if (c.min && sub < c.min) err = 'מינימום הזמנה למשלוח: ' + fmt(c.min) + '. חסרים ' + fmt(Math.round((c.min - sub) * 100) / 100) + (DMODE() === 'both' ? ', או שבוחרים איסוף עצמי.' : '.');
+      else if (!state.del.addr.trim()) err = 'צריך לכתוב כתובת למשלוח.';
+    }
+    return { fee: fee, lines: lines, err: err };
+  }
+  function paintDeliv(sub) {
+    if (!$('delv')) return;
+    var d = delivState(sub);
+    $('dAddrBox').hidden = howNow() !== 'delivery';
+    $('dSum').innerHTML = d.lines.map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('');
+    if ($('dErr').textContent && !d.err) { $('dErr').hidden = true; $('dErr').textContent = ''; }
+    return d;
   }
   function sideCart() { var b = $('bar'); return b.classList.contains('cart') && getComputedStyle(b).position === 'sticky'; }
   /* מכניס את המוצרים ואת העגלה לפריסה של שני טורים (בטלפון — טור אחד והעגלה בפס תחתון) */
@@ -715,6 +761,22 @@
       else if (d.open) openItem(d.open);
       else if (d.img) { var n = itemById[state.open].images.length; state.img = (state.img + Number(d.img) + n) % n; keepFocus(renderDialog); }
     });
+    document.addEventListener('change', function (e) {   // משלוח או איסוף
+      if (e.target.name !== 'dhow') return;
+      state.del.how = e.target.value; savePicks(); renderBar();
+      if (e.target.value === 'delivery' && !state.del.addr) $('dAddr').focus();
+    });
+    document.addEventListener('input', function (e) {
+      if (e.target.id === 'dAddr' || e.target.id === 'dWhen') { state.del[e.target.id === 'dAddr' ? 'addr' : 'when'] = e.target.value.slice(0, 120); savePicks(); renderBar(); }
+    });
+    document.addEventListener('click', function (e) {   // לפני שליחה בוואטסאפ: כתובת ומינימום למשלוח
+      if (!DMODE() || !e.target.closest('#send')) return;
+      var d = delivState(SUBTOTAL);
+      if (!d.err) return;
+      e.preventDefault(); $('dErr').textContent = d.err; $('dErr').hidden = false;
+      var f = howNow() === 'delivery' && !state.del.addr.trim() && !(DCONF().min && SUBTOTAL < DCONF().min) ? $('dAddr') : null;
+      if (f) f.focus(); else $('dErr').focus && announce(d.err);
+    }, true);
     document.addEventListener('input', function (e) {   // הערה לפריט במשקל: נשמרת ונכנסת להודעה, בלי לצייר מחדש
       var id = e.target.dataset && e.target.dataset.note; if (!id) return;
       state.note[id] = e.target.value.slice(0, 80); savePicks(); setSendHref();
