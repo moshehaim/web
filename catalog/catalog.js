@@ -690,8 +690,6 @@
     while (n) { next = n.nextSibling; if (n !== bar) col.appendChild(n); n = next; }
     lay.appendChild(col); lay.appendChild(bar); main.appendChild(lay);
     var acts = ban && ban.querySelector('.acts'); if (acts) acts.style.display = 'none';   // "לכל המוצרים" כבר בניווט
-    var srch = document.querySelector('.mainc .search'), head = document.querySelector('.bizhead .inner .headcontact');
-    if (srch && head) { srch.classList.add('hsearch'); head.parentNode.insertBefore(srch, head); }
   }
   function setBarOpen(on) {
     $('bar').classList.toggle('open', on); $('barToggle').setAttribute('aria-expanded', on);

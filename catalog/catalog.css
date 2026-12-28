@@ -585,12 +585,8 @@ main > .nav { margin: 0; }
 @media (min-width: 1100px) { .bar.cart, .bar.cart.is-empty { margin-top: 16px; } }
 @media (min-width: 1100px) { .bar.cart .dhow label { flex-basis: 100%; } }
 .bar.cart.is-empty .chips { border-bottom: 0; padding-bottom: 0; }
-/* עגלה: הבאנר על כל הרוחב, החיפוש בשורת הפרטים, הערה אופציונלית */
+/* עגלה: הבאנר על כל הרוחב, הערה אופציונלית */
 @media (min-width: 1100px) { .cartlayout { margin-top: 0; } .cartlayout .bar.cart, .cartlayout .bar.cart.is-empty { margin-top: 0; } .cartmain > .nav:first-child { margin-top: 0; } }
-.bizhead .hsearch { flex: 1 1 320px; max-width: 560px; margin-inline: auto; }
-.bizhead .hsearch input { height: 48px; }
-.bizhead .hsearch .ico { top: 12px; }
-@media (max-width: 760px) { .bizhead .hsearch { order: 3; flex-basis: 100%; max-width: none; } }
 .lnadd { flex-basis: 100%; align-self: flex-start; background: none; border: 0; padding: 4px 0; min-height: 32px; font: inherit; font-size: 14px; font-weight: 700; color: var(--strong); cursor: pointer; text-align: start; }
 .lnadd:hover { text-decoration: underline; }
 .lnadd:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 6px; }
