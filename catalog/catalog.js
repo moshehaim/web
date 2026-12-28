@@ -339,7 +339,7 @@
     picked.forEach(function (i) { if (i.price == null) ask++; else total += lineTotal(i); });
     var cartM = $('bar').classList.contains('cart');
     $('bar').hidden = !picked.length && !cartM;
-    $('bar').classList.toggle('empty', !picked.length);
+    $('bar').classList.toggle('is-empty', !picked.length);
     if (cartM && !picked.length) { setBarOpen(false); $('barTitle').textContent = ''; $('chips').innerHTML = '<p class="cempty">עוד לא בחרתם מוצרים. מוסיפים בלחיצה על +, וההזמנה תופיע כאן.</p>'; syncBar(); return; }
     $('barTitle').textContent = picked.length === 1 ? 'פריט אחד ברשימה' : picked.length + ' פריטים ברשימה';
     var U0 = C.price_unit ? ' ' + C.price_unit : '';
@@ -640,11 +640,11 @@
   }
   function delivHTML() {
     var m = DMODE(), c = DCONF(), h = howNow();
-    var feeTxt = c.fee ? fmt(c.fee) + (c.free ? ' (חינם מעל ' + fmt(c.free) + ')' : '') : 'ללא תשלום';
+    var feeTxt = c.fee ? fmt(c.fee) + (c.free ? ' · חינם מעל ' + fmt(c.free) : '') : 'ללא תשלום';
     return '<div class="delv" id="delv">' +
       (m === 'both' ? '<fieldset class="dhow"><legend>איך לקבל את ההזמנה?</legend>' +
         '<label><input type="radio" name="dhow" value="pickup"' + (h === 'pickup' ? ' checked' : '') + '> איסוף עצמי</label>' +
-        '<label><input type="radio" name="dhow" value="delivery"' + (h === 'delivery' ? ' checked' : '') + '> משלוח <small>' + esc(feeTxt) + '</small></label></fieldset>'
+        '<label><input type="radio" name="dhow" value="delivery"' + (h === 'delivery' ? ' checked' : '') + '><span class="dl">משלוח<small>' + esc(feeTxt) + '</small></span></label></fieldset>'
         : '<p class="donly">' + (m === 'pickup' ? 'איסוף עצמי מהעסק' : 'משלוח: ' + esc(feeTxt)) + '</p>') +
       '<div class="daddr" id="dAddrBox"' + (h === 'delivery' ? '' : ' hidden') + '><label for="dAddr">כתובת למשלוח</label><input id="dAddr" maxlength="120" autocomplete="street-address" value="' + esc(state.del.addr) + '" placeholder="רחוב, מספר בית, קומה">' +
         (c.areas ? '<small>משלוחים ל: ' + esc(c.areas) + '</small>' : '') + '</div>' +
@@ -674,9 +674,9 @@
   /* מכניס את המוצרים ואת העגלה לפריסה של שני טורים (בטלפון — טור אחד והעגלה בפס תחתון) */
   function cartLayout() {
     var bar = $('bar'), main = $('main'); if (!bar.classList.contains('cart') || document.querySelector('.cartlayout')) return;
-    var nav = main.querySelector(':scope > .nav'), lay = document.createElement('div'), col = document.createElement('div');
+    var lay = document.createElement('div'), col = document.createElement('div');
     lay.className = 'cartlayout'; col.className = 'cartmain';
-    var start = nav ? nav.nextSibling : main.firstChild, n = start, next;
+    var n = main.firstChild, next;   // העגלה מופיעה כבר מראש העמוד, ליד הפתיחה
     while (n) { next = n.nextSibling; if (n !== bar) col.appendChild(n); n = next; }
     lay.appendChild(col); lay.appendChild(bar); main.appendChild(lay);
   }
@@ -853,7 +853,7 @@
   }
 
   /* ── תפריטים לקייטרינג (menus.js): נטען רק בקטלוג עם טופס אירוע שיש בו תפריטים ── */
-  var MENU = null, MENUS_JS = '/catalog/menus.js?v=6', EV_INLINE = null;
+  var MENU = null, MENUS_JS = '/catalog/menus.js?v=7', EV_INLINE = null;
   var SHOWCASE_JS = '/catalog/showcase.js?v=14', SHOWCASE_CSS = '/catalog/showcase.css?v=14';   // EV_INLINE: מעביר את טופס האירוע לתוך העמוד (קייטרינג עם תפריטים)
   function startMenus() {
     if (!C.event_form) return Promise.resolve();

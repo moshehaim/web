@@ -139,7 +139,7 @@
     var r = calc(), bar = $('bar');
     renderSummary(r);
     var cartM = bar.classList.contains('cart');
-    bar.classList.toggle('empty', !r || !r.count);
+    bar.classList.toggle('is-empty', !r || !r.count);
     if (!r || !r.count) {
       H.setBarOpen(false);
       if (!cartM) { bar.hidden = true; return; }

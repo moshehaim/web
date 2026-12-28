@@ -532,7 +532,7 @@ main > .nav { margin: 0; }
 .bar.cart .bshow { flex: none; margin-inline-start: auto; padding: 8px 16px; border-radius: 999px; background: var(--strong); color: #fff; font-weight: 800; font-size: 15px; }
 .bar.cart .btoggle strong { font-size: 15px; }
 .bar.cart:not(.open) .sum { display: none; }
-.bar.cart.empty { display: none; }
+.bar.cart.is-empty { display: none; }
 .cempty { margin: 6px 0; color: var(--ink-2); line-height: 1.6; font-size: 15px; }
 .cmenu { padding: 6px 0 4px; font-size: 15px; color: var(--navy); }
 .cmeal { margin-top: 8px; font-weight: 800; color: var(--navy); font-size: 14px; }
@@ -553,18 +553,18 @@ main > .nav { margin: 0; }
 @media (min-width: 1100px) {
   .cartlayout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; max-width: 1400px; margin: 0 auto; padding-inline-end: 24px; }
   .cartmain { min-width: 0; }
-  .bar.cart, .bar.cart.empty { display: flex; inset: auto; position: sticky; top: 16px; width: auto; margin-top: 24px; max-height: calc(100vh - 32px); overflow: auto; align-content: flex-start;
+  .bar.cart, .bar.cart.is-empty { display: flex; inset: auto; position: sticky; top: 16px; width: auto; margin-top: 24px; max-height: calc(100vh - 32px); overflow: auto; align-content: flex-start;
     padding: 16px 18px; border: 1px solid var(--line); border-top: 4px solid var(--sun); border-radius: 18px; box-shadow: 0 10px 28px rgba(20,24,31,.10); }
   .bar.cart[hidden] { display: none; }
   .bar.cart .carth { display: block; flex-basis: 100%; }
   .bar.cart .btoggle { display: none; }
   .bar.cart .chips { display: flex; order: 0; max-height: none; overflow: visible; }
   .bar.cart .sum, .bar.cart:not(.open) .sum { display: contents; }
-  .bar.cart.empty .sum { display: none; }
+  .bar.cart.is-empty .sum { display: none; }
 }
 /* משלוח או איסוף בעגלה */
 .delv { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; padding: 10px 0 4px; border-top: 1px solid var(--line); }
-.bar.empty .delv, .bar.cart:not(.open) .delv { display: none; }
+.bar.is-empty .delv, .bar.cart:not(.open) .delv { display: none; }
 .delv label, .delv legend { font-size: 14px; font-weight: 700; color: var(--navy); }
 .delv input[type=text], .delv input:not([type]) { height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; font-size: 15px; background: #fff; }
 .dhow { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; }
@@ -579,4 +579,9 @@ main > .nav { margin: 0; }
 .dsum { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--ink-2); }
 .dsum:empty { display: none; }
 .delv .ferr { margin: 0; color: #B42318; font-weight: 700; font-size: 14px; }
-@media (min-width: 1100px) { .bar.cart:not(.open) .delv { display: flex; } .bar.cart.empty .delv { display: none; } }
+@media (min-width: 1100px) { .bar.cart:not(.open) .delv { display: flex; } .bar.cart.is-empty .delv { display: none; } }
+.dhow .dl { display: flex; flex-direction: column; line-height: 1.3; }
+.dhow .dl small { display: block; margin-top: 2px; }
+@media (min-width: 1100px) { .bar.cart, .bar.cart.is-empty { margin-top: 16px; } }
+@media (min-width: 1100px) { .bar.cart .dhow label { flex-basis: 100%; } }
+.bar.cart.is-empty .chips { border-bottom: 0; padding-bottom: 0; }
