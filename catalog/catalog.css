@@ -512,3 +512,14 @@ main > .nav { margin: 0; }
 .banner .circles { transform: scale(.68); transform-origin: center; margin-block: -45px; }
 .banner .inner { grid-template-columns: minmax(0, 1fr) 300px; }
 @media (max-width: 860px) { .banner .inner { grid-template-columns: minmax(0, 1fr); padding-block: 30px 20px; } }
+/* כמות לכל פריט (מוצרים, מכירה במשקל) */
+.qty { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; border: 2px solid var(--strong); border-radius: 999px; padding: 3px; }
+.qty button { width: 38px; height: 38px; flex: none; border-radius: 50%; border: 0; background: var(--strong); color: #fff; font-size: 22px; font-weight: 800; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.qty output { flex: 1 1 auto; text-align: center; font-weight: 800; color: var(--navy); font-size: 15px; white-space: nowrap; }
+.qty.sm { min-height: 36px; border-width: 1px; padding: 2px; flex: 0 0 140px; margin-inline-start: 20px; }
+.qty.sm button { width: 30px; height: 30px; font-size: 18px; }
+.qty.sm output { font-size: 14px; }
+.lrow.qrow { flex-wrap: wrap; flex-shrink: 0; padding: 8px 0; row-gap: 6px; }
+.lrow.qrow .ln { flex: 1 1 40%; }
+.lnote { flex: 1 1 140px; min-width: 0; }
+.lnote input { width: 100%; height: 36px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; font-size: 14px; background: #fff; }

@@ -43,11 +43,11 @@
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function fmt(n) { return Number(n).toLocaleString('he-IL') + ' ₪'; }
+  function fmt(n) { n = Number(n); return n.toLocaleString('he-IL', n % 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {}) + ' ₪'; }   // 21.9 → 21.90
   function bySort(a, b) { return (a.sort_order - b.sort_order) || (a.created_at < b.created_at ? -1 : 1); }
 
   var C = null, cats = [], items = [], catById = {}, itemById = {};
-  var state = { cat: ALL, q: '', picked: [], open: null, img: 0 };
+  var state = { cat: ALL, q: '', picked: [], qty: {}, note: {}, open: null, img: 0 };
   var LIST_KEY = '', PLAN = 'plus';
   /* מה כלול בכל מסלול (אותם מספרים גם ב-manage.js) */
   var LIMITS = { basic: { items: 40, images: 3 }, plus: { items: 100000, images: 6 } };
@@ -130,8 +130,40 @@
     cats = cats.filter(function (c) { return items.some(function (i) { return i.category_id === c.id; }); });
     LIST_KEY = 'bizcat-list-' + row.slug;
     try { var s = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); if (Array.isArray(s)) state.picked = s.filter(function (id) { return itemById[id]; }); } catch (e) {}
+    try { var sq = JSON.parse(localStorage.getItem(LIST_KEY + '-q') || 'null'); if (sq) { state.qty = sq.q || {}; state.note = sq.n || {}; } } catch (e) {}
   }
-  function savePicks() { try { localStorage.setItem(LIST_KEY, JSON.stringify(state.picked)); } catch (e) {} }
+  function savePicks() { try { localStorage.setItem(LIST_KEY, JSON.stringify(state.picked)); localStorage.setItem(LIST_KEY + '-q', JSON.stringify({ q: state.qty, n: state.note })); } catch (e) {} }
+
+  /* ── סוג הקטלוג קובע את ההתנהגות: properties / catering / events / products / weight ──
+     מוצרים ומכירה במשקל: כמות לכל פריט (במשקל — לפי יחידת הפריט: ק"ג / 100 גרם / יחידה / מארז), והערה לכל פריט במשקל */
+  function KIND() { return C.kind || (C.event_form ? 'catering' : 'products'); }
+  function QTY() { return KIND() === 'weight' || KIND() === 'products'; }
+  var UNIT_TXT = { kg: 'ק"ג', '100g': '100 גרם', unit: 'יחידה', pack: 'מארז' }, UNIT_PER = { kg: 'לק"ג', '100g': 'ל־100 גרם', unit: 'ליחידה', pack: 'למארז' };
+  var UNIT_STEP = { kg: 0.5, '100g': 1, unit: 1, pack: 1 };
+  function unitOf(it) { return KIND() === 'weight' ? (UNIT_TXT[it.unit] ? it.unit : 'unit') : 'unit'; }
+  function stepOf(it) { var st = Number(it.step); return st > 0 ? st : UNIT_STEP[unitOf(it)]; }
+  function firstQty(it) { return unitOf(it) === 'kg' ? Math.max(1, stepOf(it)) : stepOf(it); }
+  function qtyOf(it) { var q = Number(state.qty[it.id]); return q > 0 ? q : firstQty(it); }
+  function num(n) { return String(Math.round(n * 1000) / 1000).replace(/\.0+$/, ''); }
+  function qtyTxt(it, q) {
+    if (KIND() !== 'weight') return q === 1 ? 'יחידה אחת' : num(q) + ' יחידות';
+    var u = unitOf(it);
+    if (u === 'kg') return q === 0.5 ? 'חצי ק"ג' : num(q) + ' ק"ג';
+    if (u === '100g') return q * 100 >= 1000 ? num(q / 10) + ' ק"ג' : num(q * 100) + ' גרם';
+    if (u === 'pack') return q === 1 ? 'מארז אחד' : num(q) + ' מארזים';
+    return q === 1 ? 'יחידה אחת' : num(q) + ' יחידות';
+  }
+  function unitPer(it) { return KIND() === 'weight' ? UNIT_PER[unitOf(it)] : (C.price_unit || ''); }
+  function lineTotal(it) { return it.price == null ? null : Number(it.eff) * (QTY() ? qtyOf(it) : 1); }
+  function setQty(id, dir) {
+    var it = itemById[id]; if (!it) return;
+    var st = stepOf(it), q = Math.round((qtyOf(it) + dir * st) * 1000) / 1000;
+    if (q < st - 1e-9) return toggle(id);   // מתחת לכמות המינימלית — יוצא מהרשימה
+    if (q > 999) return;
+    state.qty[id] = q; savePicks();
+    keepFocus(function () { renderGrid(); renderBar(); });
+    announce(it.name + ': ' + qtyTxt(it, q));
+  }
 
   /* ── מסגרת העמוד (פעם אחת) ── */
   /* ── נגישות: הכרזות לקורא מסך, שמירת פוקוס אחרי ציור מחדש, פוקוס כלוא בחלון, גלילה לפי העדפת התנועה ── */
@@ -143,7 +175,7 @@
     clearTimeout(liveT); l.textContent = '';
     liveT = setTimeout(function () { l.textContent = msg; }, 60);
   }
-  var FOCUS_KEYS = ['data-mtog', 'data-mpick', 'data-add', 'data-cat', 'data-open', 'data-remove', 'data-img', 'data-pimg', 'data-popen', 'data-ptab', 'data-pf', 'data-pclear', 'data-pagent'];
+  var FOCUS_KEYS = ['data-qplus', 'data-qminus', 'data-note', 'data-mtog', 'data-mpick', 'data-add', 'data-cat', 'data-open', 'data-remove', 'data-img', 'data-pimg', 'data-popen', 'data-ptab', 'data-pf', 'data-pclear', 'data-pagent'];
   /* מריץ fn (שמצייר מחדש חלק מהעמוד) ומחזיר את הפוקוס לאותו כפתור בציור החדש. fallback: אלמנט לפוקוס אם הכפתור נעלם */
   function keepFocus(fn, fallback) {
     var a = document.activeElement, sel = null;
@@ -221,11 +253,19 @@
     hero.classList.toggle('hero-dark', !!DARK_HERO[C.palette] || !!img);
     hero.style.backgroundImage = img ? 'linear-gradient(rgba(22,17,12,.7), rgba(22,17,12,.8)), url("' + String(img).replace(/["\\\n]/g, '') + '")' : '';
     /* איך זה עובד */
-    $('howSteps').innerHTML = [
+    $('howSteps').innerHTML = (KIND() === 'weight' ? [
+      ['בוחרים כמות', 'מוסיפים מה שצריך ובוחרים כמה: חצי קילו, קילו, או יחידות. אפשר לכתוב הערה לכל מוצר.'],
+      ['שולחים בוואטסאפ', 'ההזמנה נשלחת אלינו מסודרת, עם המשקלים והמחיר המשוער.'],
+      ['מקבלים מוכן', 'המחיר הסופי לפי שקילה. מתאמים איתנו איסוף או משלוח.']
+    ] : KIND() === 'products' ? [
+      ['בוחרים מוצרים', 'מוסיפים לרשימה ובוחרים כמות לכל מוצר.'],
+      ['שולחים בוואטסאפ', 'הרשימה נשלחת אלינו בהודעה מסודרת, עם הכמויות והמחירים.'],
+      ['מתאמים איסוף או משלוח', 'חוזרים אליכם לאישור, וסוגרים ישירות איתנו. בלי תשלום דרך האתר.']
+    ] : [
       ['בוחרים מהקטלוג', 'עוברים על ה' + W + ', ומסמנים "הוספה לרשימה" בכל מה שמתאים לכם.'],
       ['שולחים בוואטסאפ', 'בלחיצה אחת הרשימה נשלחת אלינו בהודעה מסודרת, עם המחירים.'],
       ['סוגרים ישירות איתנו', 'חוזרים אליכם, מתאמים תאריך ופרטים, וסוגרים. בלי תשלום דרך האתר.']
-    ].map(function (s, i) { return '<li><span class="num">' + (i + 1) + '</span><div><b>' + esc(s[0]) + '</b><p>' + esc(s[1]) + '</p></div></li>'; }).join('');
+    ]).map(function (s, i) { return '<li><span class="num">' + (i + 1) + '</span><div><b>' + esc(s[0]) + '</b><p>' + esc(s[1]) + '</p></div></li>'; }).join('');
     /* שאלות נפוצות — רק אם העסק מילא */
     var faq = Array.isArray(C.faq) ? C.faq.filter(function (f) { return f && f.q && f.a; }) : [];
     $('faq').hidden = !faq.length;
@@ -256,10 +296,17 @@
     return '<article class="card">' +
       '<div class="open">' +
       '<div class="pic" style="background:' + it.cat.tint + '">' + pic + (it.sale ? '<span class="saletag">מבצע</span>' : '') + '</div>' +
-      '<div class="cbody"><h3><button type="button" class="olink" data-open="' + it.id + '">' + esc(it.name) + '</button></h3><p>' + esc(it.desc.split('\n')[0]) + '</p></div>' + priceHTML(it, C.price_unit) +
+      '<div class="cbody"><h3><button type="button" class="olink" data-open="' + it.id + '">' + esc(it.name) + '</button></h3><p>' + esc(it.desc.split('\n')[0]) + '</p></div>' + priceHTML(it, unitPer(it)) +
       '</div>' +
-      '<div class="cfoot"><button type="button" class="add" data-add="' + it.id + '" aria-pressed="' + on + '">' + (on ? SVG_CHECK + 'נבחר' : SVG_PLUS + 'הוספה לרשימה') + '</button></div>' +
+      '<div class="cfoot">' + (on && QTY() ? stepperHTML(it) : '<button type="button" class="add" data-add="' + it.id + '" aria-pressed="' + on + '">' + (on ? SVG_CHECK + 'נבחר' : SVG_PLUS + 'הוספה לרשימה') + '</button>') + '</div>' +
       '</article>';
+  }
+  function stepperHTML(it, small) {
+    var q = qtyOf(it), st = stepOf(it), out = q <= st + 1e-9;
+    return '<div class="qty' + (small ? ' sm' : '') + '" role="group" aria-label="כמות: ' + esc(it.name) + '">' +
+      '<button type="button" data-qminus="' + it.id + '" aria-label="' + (out ? 'הסרה מהרשימה: ' : 'פחות: ') + esc(it.name) + '">' + (out ? '<span aria-hidden="true">×</span>' : '<span aria-hidden="true">−</span>') + '</button>' +
+      '<output>' + esc(qtyTxt(it, q)) + '</output>' +
+      '<button type="button" data-qplus="' + it.id + '" aria-label="יותר: ' + esc(it.name) + '"><span aria-hidden="true">+</span></button></div>';
   }
   var lastCount = 0;
   function renderGrid() {
@@ -279,26 +326,50 @@
   function pickedItems() { return state.picked.map(function (id) { return itemById[id]; }).filter(Boolean); }
   function renderBar() {
     var picked = pickedItems(), total = 0, ask = 0;
-    picked.forEach(function (i) { if (i.price == null) ask++; else total += Number(i.eff); });
+    picked.forEach(function (i) { if (i.price == null) ask++; else total += lineTotal(i); });
     $('bar').hidden = !picked.length;
     $('barTitle').textContent = picked.length === 1 ? 'פריט אחד ברשימה' : picked.length + ' פריטים ברשימה';
     var U0 = C.price_unit ? ' ' + C.price_unit : '';
-    $('chips').innerHTML = picked.map(function (i) {
+    if (QTY()) $('chips').innerHTML = picked.map(function (i) {
+      return '<div class="lrow qrow"><i aria-hidden="true" style="background:' + i.cat.tint + '"></i>' +
+        '<button type="button" class="ln" data-open="' + i.id + '">' + esc(i.name) + '</button>' +
+        '<span class="lp">' + (i.price == null ? 'לפי פנייה' : (KIND() === 'weight' ? 'כ־' : '') + fmt(Math.round(lineTotal(i) * 100) / 100)) + '</span>' +
+        stepperHTML(i, true) +
+        (KIND() === 'weight' ? '<label class="lnote"><span class="sr">הערה ל' + esc(i.name) + '</span><input data-note="' + i.id + '" maxlength="80" value="' + esc(state.note[i.id] || '') + '" placeholder="הערה (למשל: פרוס דק)"></label>' : '') + '</div>';
+    }).join('');
+    else $('chips').innerHTML = picked.map(function (i) {
       return '<div class="lrow"><i aria-hidden="true" style="background:' + i.cat.tint + '"></i>' +
         '<button type="button" class="ln" data-open="' + i.id + '">' + esc(i.name) + '</button>' +
         '<span class="lp">' + (i.price == null ? 'לפי פנייה' : fmt(i.eff) + U0) + '</span>' +
         '<button type="button" class="lx" data-remove="' + i.id + '" aria-label="הסרה מהרשימה: ' + esc(i.name) + '"><span aria-hidden="true">×</span></button></div>';
     }).join('');
     if (!picked.length) setBarOpen(false);
+    total = Math.round(total * 100) / 100;
     var totalTxt = fmt(total) + (ask ? ' + ' + (ask === 1 ? 'פריט אחד' : ask + ' פריטים') + ' לפי פנייה' : '');
     $('total').textContent = totalTxt;
+    $('barTitle').textContent = QTY() ? (picked.length === 1 ? 'מוצר אחד בהזמנה' : picked.length + ' מוצרים בהזמנה') : $('barTitle').textContent;
+    LAST_TOTAL = totalTxt; setSendHref();
+    if (C.event_form) { $('send').textContent = 'המשך להזמנה'; $('send').removeAttribute('target'); $('send').setAttribute('href', '#order'); $('total').parentNode.hidden = true; }   /* קייטרינג: בלי סה"כ — העסק מתמחר */
+    syncBar();
+  }
+  var LAST_TOTAL = '';
+  function setSendHref() {
+    var picked = pickedItems(), totalTxt = LAST_TOTAL, msg;
+    if (QTY()) {
+      var W8 = KIND() === 'weight';
+      msg = 'שלום, הגעתי מהקטלוג שלכם ב"שכונה". אשמח להזמין:\n' +
+        picked.map(function (i, n) {
+          var note = W8 && (state.note[i.id] || '').trim();
+          return (n + 1) + '. ' + i.name + ' – ' + qtyTxt(i, qtyOf(i)) + (i.price == null ? ' (מחיר לפי פנייה)' : ' – ' + (W8 ? 'כ־' : '') + fmt(Math.round(lineTotal(i) * 100) / 100) + (i.sale ? ' (מבצע)' : '')) + (note ? '\n   הערה: ' + note : '');
+        }).join('\n') +
+        '\nסה"כ משוער: ' + totalTxt + (W8 ? '\nהמחיר הסופי לפי שקילה.' : '') + '\nאיסוף או משלוח: \nשעה מבוקשת: ';
+      $('send').href = waUrl(msg); return;
+    }
     var U = C.price_unit ? ' ' + C.price_unit : '';
-    var msg = 'שלום, הגעתי מהקטלוג שלכם ב"שכונה". אשמח לבדוק את הפריטים הבאים:\n' +
+    msg = 'שלום, הגעתי מהקטלוג שלכם ב"שכונה". אשמח לבדוק את הפריטים הבאים:\n' +
       picked.map(function (i, n) { return (n + 1) + '. ' + i.name + ' – ' + (i.price == null ? 'מחיר לפי פנייה' : fmt(i.eff) + U + (i.sale ? ' (מבצע)' : '')); }).join('\n') +
       '\nסה"כ משוער: ' + totalTxt + '\nתאריך מבוקש: \nמיקום: ';
     $('send').href = waUrl(msg);
-    if (C.event_form) { $('send').textContent = 'המשך להזמנה'; $('send').removeAttribute('target'); $('send').setAttribute('href', '#order'); $('total').parentNode.hidden = true; }   /* קייטרינג: בלי סה"כ — העסק מתמחר */
-    syncBar();
   }
 
   /* ── טופס פרטי אירוע (קייטרינג, bizcat_catalogs.event_form): ממלאים לפני השליחה, וכל הפרטים נכנסים להודעת הוואטסאפ.
@@ -535,6 +606,7 @@
       '<div class="chips" id="chips"></div>' +
       '<div class="sum"><span>סה״כ משוער: <b id="total"></b></span><a class="btn btn-wa" id="send" href="#" target="_blank" rel="noopener">שליחת הרשימה לוואטסאפ</a></div>';
     $('main').appendChild(bar);
+    if (QTY()) $('send').textContent = 'שליחת ההזמנה לוואטסאפ';
     $('barToggle').addEventListener('click', function () {
       var on = !bar.classList.contains('open'); setBarOpen(on);
       if (on) { var f = $('chips').querySelector('button'); if (f) f.focus(); }
@@ -569,7 +641,7 @@
     $('dPr').className = 'pr' + (it.price == null ? ' ask' : '');
     $('dPrice').innerHTML = it.price == null ? 'מחיר לפי פנייה' : fmt(it.eff) + (it.sale ? ' <s><span class="sr">במקום </span>' + fmt(it.price) + '</s>' : '');
     $('dCat').textContent = it.cat.name + (it.sale ? ' · מבצע' : '');
-    $('dUnit').hidden = it.price == null || !C.price_unit;
+    $('dUnit').textContent = unitPer(it); $('dUnit').hidden = it.price == null || !unitPer(it);
     $('dDesc').textContent = it.desc; $('dDesc').hidden = !it.desc;
     $('dAdd').innerHTML = on ? SVG_CHECK + 'נבחר (ברשימה)' : SVG_PLUS + 'הוספה לרשימה';
     $('dAdd').setAttribute('aria-pressed', on);
@@ -578,7 +650,7 @@
     var i = state.picked.indexOf(id), it = itemById[id], fromList = document.activeElement && document.activeElement.hasAttribute('data-remove');
     var next = fromList ? (document.activeElement.closest('.lrow').nextElementSibling || document.activeElement.closest('.lrow').previousElementSibling) : null;
     var nextId = next && next.querySelector('[data-remove]') && next.querySelector('[data-remove]').getAttribute('data-remove');
-    if (i >= 0) state.picked.splice(i, 1); else state.picked.push(id);
+    if (i >= 0) { state.picked.splice(i, 1); delete state.qty[id]; } else { state.picked.push(id); if (QTY() && it) state.qty[id] = firstQty(it); }
     savePicks();
     keepFocus(function () { renderGrid(); renderBar(); renderDialog(); },
       function () { return (nextId && document.querySelector('[data-remove="' + nextId + '"]')) || (!$('bar').hidden && $('barToggle')) || $('q'); });
@@ -602,7 +674,7 @@
   /* ── אירועים ── */
   function bind() {
     document.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-go],[data-cat],[data-add],[data-open],[data-remove],[data-img]');
+      var t = e.target.closest('[data-go],[data-cat],[data-add],[data-open],[data-remove],[data-img],[data-qplus],[data-qminus]');
       if (!t) return;
       var d = t.dataset;
       if (d.go) {
@@ -612,10 +684,16 @@
         else goTo($(d.go));
       }
       else if (d.cat) { keepFocus(function () { state.cat = d.cat; renderCats(); renderGrid(); }); announce($('heading').textContent + ': ' + countTxt(lastCount)); }
+      else if (d.qplus) setQty(d.qplus, 1);
+      else if (d.qminus) setQty(d.qminus, -1);
       else if (d.add) toggle(d.add);
       else if (d.remove) toggle(d.remove);
       else if (d.open) openItem(d.open);
       else if (d.img) { var n = itemById[state.open].images.length; state.img = (state.img + Number(d.img) + n) % n; keepFocus(renderDialog); }
+    });
+    document.addEventListener('input', function (e) {   // הערה לפריט במשקל: נשמרת ונכנסת להודעה, בלי לצייר מחדש
+      var id = e.target.dataset && e.target.dataset.note; if (!id) return;
+      state.note[id] = e.target.value.slice(0, 80); savePicks(); setSendHref();
     });
     var qT = null;
     $('q').addEventListener('input', function (e) {
