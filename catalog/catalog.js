@@ -690,6 +690,7 @@
     while (n) { next = n.nextSibling; if (n !== bar) col.appendChild(n); n = next; }
     lay.appendChild(col); lay.appendChild(bar); main.appendChild(lay);
     var acts = ban && ban.querySelector('.acts'); if (acts) acts.style.display = 'none';   // "לכל המוצרים" כבר בניווט
+    var hc = document.querySelector('.bizhead .headcontact'); if (hc) hc.style.display = 'none';   // וואטסאפ למעלה מתבלבל עם "שליחת ההזמנה"; יצירת קשר נשארת בסוף העמוד
   }
   function setBarOpen(on) {
     $('bar').classList.toggle('open', on); $('barToggle').setAttribute('aria-expanded', on);
