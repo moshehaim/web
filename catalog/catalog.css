@@ -523,3 +523,6 @@ main > .nav { margin: 0; }
 .lrow.qrow .ln { flex: 1 1 40%; }
 .lnote { flex: 1 1 140px; min-width: 0; }
 .lnote input { width: 100%; height: 36px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; font-size: 14px; background: #fff; }
+.qty.zero { border-color: var(--line); }
+.qty.zero [aria-disabled="true"] { background: var(--soft-2); color: var(--ink-3, #6B7280); cursor: default; }
+.qty.zero output { color: var(--ink-2); }

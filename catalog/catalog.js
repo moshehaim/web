@@ -157,6 +157,7 @@
   function lineTotal(it) { return it.price == null ? null : Number(it.eff) * (QTY() ? qtyOf(it) : 1); }
   function setQty(id, dir) {
     var it = itemById[id]; if (!it) return;
+    if (state.picked.indexOf(id) < 0) { if (dir > 0) toggle(id); return; }   // מ־0: הפלוס מוסיף
     var st = stepOf(it), q = Math.round((qtyOf(it) + dir * st) * 1000) / 1000;
     if (q < st - 1e-9) return toggle(id);   // מתחת לכמות המינימלית — יוצא מהרשימה
     if (q > 999) return;
@@ -298,14 +299,16 @@
       '<div class="pic" style="background:' + it.cat.tint + '">' + pic + (it.sale ? '<span class="saletag">מבצע</span>' : '') + '</div>' +
       '<div class="cbody"><h3><button type="button" class="olink" data-open="' + it.id + '">' + esc(it.name) + '</button></h3><p>' + esc(it.desc.split('\n')[0]) + '</p></div>' + priceHTML(it, unitPer(it)) +
       '</div>' +
-      '<div class="cfoot">' + (on && QTY() ? stepperHTML(it) : '<button type="button" class="add" data-add="' + it.id + '" aria-pressed="' + on + '">' + (on ? SVG_CHECK + 'נבחר' : SVG_PLUS + 'הוספה לרשימה') + '</button>') + '</div>' +
+      '<div class="cfoot">' + ((on && QTY()) || KIND() === 'weight' ? stepperHTML(it) : '<button type="button" class="add" data-add="' + it.id + '" aria-pressed="' + on + '">' + (on ? SVG_CHECK + 'נבחר' : SVG_PLUS + 'הוספה לרשימה') + '</button>') + '</div>' +
       '</article>';
   }
+  /* במשקל: הבורר תמיד מופיע, ומתחיל מ־0 (לא ברשימה). במוצרים: מופיע אחרי "הוספה" */
+  function zeroTxt(it) { var u = unitOf(it); return u === 'kg' ? '0 ק"ג' : u === '100g' ? '0 גרם' : '0'; }
   function stepperHTML(it, small) {
-    var q = qtyOf(it), st = stepOf(it), out = q <= st + 1e-9;
-    return '<div class="qty' + (small ? ' sm' : '') + '" role="group" aria-label="כמות: ' + esc(it.name) + '">' +
-      '<button type="button" data-qminus="' + it.id + '" aria-label="' + (out ? 'הסרה מהרשימה: ' : 'פחות: ') + esc(it.name) + '">' + (out ? '<span aria-hidden="true">×</span>' : '<span aria-hidden="true">−</span>') + '</button>' +
-      '<output>' + esc(qtyTxt(it, q)) + '</output>' +
+    var on = state.picked.indexOf(it.id) >= 0, q = on ? qtyOf(it) : 0, st = stepOf(it), W8 = KIND() === 'weight', out = !W8 && q <= st + 1e-9;
+    return '<div class="qty' + (small ? ' sm' : '') + (on ? '' : ' zero') + '" role="group" aria-label="כמות: ' + esc(it.name) + '">' +
+      '<button type="button" data-qminus="' + it.id + '"' + (on ? '' : ' aria-disabled="true"') + ' aria-label="' + (out ? 'הסרה מהרשימה: ' : 'פחות: ') + esc(it.name) + '">' + (out ? '<span aria-hidden="true">×</span>' : '<span aria-hidden="true">−</span>') + '</button>' +
+      '<output>' + esc(on ? qtyTxt(it, q) : zeroTxt(it)) + '</output>' +
       '<button type="button" data-qplus="' + it.id + '" aria-label="יותר: ' + esc(it.name) + '"><span aria-hidden="true">+</span></button></div>';
   }
   var lastCount = 0;
