@@ -536,7 +536,10 @@
           '<span class="th" style="background:' + tintOf(i.category_id) + '">' + (im ? '<img src="' + esc(im.thumb_url) + '" alt="" loading="lazy">' : '') + '</span>' +
           '<span class="nm">' + esc(i.name) + (i.is_featured && PLUS() ? ' <span class="star">★ מבוקש</span>' : '') + (im ? '' : ' <span class="fhid">· בלי תמונה</span>') + '</span>' +
           '<span class="ct">' + esc(c ? c.name : '') + '</span>' +
-          '<span class="pr">' + (NOPRICE() ? '' : i.price == null ? 'לפי פנייה' : SALES_ON && i.sale_price != null ? fmt(i.sale_price) + ' <span class="saleb">מבצע</span>' : fmt(i.price)) + (WEIGHT() && i.price != null ? ' <small>' + (W_PER[i.unit] || 'ליחידה') + '</small>' : '') + '</span>' +
+          (NOPRICE() ? '<span class="pr"></span>' :
+            /* עריכת מחיר ישירות ברשימה: כותבים ומאשרים ב־Enter או ביציאה מהשדה */
+            '<span class="pr pin"><input id="ip_' + i.id + '" data-iprice="' + i.id + '" type="text" inputmode="decimal" dir="ltr" value="' + (i.price == null ? '' : esc(i.price)) + '" placeholder="לפי פנייה" aria-label="מחיר: ' + esc(i.name) + (WEIGHT() ? ' ' + (W_PER[i.unit] || 'ליחידה') : '') + '"><span aria-hidden="true">₪</span>' +
+            (WEIGHT() ? '<small>' + (W_PER[i.unit] || 'ליחידה') + '</small>' : '') + (SALES_ON && i.sale_price != null ? '<span class="saleb">מבצע ' + fmt(i.sale_price) + '</span>' : '') + '</span>') +
           '<button type="button" class="sw" role="switch" aria-checked="' + !i.is_hidden + '" aria-label="' + (i.is_hidden ? 'מוסתר' : 'מוצג') + ': ' + esc(i.name) + '" data-flip="' + i.id + '"><i></i></button>' +
           '<span class="racts">' + (q ? '' :
             '<button type="button" class="mini" data-itemup="' + i.id + '" aria-label="הזזה למעלה: ' + esc(i.name) + '"' + (at === 0 ? ' disabled' : '') + '>▲</button>' +
@@ -986,7 +989,27 @@
     else if (id === 'setForm') { e.preventDefault(); if (!state.busy) saveSettings(); }
   });
   document.addEventListener('input', function (e) { if (!C) return; if (e.target.dataset && e.target.dataset.gn) { var gi = $('gin_' + e.target.dataset.gn); if (gi && e.target.value !== '') gi.checked = true; return; } if (state.tab === 'orders' && ordInput(e)) return; if (e.target.id === 'aq') { state.q = e.target.value; render(); } });
+  function saveInlinePrice(el) {
+    var id = el.dataset.iprice, it = itemOf(id); if (!it) return;
+    var raw = el.value.trim().replace(',', '.').replace(/[₪\s]/g, ''), price = raw === '' ? null : Number(raw);
+    if ((price === null && it.price == null) || price === Number(it.price)) { el.value = it.price == null ? '' : it.price; return; }
+    if (price !== null && !(price >= 0 && price <= 1000000)) { toast('המחיר צריך להיות מספר, למשל 12.90'); el.value = it.price == null ? '' : it.price; el.focus(); return; }
+    if (price !== null && it.sale_price != null && !(it.sale_price < price)) { toast('המחיר צריך להיות גבוה ממחיר המבצע (' + fmt(it.sale_price) + ')'); el.value = it.price; return; }
+    if (price === null && it.sale_price != null) { toast('יש לפריט מחיר מבצע — קודם מוחקים את המבצע בכרטיס הפריט'); el.value = it.price; return; }
+    el.classList.remove('ok'); el.classList.add('busy');
+    sb.from('bizcat_items').update({ price: price, updated_at: now() }).eq('id', id).then(function (r) {
+      ok(r); it.price = price; el.classList.remove('busy'); el.classList.add('ok'); el.value = price == null ? '' : price;
+      toast('המחיר של ' + it.name + ' עודכן: ' + (price == null ? 'לפי פנייה' : fmt(price)));
+      setTimeout(function () { el.classList.remove('ok'); }, 1600);
+    }, function () { el.classList.remove('busy'); el.value = it.price == null ? '' : it.price; toast('העדכון לא הצליח. נסו שוב.'); });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!e.target.dataset || !e.target.dataset.iprice) return;
+    if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }   // השמירה ב־change
+    else if (e.key === 'Escape') { var it = itemOf(e.target.dataset.iprice); e.target.value = it && it.price != null ? it.price : ''; e.target.blur(); }
+  });
   document.addEventListener('change', function (e) {
+    if (C && e.target.dataset && e.target.dataset.iprice) { saveInlinePrice(e.target); return; }
     if (C && e.target.id === 'sMenuTxt') { saveDesign({ design: Object.assign({}, C.design || {}, { menu_images: !e.target.checked }) }, 'נשמר ✓'); return; }
     if (!C) return;
     var md = e.target.dataset || {};
