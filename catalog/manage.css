@@ -282,8 +282,30 @@ p.owarn { display: inline-block; margin: 4px 0; }
 .arow .pin .saleb { flex-basis: 100%; }
 /* עדכון מחירים בקול */
 .voice { margin: 12px 0; border: 2px solid #C7D7F5; }
-.vrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.vrec { min-width: 150px; min-height: 48px; font-size: 16px; }
+/* כמו הודעה קולית */
+.vico { display: inline-grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; padding: 0; flex-shrink: 0; }
+.vico svg { width: 26px; height: 26px; }
+.vico:focus-visible { outline: 3px solid #1E3A6E; outline-offset: 3px; }
+.vmic { display: flex; align-items: center; gap: 14px; }
+.vgo { width: 64px; height: 64px; background: #16A34A; color: #fff; box-shadow: 0 4px 14px rgba(22,163,74,.35); transition: transform .15s; }
+.vgo svg { width: 30px; height: 30px; }
+.vgo:hover { transform: scale(1.06); }
+.vgo:active { transform: scale(.95); }
+.vhint { color: #4A5563; font-size: 15px; }
+.vbar { display: flex; align-items: center; gap: 10px; background: #F1F5F9; border-radius: 999px; padding: 6px 6px 6px 14px; min-height: 64px; }
+.vbar.busy { padding: 6px 18px; gap: 12px; color: #1E3A6E; font-weight: 700; }
+.vdel { width: 44px; height: 44px; background: transparent; color: #64748B; }
+.vdel:hover { background: #E2E8F0; color: #B91C1C; }
+.vdot { width: 12px; height: 12px; border-radius: 50%; background: #DC2626; animation: vblink 1s infinite; flex-shrink: 0; }
+.vtime { font-variant-numeric: tabular-nums; font-weight: 700; color: #0F172A; min-width: 40px; direction: ltr; text-align: center; }
+.vwave { flex: 1; display: flex; align-items: center; gap: 3px; height: 32px; overflow: hidden; direction: ltr; min-width: 60px; }
+.vwave i { flex: 1; max-width: 4px; height: 100%; background: #16A34A; border-radius: 2px; transform: scaleY(.15); transition: transform .08s linear; }
+.vsend { width: 52px; height: 52px; background: #16A34A; color: #fff; }
+.vsend:hover { background: #15803D; }
+.vspin { width: 22px; height: 22px; border: 3px solid #C7D7F5; border-top-color: #1E3A6E; border-radius: 50%; animation: vspin .8s linear infinite; }
+@keyframes vblink { 50% { opacity: .2; } }
+@keyframes vspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .vdot, .vspin { animation: none; } .vwave i { transition: none; } }
 .vstat { color: #1E3A6E; font-weight: 700; }
 .vtable { display: flex; flex-direction: column; border: 1px solid #E3E8EF; border-radius: 12px; overflow: hidden; }
 .vtr { display: grid; grid-template-columns: 40px minmax(0, 1.6fr) 110px minmax(0, 1.2fr); gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #EEF1F5; }
