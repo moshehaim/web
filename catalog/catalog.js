@@ -138,6 +138,8 @@
      מוצרים ומכירה במשקל: כמות לכל פריט (במשקל — לפי יחידת הפריט: ק"ג / 100 גרם / יחידה / מארז), והערה לכל פריט במשקל */
   function KIND() { return C.kind || (C.event_form ? 'catering' : 'products'); }
   function QTY() { return KIND() === 'weight' || KIND() === 'products'; }
+  /* עגלה: במחשב טור קבוע בצד שמאל ("ההזמנה שלי"), בטלפון פס תחתון עם "הצג הזמנה" */
+  function CART() { return QTY() || KIND() === 'catering'; }
   var UNIT_TXT = { kg: 'ק"ג', '100g': '100 גרם', unit: 'יחידה', pack: 'מארז' }, UNIT_PER = { kg: 'לק"ג', '100g': 'ל־100 גרם', unit: 'ליחידה', pack: 'למארז' };
   var UNIT_STEP = { kg: 0.5, '100g': 1, unit: 1, pack: 1 };
   function unitOf(it) { return KIND() === 'weight' ? (UNIT_TXT[it.unit] ? it.unit : 'unit') : 'unit'; }
@@ -157,6 +159,7 @@
   function lineTotal(it) { return it.price == null ? null : Number(it.eff) * (QTY() ? qtyOf(it) : 1); }
   function setQty(id, dir) {
     var it = itemById[id]; if (!it) return;
+    if (state.picked.indexOf(id) < 0) { if (dir > 0) toggle(id); return; }   // מ־0: הפלוס מוסיף
     var st = stepOf(it), q = Math.round((qtyOf(it) + dir * st) * 1000) / 1000;
     if (q < st - 1e-9) return toggle(id);   // מתחת לכמות המינימלית — יוצא מהרשימה
     if (q > 999) return;
@@ -298,14 +301,16 @@
       '<div class="pic" style="background:' + it.cat.tint + '">' + pic + (it.sale ? '<span class="saletag">מבצע</span>' : '') + '</div>' +
       '<div class="cbody"><h3><button type="button" class="olink" data-open="' + it.id + '">' + esc(it.name) + '</button></h3><p>' + esc(it.desc.split('\n')[0]) + '</p></div>' + priceHTML(it, unitPer(it)) +
       '</div>' +
-      '<div class="cfoot">' + (on && QTY() ? stepperHTML(it) : '<button type="button" class="add" data-add="' + it.id + '" aria-pressed="' + on + '">' + (on ? SVG_CHECK + 'נבחר' : SVG_PLUS + 'הוספה לרשימה') + '</button>') + '</div>' +
+      '<div class="cfoot">' + (QTY() ? stepperHTML(it) : '<button type="button" class="add" data-add="' + it.id + '" aria-pressed="' + on + '">' + (on ? SVG_CHECK + 'נבחר' : SVG_PLUS + 'הוספה לרשימה') + '</button>') + '</div>' +
       '</article>';
   }
+  /* במשקל ובמוצרים: הבורר תמיד מופיע, ומתחיל מ־0 (לא ברשימה) */
+  function zeroTxt(it) { var u = unitOf(it); return u === 'kg' ? '0 ק"ג' : u === '100g' ? '0 גרם' : '0'; }
   function stepperHTML(it, small) {
-    var q = qtyOf(it), st = stepOf(it), out = q <= st + 1e-9;
-    return '<div class="qty' + (small ? ' sm' : '') + '" role="group" aria-label="כמות: ' + esc(it.name) + '">' +
-      '<button type="button" data-qminus="' + it.id + '" aria-label="' + (out ? 'הסרה מהרשימה: ' : 'פחות: ') + esc(it.name) + '">' + (out ? '<span aria-hidden="true">×</span>' : '<span aria-hidden="true">−</span>') + '</button>' +
-      '<output>' + esc(qtyTxt(it, q)) + '</output>' +
+    var on = state.picked.indexOf(it.id) >= 0, q = on ? qtyOf(it) : 0, st = stepOf(it), out = false;
+    return '<div class="qty' + (small ? ' sm' : '') + (on ? '' : ' zero') + '" role="group" aria-label="כמות: ' + esc(it.name) + '">' +
+      '<button type="button" data-qminus="' + it.id + '"' + (on ? '' : ' aria-disabled="true"') + ' aria-label="' + (out ? 'הסרה מהרשימה: ' : 'פחות: ') + esc(it.name) + '">' + (out ? '<span aria-hidden="true">×</span>' : '<span aria-hidden="true">−</span>') + '</button>' +
+      '<output>' + esc(on ? qtyTxt(it, q) : zeroTxt(it)) + '</output>' +
       '<button type="button" data-qplus="' + it.id + '" aria-label="יותר: ' + esc(it.name) + '"><span aria-hidden="true">+</span></button></div>';
   }
   var lastCount = 0;
@@ -327,7 +332,10 @@
   function renderBar() {
     var picked = pickedItems(), total = 0, ask = 0;
     picked.forEach(function (i) { if (i.price == null) ask++; else total += lineTotal(i); });
-    $('bar').hidden = !picked.length;
+    var cartM = $('bar').classList.contains('cart');
+    $('bar').hidden = !picked.length && !cartM;
+    $('bar').classList.toggle('empty', !picked.length);
+    if (cartM && !picked.length) { setBarOpen(false); $('barTitle').textContent = ''; $('chips').innerHTML = '<p class="cempty">עוד לא בחרתם מוצרים. מוסיפים בלחיצה על +, וההזמנה תופיע כאן.</p>'; syncBar(); return; }
     $('barTitle').textContent = picked.length === 1 ? 'פריט אחד ברשימה' : picked.length + ' פריטים ברשימה';
     var U0 = C.price_unit ? ' ' + C.price_unit : '';
     if (QTY()) $('chips').innerHTML = picked.map(function (i) {
@@ -347,7 +355,7 @@
     total = Math.round(total * 100) / 100;
     var totalTxt = fmt(total) + (ask ? ' + ' + (ask === 1 ? 'פריט אחד' : ask + ' פריטים') + ' לפי פנייה' : '');
     $('total').textContent = totalTxt;
-    $('barTitle').textContent = QTY() ? (picked.length === 1 ? 'מוצר אחד בהזמנה' : picked.length + ' מוצרים בהזמנה') : $('barTitle').textContent;
+    $('barTitle').textContent = QTY() ? (picked.length === 1 ? 'מוצר אחד' : picked.length + ' מוצרים') + ' · ' + totalTxt : $('barTitle').textContent;
     LAST_TOTAL = totalTxt; setSendHref();
     if (C.event_form) { $('send').textContent = 'המשך להזמנה'; $('send').removeAttribute('target'); $('send').setAttribute('href', '#order'); $('total').parentNode.hidden = true; }   /* קייטרינג: בלי סה"כ — העסק מתמחר */
     syncBar();
@@ -601,8 +609,11 @@
     var bar = $('bar');
     bar.className = 'bar';
     bar.setAttribute('aria-label', 'הרשימה שלי'); bar.setAttribute('role', 'region');
-    bar.innerHTML = '<button type="button" class="btoggle" id="barToggle" aria-expanded="false" aria-controls="chips"><strong id="barTitle"></strong>' +
-      '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>' +
+    var cart = CART();
+    if (cart) { bar.classList.add('cart'); bar.setAttribute('aria-label', 'ההזמנה שלי'); }
+    bar.innerHTML = (cart ? '<h2 class="carth">ההזמנה שלי</h2>' : '') +
+      '<button type="button" class="btoggle" id="barToggle" aria-expanded="false" aria-controls="chips"><strong id="barTitle"></strong>' +
+      (cart ? '<span class="bshow" id="barShow">הצג הזמנה</span>' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>') + '</button>' +
       '<div class="chips" id="chips"></div>' +
       '<div class="sum"><span>סה״כ משוער: <b id="total"></b></span><a class="btn btn-wa" id="send" href="#" target="_blank" rel="noopener">שליחת הרשימה לוואטסאפ</a></div>';
     $('main').appendChild(bar);
@@ -613,13 +624,26 @@
     });
     window.addEventListener('resize', syncBar);
   }
+  function sideCart() { var b = $('bar'); return b.classList.contains('cart') && getComputedStyle(b).position === 'sticky'; }
+  /* מכניס את המוצרים ואת העגלה לפריסה של שני טורים (בטלפון — טור אחד והעגלה בפס תחתון) */
+  function cartLayout() {
+    var bar = $('bar'), main = $('main'); if (!bar.classList.contains('cart') || document.querySelector('.cartlayout')) return;
+    var nav = main.querySelector(':scope > .nav'), lay = document.createElement('div'), col = document.createElement('div');
+    lay.className = 'cartlayout'; col.className = 'cartmain';
+    var start = nav ? nav.nextSibling : main.firstChild, n = start, next;
+    while (n) { next = n.nextSibling; if (n !== bar) col.appendChild(n); n = next; }
+    lay.appendChild(col); lay.appendChild(bar); main.appendChild(lay);
+  }
   function setBarOpen(on) {
-    $('bar').classList.toggle('open', on); $('barToggle').setAttribute('aria-expanded', on); syncBar();
+    $('bar').classList.toggle('open', on); $('barToggle').setAttribute('aria-expanded', on);
+    if ($('barShow')) $('barShow').textContent = on ? 'חזרה למוצרים' : 'הצג הזמנה';
+    if ($('bar').classList.contains('cart')) document.body.classList.toggle('cartopen', on && !sideCart());
+    syncBar();
   }
   /* בטלפון הפס צף מעל העמוד: משאירים מתחת לתחתית רווח בגובה שלו, כדי שלא יכסה אותה */
   var barH = 0;
   function syncBar() {
-    var bar = $('bar'), on = !bar.hidden, docked = on && bar.offsetWidth >= innerWidth - 2;
+    var bar = $('bar'), on = !bar.hidden && bar.offsetWidth > 0, docked = on && bar.offsetWidth >= innerWidth - 2;
     if (docked && !bar.classList.contains('open')) barH = bar.offsetHeight;
     $('wrap').style.paddingBottom = docked ? barH + 'px' : '';
   }
@@ -705,7 +729,7 @@
     $('shade').addEventListener('click', function (e) { if (e.target === $('shade')) closeItem(); });
     document.addEventListener('keydown', function (e) {
       if (!state.open) {
-        if (e.key === 'Escape' && $('bar').classList.contains('open')) { setBarOpen(false); $('barToggle').focus(); }
+        if (e.key === 'Escape' && !e.defaultPrevented && !document.getElementById('mMissShade') && $('bar').classList.contains('open') && !sideCart()) { setBarOpen(false); $('barToggle').focus(); }
         return;
       }
       trapTab(e, document.querySelector('#shade .dialog'));
@@ -767,7 +791,7 @@
   }
 
   /* ── תפריטים לקייטרינג (menus.js): נטען רק בקטלוג עם טופס אירוע שיש בו תפריטים ── */
-  var MENU = null, MENUS_JS = '/catalog/menus.js?v=4', EV_INLINE = null;
+  var MENU = null, MENUS_JS = '/catalog/menus.js?v=6', EV_INLINE = null;
   var SHOWCASE_JS = '/catalog/showcase.js?v=14', SHOWCASE_CSS = '/catalog/showcase.css?v=14';   // EV_INLINE: מעביר את טופס האירוע לתוך העמוד (קייטרינג עם תפריטים)
   function startMenus() {
     if (!C.event_form) return Promise.resolve();
@@ -795,6 +819,7 @@
         prepare(row); setupBar(); if (C.event_form) setupEventForm(); renderFrame();
         return startMenus().then(function () {
           if (!MENU) { renderCats(); renderGrid(); renderBar(); }
+          cartLayout();
           bind();
           $('state').hidden = true; $('siteView').hidden = false; syncBar();
           /* תבנית עם פתיחה מורחבת (showcase.js): נטענת רק כשבעל העסק בחר תבנית, או בתצוגה מקדימה ?tpl= */

@@ -523,3 +523,42 @@ main > .nav { margin: 0; }
 .lrow.qrow .ln { flex: 1 1 40%; }
 .lnote { flex: 1 1 140px; min-width: 0; }
 .lnote input { width: 100%; height: 36px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; font-size: 14px; background: #fff; }
+.qty.zero { border-color: var(--line); }
+.qty.zero [aria-disabled="true"] { background: var(--soft-2); color: var(--ink-3, #6B7280); cursor: default; }
+.qty.zero output { color: var(--ink-2); }
+
+/* ── עגלה (מכירה במשקל, מוצרים, קייטרינג) ── */
+.bar.cart .carth { display: none; margin: 0; font-size: 18px; color: var(--navy); }
+.bar.cart .bshow { flex: none; margin-inline-start: auto; padding: 8px 16px; border-radius: 999px; background: var(--strong); color: #fff; font-weight: 800; font-size: 15px; }
+.bar.cart .btoggle strong { font-size: 15px; }
+.bar.cart:not(.open) .sum { display: none; }
+.bar.cart.empty { display: none; }
+.cempty { margin: 6px 0; color: var(--ink-2); line-height: 1.6; font-size: 15px; }
+.cmenu { padding: 6px 0 4px; font-size: 15px; color: var(--navy); }
+.cmeal { margin-top: 8px; font-weight: 800; color: var(--navy); font-size: 14px; }
+.lrow.csec { flex-wrap: wrap; flex-shrink: 0; gap: 2px 10px; padding: 6px 0; }
+.csec .cn { flex: 1 1 auto; font-weight: 700; color: var(--navy); font-size: 14px; }
+.csec .cc { flex: none; font-size: 13px; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: var(--soft-2); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.csec .cc.full { background: #E3F4EA; color: #1B6B3E; }
+.csec .cc.over { background: #FFF3D6; color: #8A4B00; }
+.csec .ci { flex: 1 1 100%; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+/* טלפון: ההזמנה נפתחת על כל המסך */
+@media (max-width: 1099px) {
+  .bar.cart.open { inset: 0; border-top-width: 4px; align-content: flex-start; overflow: auto; }
+  .bar.cart.open .chips { max-height: none; flex: 1 1 auto; }
+  .bar.cart.open .btoggle { order: -2; }
+  body.cartopen { overflow: hidden; }
+}
+/* מחשב: טור קבוע בצד שמאל */
+@media (min-width: 1100px) {
+  .cartlayout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; max-width: 1400px; margin: 0 auto; padding-inline-end: 24px; }
+  .cartmain { min-width: 0; }
+  .bar.cart, .bar.cart.empty { display: flex; inset: auto; position: sticky; top: 16px; width: auto; margin-top: 24px; max-height: calc(100vh - 32px); overflow: auto; align-content: flex-start;
+    padding: 16px 18px; border: 1px solid var(--line); border-top: 4px solid var(--sun); border-radius: 18px; box-shadow: 0 10px 28px rgba(20,24,31,.10); }
+  .bar.cart[hidden] { display: none; }
+  .bar.cart .carth { display: block; flex-basis: 100%; }
+  .bar.cart .btoggle { display: none; }
+  .bar.cart .chips { display: flex; order: 0; max-height: none; overflow: visible; }
+  .bar.cart .sum, .bar.cart:not(.open) .sum { display: contents; }
+  .bar.cart.empty .sum { display: none; }
+}
