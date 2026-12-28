@@ -527,10 +527,8 @@
   function viewVoice() {
     var v = state.voice, h = '<section class="aform voice" aria-labelledby="vH"><h2 id="vH">עדכון מחירים בקול</h2>';
     if (v.stage !== 'result') {
-      h += '<p class="hint">לוחצים "הקלטה" ואומרים שם ומחיר, למשל: "עגבניות חמש תשעים, מלפפונים שלוש תשעים, אבטיח שלוש וחצי". עד דקה. אחרי זה בודקים ומאשרים — שום מחיר לא משתנה בלי אישור.</p>' +
-        '<div class="vrow"><button type="button" class="btn-sm ' + (v.stage === 'rec' ? 'danger' : 'primary') + ' vrec" data-voice="' + (v.stage === 'rec' ? 'stop' : 'rec') + '"' + (v.stage === 'busy' ? ' disabled' : '') + '>' +
-          (v.stage === 'rec' ? '■ סיום הקלטה' : '● הקלטה') + '</button>' +
-          '<span class="vstat" role="status">' + (v.stage === 'rec' ? 'מקליטים… ' + v.secs + ' / ' + VMAX + ' שניות' : v.stage === 'busy' ? 'מזהים את המחירים…' : '') + '</span></div>' +
+      h += '<p class="hint">לוחצים על המיקרופון ואומרים שם ומחיר, למשל: "עגבניות חמש תשעים, מלפפונים שלוש תשעים, אבטיח שלוש וחצי". עד דקה. אחרי זה בודקים ומאשרים — שום מחיר לא משתנה בלי אישור.</p>' +
+        recBarHTML(v) +
         '<label for="vText">או כותבים (גם הכתבה מהמקלדת עובדת)</label><textarea id="vText" rows="2" placeholder="עגבניות 5.90, מלפפונים 3.90">' + esc(v.text || '') + '</textarea>' +
         '<div class="atool"><button type="button" class="btn-sm" data-voice="text"' + (v.stage === 'busy' || v.stage === 'rec' ? ' disabled' : '') + '>זיהוי מהטקסט</button><button type="button" class="btn-sm" data-voice="close">סגירה</button></div>';
     } else {
@@ -551,6 +549,42 @@
     }
     if (v.err) h += '<p class="ferr" role="alert" style="margin:0">' + esc(v.err) + '</p>';
     return h + '</section>';
+  }
+  var MIC_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6.25-3.5a.75.75 0 0 0-1.5 0 4.75 4.75 0 0 1-9.5 0 .75.75 0 0 0-1.5 0 6.26 6.26 0 0 0 5.5 6.2V20H9a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5h-2.25v-2.3a6.26 6.26 0 0 0 5.5-6.2Z"/></svg>';
+  var SEND_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6l-.01 6.53L15 12 3.39 13.87z" transform="matrix(-1 0 0 1 24 0)"/></svg>';
+  var TRASH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 12H7L6 9Zm4 2v8h1.5v-8H10Zm3.5 0v8H15v-8h-1.5Z"/></svg>';
+  function mmss(n) { return Math.floor(n / 60) + ':' + ('0' + (n % 60)).slice(-2); }
+  /* כמו הודעה קולית בוואטסאפ: כפתור מיקרופון עגול → פס הקלטה (נקודה אדומה, זמן, מד קול, מחיקה, שליחה) */
+  function recBarHTML(v) {
+    if (v.stage === 'rec') {
+      var bars = ''; for (var i = 0; i < 28; i++) bars += '<i></i>';
+      return '<div class="vbar rec" role="group" aria-label="הקלטה">' +
+        '<button type="button" class="vico vdel" data-voice="cancel" aria-label="מחיקת ההקלטה">' + TRASH_SVG + '</button>' +
+        '<span class="vdot" aria-hidden="true"></span><span class="vtime" role="timer" aria-live="off">' + mmss(v.secs) + '</span>' +
+        '<span class="vwave" aria-hidden="true">' + bars + '</span>' +
+        '<span class="sr vstat" role="status">מקליטים</span>' +
+        '<button type="button" class="vico vsend" data-voice="stop" aria-label="סיום ושליחה לזיהוי">' + SEND_SVG + '</button></div>';
+    }
+    if (v.stage === 'busy') return '<div class="vbar busy"><span class="vspin" aria-hidden="true"></span><span class="vstat" role="status">מזהים את המחירים…</span></div>';
+    return '<div class="vmic"><button type="button" class="vico vgo" data-voice="rec" aria-describedby="vMicHint">' + MIC_SVG + '<span class="sr">הקלטה</span></button>' +
+      '<span id="vMicHint" class="vhint">לוחצים ומדברים — עד דקה</span><span class="vstat sr" role="status"></span></div>';
+  }
+  var vMeter = null;
+  function startMeter(stream) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), an = ac.createAnalyser(), buf;
+      an.fftSize = 256; ac.createMediaStreamSource(stream).connect(an); buf = new Uint8Array(an.fftSize);
+      var hist = [], raf;
+      (function tick() {
+        an.getByteTimeDomainData(buf); var m = 0;
+        for (var i = 0; i < buf.length; i++) m = Math.max(m, Math.abs(buf[i] - 128));
+        hist.push(Math.min(1, m / 60)); if (hist.length > 28) hist.shift();
+        var el = document.querySelectorAll('.vwave i');
+        for (var k = 0; k < el.length; k++) { var h = hist[hist.length - el.length + k]; el[k].style.transform = 'scaleY(' + (0.15 + 0.85 * (h || 0)) + ')'; }
+        raf = requestAnimationFrame(tick);
+      })();
+      vMeter = function () { cancelAnimationFrame(raf); try { ac.close(); } catch (e) {} vMeter = null; };
+    } catch (e) {}
   }
   function voiceToken() {
     if (!IS_DEMO && sb && sb.auth && sb.auth.getSession) return sb.auth.getSession().then(function (r) { return r && r.data && r.data.session ? r.data.session.access_token : null; });
@@ -589,14 +623,15 @@
       vChunks = []; vRec = new MediaRecorder(stream);
       vRec.ondataavailable = function (e) { if (e.data && e.data.size) vChunks.push(e.data); };
       vRec.onstop = function () {
-        stream.getTracks().forEach(function (t) { t.stop(); }); clearInterval(vTimer);
+        stream.getTracks().forEach(function (t) { t.stop(); }); clearInterval(vTimer); if (vMeter) vMeter();
+        if (vRec.cancelled) { state.voice.stage = 'idle'; render(); var g = document.querySelector('[data-voice="rec"]'); if (g) g.focus(); return; }
         var blob = new Blob(vChunks, { type: vRec.mimeType || 'audio/webm' });
         toWav(blob).then(function (b64) { voiceSend({ audio_base64: b64, mime: 'audio/wav' }); })
           .catch(function () { state.voice.stage = 'idle'; state.voice.err = 'לא הצלחנו לקרוא את ההקלטה. נסו שוב, או כתבו בתיבה.'; render(); });
       };
-      vRec.start(); state.voice.stage = 'rec'; state.voice.secs = 0; state.voice.err = ''; render();
+      vRec.start(); state.voice.stage = 'rec'; state.voice.secs = 0; state.voice.err = ''; render(); startMeter(stream);
       var b = document.querySelector('[data-voice="stop"]'); if (b) b.focus();
-      vTimer = setInterval(function () { state.voice.secs++; if (state.voice.secs >= VMAX) vRec.stop(); else { var st = document.querySelector('.vstat'); if (st) st.textContent = 'מקליטים… ' + state.voice.secs + ' / ' + VMAX + ' שניות'; } }, 1000);
+      vTimer = setInterval(function () { state.voice.secs++; if (state.voice.secs >= VMAX) vRec.stop(); else { var st = document.querySelector('.vtime'); if (st) st.textContent = mmss(state.voice.secs); } }, 1000);
     }).catch(function () { state.voice.err = 'אין גישה למיקרופון. צריך לאשר בדפדפן, או לכתוב בתיבה.'; render(); });
   }
   /* ממירים את ההקלטה ל־WAV ‏16kHz מונו (פורמט שכל שירותי הזיהוי מקבלים) */
@@ -642,10 +677,11 @@
     if (!state.voice) return;
     if (d === 'rec') voiceRec();
     else if (d === 'stop') { if (vRec && vRec.state === 'recording') vRec.stop(); }
+    else if (d === 'cancel') { if (vRec && vRec.state === 'recording') { vRec.cancelled = true; vRec.stop(); } }
     else if (d === 'text') { var t = ($('vText').value || '').trim(); state.voice.text = t; if (!t) { state.voice.err = 'כותבים מוצרים ומחירים, למשל: עגבניות 5.90'; return render(); } voiceSend({ text: t }); }
     else if (d === 'again') { state.voice = { stage: 'idle', secs: 0, text: state.voice.text }; render(); }
     else if (d === 'apply') voiceApply();
-    else if (d === 'close') { if (vRec && vRec.state === 'recording') { vRec.onstop = null; vRec.stop(); clearInterval(vTimer); } state.voice = null; render(); var o = document.querySelector('[data-voice="open"]'); if (o) o.focus(); }
+    else if (d === 'close') { if (vRec && vRec.state === 'recording') { vRec.onstop = null; vRec.stream && vRec.stream.getTracks().forEach(function (t) { t.stop(); }); vRec.stop(); clearInterval(vTimer); if (vMeter) vMeter(); } state.voice = null; render(); var o = document.querySelector('[data-voice="open"]'); if (o) o.focus(); }
   }
   function viewItems() {
     if (state.edit) return itemForm();
