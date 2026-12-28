@@ -554,12 +554,24 @@
   }
   function voiceToken() {
     if (!IS_DEMO && sb && sb.auth && sb.auth.getSession) return sb.auth.getSession().then(function (r) { return r && r.data && r.data.session ? r.data.session.access_token : null; });
-    try { var t = JSON.parse(localStorage.getItem('sb-mebomrqnfnbqijiuawdh-auth-token') || 'null'); return Promise.resolve(t && t.access_token); } catch (e) { return Promise.resolve(null); }
+    var KEY = 'sb-mebomrqnfnbqijiuawdh-auth-token', t = null;
+    try { t = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (!t || !t.access_token) return Promise.resolve(null);
+    if (!t.expires_at || t.expires_at * 1000 > Date.now() + 60000) return Promise.resolve(t.access_token);
+    if (!t.refresh_token) return Promise.resolve(null);
+    // החיבור פג — מחדשים כמו שהכניסה הרגילה עושה, ושומרים בחזרה
+    return fetch('https://mebomrqnfnbqijiuawdh.supabase.co/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON }, body: JSON.stringify({ refresh_token: t.refresh_token }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (n) {
+        if (!n || !n.access_token) return null;
+        try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, t, n, { expires_at: n.expires_at || Math.floor(Date.now() / 1000) + (n.expires_in || 3600) }))); } catch (e) {}
+        return n.access_token;
+      }, function () { return null; });
   }
   function voiceSend(body) {
     state.voice.stage = 'busy'; state.voice.err = ''; render();
     voiceToken().then(function (tok) {
-      if (!tok) throw { msg: IS_DEMO ? 'כדי לנסות בהדגמה צריך להיות מחוברים לשכונה בחשבון עם הרשאת ניהול.' : 'צריך להתחבר מחדש.' };
+      if (!tok) throw { msg: IS_DEMO ? 'כדי לנסות בהדגמה צריך להתחבר לשכונה (בחשבון מנהל) ואז לחזור לעמוד הזה.' : 'צריך להתחבר מחדש.' };
       body.catalog_id = C.id;
       return fetch(VOICE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw { code: j.error || r.status }; return j; }); });
