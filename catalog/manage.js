@@ -759,6 +759,26 @@
   /* ── לשונית הגדרות ── */
   function waLocal(w) { return w && w.indexOf('972') === 0 ? '0' + w.slice(3) : (w || ''); }
   function waIntl(v) { var d = String(v).replace(/[^0-9]/g, ''); if (d.indexOf('0') === 0) d = '972' + d.slice(1); return d; }
+  /* משלוח (מכירה במשקל ומוצרים): האפשרות נקבעת בהקמה; המחירים והאזורים — בעל העסק */
+  function delivSettings() {
+    if (KIND() !== 'weight' && KIND() !== 'products') return '';
+    var m = C.delivery_mode, d = C.delivery || {};
+    if (!m) return '<span class="flabel">משלוח</span><p class="info" style="margin:0">משלוחים לא הוגדרו, וההזמנות הן באיסוף עצמי. כדי להוסיף משלוחים, פנו אלינו.</p>';
+    if (m === 'pickup') return '<span class="flabel">משלוח</span><p class="info" style="margin:0">ההזמנות הן באיסוף עצמי בלבד. כדי להוסיף משלוחים, פנו אלינו.</p>';
+    function v(k) { return d[k] == null ? '' : esc(d[k]); }
+    return '<fieldset class="dset"><legend class="flabel">משלוח — ' + (m === 'both' ? 'הלקוח בוחר איסוף עצמי או משלוח' : 'משלוח בלבד') + '</legend>' +
+      '<div class="two"><div><label for="dFee">דמי משלוח (₪)</label><input id="dFee" type="number" min="0" step="any" inputmode="decimal" value="' + v('fee') + '" placeholder="0 = ללא תשלום"></div>' +
+      '<div><label for="dFree">משלוח חינם מעל (₪) — לא חובה</label><input id="dFree" type="number" min="0" step="any" inputmode="decimal" value="' + v('free_from') + '"></div></div>' +
+      '<div class="two"><div><label for="dMin">מינימום הזמנה למשלוח (₪) — לא חובה</label><input id="dMin" type="number" min="0" step="any" inputmode="decimal" value="' + v('min') + '"></div>' +
+      '<div><label for="dAreas">אזורי משלוח</label><input id="dAreas" maxlength="120" value="' + v('areas') + '" placeholder="למשל: הר חומה, גילה וארנונה"></div></div></fieldset>';
+  }
+  function readDeliv() {
+    if (!$('dFee')) return null;
+    function n(id) { var t = $(id).value.trim(); return t === '' ? null : Number(t); }
+    var o = { fee: n('dFee'), free_from: n('dFree'), min: n('dMin'), areas: $('dAreas').value.trim() };
+    if ([o.fee, o.free_from, o.min].some(function (x) { return x !== null && !(x >= 0 && x <= 100000); })) return 'bad';
+    return o;
+  }
   function viewSettings() {
     var url = 'shchuna.co.il/catalog/' + C.slug + '/';
     return '<form class="aform" id="setForm" novalidate><h2>הגדרות העמוד</h2>' +
@@ -778,6 +798,7 @@
       (PROPS() ? '<label for="sLic">מספר רישיון תיווך (לא חובה)</label><input id="sLic" maxlength="20" dir="ltr" inputmode="numeric" value="' + esc(C.license_no) + '"><span class="hint">אם ממלאים, המספר מוצג בראש העמוד.</span>' : '') +
       (PROPS() ? '' : '<div class="two">' + (WEIGHT() || KIND() === 'catering' ? '' : '<div><label for="sUnit">המחירים הם…</label><input id="sUnit" maxlength="20" value="' + esc(C.price_unit) + '" placeholder="למשל: ליום"></div>') +
       '<div><label for="sWord">איך קוראים לפריטים</label><input id="sWord" maxlength="20" value="' + esc(C.items_word) + '" placeholder="פריטים / ציוד / מוצרים"></div></div>') +
+      delivSettings() +
       (PLUS() && !PROPS() && 'template' in C ? '<span class="flabel" id="tplL">תבנית העמוד</span><input type="hidden" id="sTpl" value="' + esc(C.template || 'classic') + '">' +
         '<div class="pals tpls" role="radiogroup" aria-labelledby="tplL">' + TEMPLATES.map(function (p) { return tplCard(p, p.id === (C.template || 'classic'), !!C.event_form); }).join('') + '</div>' +
         '<span class="hint">הבחירה נשמרת מיד. בתבניות (חוץ מקלאסי) הפתיחה נבנית לבד מהקטגוריות והתמונות שלכם, והצבעים מתואמים מראש. <a id="tplPeek" href="/catalog/' + esc(C.slug) + '/?tpl=' + esc(C.template || 'classic') + '" target="_blank" rel="noopener">הצצה בעמוד בתבנית שנבחרה</a></span>' +
@@ -814,6 +835,9 @@
     if (PROPS()) f.license_no = $('sLic').value.trim() || null;
     else { if ($('sUnit')) f.price_unit = $('sUnit').value.trim(); f.items_word = $('sWord').value.trim() || 'פריטים'; }
     if (PLUS() && 'faq' in C) f.faq = readFaq();
+    var dl = readDeliv();
+    if (dl === 'bad') { state.err = 'במשלוח: המחירים צריכים להיות מספרים, למשל 20. אפשר להשאיר ריק.'; return render(); }
+    if (dl) f.delivery = dl;
     if ($('sTpl')) f.template = $('sTpl').value;
     if ($('sShape')) { f.design = Object.assign({}, C.design || {}, { shape: $('sShape').value || null }); if ($('sMenuTxt')) f.design.menu_images = !$('sMenuTxt').checked; }
     state.err = ''; state.saved = ''; state.busy = true; render();

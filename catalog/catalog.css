@@ -562,3 +562,21 @@ main > .nav { margin: 0; }
   .bar.cart .sum, .bar.cart:not(.open) .sum { display: contents; }
   .bar.cart.empty .sum { display: none; }
 }
+/* משלוח או איסוף בעגלה */
+.delv { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; padding: 10px 0 4px; border-top: 1px solid var(--line); }
+.bar.empty .delv, .bar.cart:not(.open) .delv { display: none; }
+.delv label, .delv legend { font-size: 14px; font-weight: 700; color: var(--navy); }
+.delv input[type=text], .delv input:not([type]) { height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; font-size: 15px; background: #fff; }
+.dhow { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.dhow legend { padding: 0; margin-bottom: 6px; }
+.dhow label { flex: 1 1 130px; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; font-weight: 700; }
+.dhow label:has(input:checked) { border-color: var(--strong); background: var(--soft-2); }
+.dhow input { width: 18px; height: 18px; accent-color: var(--strong); }
+.dhow small, .daddr small, .donly { font-weight: 400; font-size: 13px; color: var(--ink-2); }
+.donly { margin: 0; font-size: 14px; font-weight: 700; color: var(--navy); }
+.daddr { display: flex; flex-direction: column; gap: 6px; }
+.daddr[hidden] { display: none; }
+.dsum { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--ink-2); }
+.dsum:empty { display: none; }
+.delv .ferr { margin: 0; color: #B42318; font-weight: 700; font-size: 14px; }
+@media (min-width: 1100px) { .bar.cart:not(.open) .delv { display: flex; } .bar.cart.empty .delv { display: none; } }
