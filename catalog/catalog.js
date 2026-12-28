@@ -262,7 +262,7 @@
     hero.style.backgroundImage = img ? 'linear-gradient(rgba(22,17,12,.7), rgba(22,17,12,.8)), url("' + String(img).replace(/["\\\n]/g, '') + '")' : '';
     /* איך זה עובד */
     $('howSteps').innerHTML = (KIND() === 'weight' ? [
-      ['בוחרים כמות', 'מוסיפים מה שצריך ובוחרים כמה: חצי קילו, קילו, או יחידות. אפשר לכתוב הערה לכל מוצר.'],
+      ['בוחרים כמות', 'מוסיפים מה שצריך ובוחרים כמה: חצי קילו, קילו, או יחידות.' + (C.item_notes ? ' אפשר להוסיף הערה לכל מוצר.' : '')],
       ['שולחים בוואטסאפ', 'ההזמנה נשלחת אלינו מסודרת, עם המשקלים והמחיר המשוער.'],
       ['מקבלים מוכן', 'המחיר הסופי לפי שקילה. מתאמים איתנו איסוף או משלוח.']
     ] : KIND() === 'products' ? [
@@ -334,6 +334,15 @@
       : '<p class="empty">' + (items.length ? 'לא נמצאו פריטים. נסו מילה אחרת, או כתבו לנו בוואטסאפ ונבדוק.' : 'הקטלוג עדיין ריק. בקרוב יופיעו כאן פריטים.') + '</p>';
   }
   function pickedItems() { return state.picked.map(function (id) { return itemById[id]; }).filter(Boolean); }
+  /* הערה לפריט — רק בקטלוג שהופעל לו (item_notes, נקבע בהקמה; קצב כן, ירקן לא). סגורה עד שלוחצים "+ הוספת הערה" */
+  function NOTES() { return QTY() && !!C.item_notes; }
+  var noteOpen = {};
+  function noteHTML(i) {
+    if (!NOTES()) return '';
+    if (!noteOpen[i.id] && !(state.note[i.id] || '').trim())
+      return '<button type="button" class="lnadd" data-nadd="' + i.id + '" aria-label="הוספת הערה ל' + esc(i.name) + '">+ הוספת הערה</button>';
+    return '<label class="lnote"><span class="sr">הערה ל' + esc(i.name) + '</span><input data-note="' + i.id + '" maxlength="80" value="' + esc(state.note[i.id] || '') + '" placeholder="למשל: טחון פעמיים, פרוס דק"></label>';
+  }
   function renderBar() {
     var picked = pickedItems(), total = 0, ask = 0;
     picked.forEach(function (i) { if (i.price == null) ask++; else total += lineTotal(i); });
@@ -348,7 +357,7 @@
         '<button type="button" class="ln" data-open="' + i.id + '">' + esc(i.name) + '</button>' +
         '<span class="lp">' + (i.price == null ? 'לפי פנייה' : (KIND() === 'weight' ? 'כ־' : '') + fmt(Math.round(lineTotal(i) * 100) / 100)) + '</span>' +
         stepperHTML(i, true) +
-        (KIND() === 'weight' ? '<label class="lnote"><span class="sr">הערה ל' + esc(i.name) + '</span><input data-note="' + i.id + '" maxlength="80" value="' + esc(state.note[i.id] || '') + '" placeholder="הערה (למשל: פרוס דק)"></label>' : '') + '</div>';
+        noteHTML(i) + '</div>';
     }).join('');
     else $('chips').innerHTML = picked.map(function (i) {
       return '<div class="lrow"><i aria-hidden="true" style="background:' + i.cat.tint + '"></i>' +
@@ -379,7 +388,7 @@
       var W8 = KIND() === 'weight';
       msg = 'שלום, הגעתי מהקטלוג שלכם ב"שכונה". אשמח להזמין:\n' +
         picked.map(function (i, n) {
-          var note = W8 && (state.note[i.id] || '').trim();
+          var note = NOTES() && (state.note[i.id] || '').trim();
           return (n + 1) + '. ' + i.name + ' – ' + qtyTxt(i, qtyOf(i)) + (i.price == null ? ' (מחיר לפי פנייה)' : ' – ' + (W8 ? 'כ־' : '') + fmt(Math.round(lineTotal(i) * 100) / 100) + (i.sale ? ' (מבצע)' : '')) + (note ? '\n   הערה: ' + note : '');
         }).join('\n') +
         (DMODE() ? delivMsg() : '') +
@@ -676,9 +685,14 @@
     var bar = $('bar'), main = $('main'); if (!bar.classList.contains('cart') || document.querySelector('.cartlayout')) return;
     var lay = document.createElement('div'), col = document.createElement('div');
     lay.className = 'cartlayout'; col.className = 'cartmain';
-    var n = main.firstChild, next;   // העגלה מופיעה כבר מראש העמוד, ליד הפתיחה
+    var ban = main.querySelector(':scope > .banner');   // הבאנר על כל הרוחב; העגלה מתחילה מתחתיו, יחד עם הניווט והמוצרים
+    var n = ban ? ban.nextSibling : main.firstChild, next;
     while (n) { next = n.nextSibling; if (n !== bar) col.appendChild(n); n = next; }
     lay.appendChild(col); lay.appendChild(bar); main.appendChild(lay);
+    var acts = ban && ban.querySelector('.acts'); if (acts) acts.style.display = 'none';   // "לכל המוצרים" כבר בניווט
+    // שורת שם העסק + וואטסאפ מיותרת מעל הבאנר (וואטסאפ גם מתבלבל עם "שליחת ההזמנה"; יצירת קשר נשארת בסוף העמוד).
+    // שם העסק נשאר כ־h1 לקוראי מסך בלבד
+    var bh = document.querySelector('.bizhead'); if (bh) bh.classList.add('sr');
   }
   function setBarOpen(on) {
     $('bar').classList.toggle('open', on); $('barToggle').setAttribute('aria-expanded', on);
@@ -744,7 +758,7 @@
   /* ── אירועים ── */
   function bind() {
     document.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-go],[data-cat],[data-add],[data-open],[data-remove],[data-img],[data-qplus],[data-qminus]');
+      var t = e.target.closest('[data-go],[data-cat],[data-add],[data-open],[data-remove],[data-img],[data-qplus],[data-qminus],[data-nadd]');
       if (!t) return;
       var d = t.dataset;
       if (d.go) {
@@ -754,6 +768,7 @@
         else goTo($(d.go));
       }
       else if (d.cat) { keepFocus(function () { state.cat = d.cat; renderCats(); renderGrid(); }); announce($('heading').textContent + ': ' + countTxt(lastCount)); }
+      else if (d.nadd) { noteOpen[d.nadd] = true; renderBar(); var ni = document.querySelector('[data-note="' + d.nadd + '"]'); if (ni) ni.focus(); }
       else if (d.qplus) setQty(d.qplus, 1);
       else if (d.qminus) setQty(d.qminus, -1);
       else if (d.add) toggle(d.add);
