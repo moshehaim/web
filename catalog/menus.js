@@ -138,10 +138,29 @@
   function renderBar() {
     var r = calc(), bar = $('bar');
     renderSummary(r);
-    if (!r || !r.count) { bar.hidden = true; H.setBarOpen(false); return; }
+    var cartM = bar.classList.contains('cart');
+    bar.classList.toggle('empty', !r || !r.count);
+    if (!r || !r.count) {
+      H.setBarOpen(false);
+      if (!cartM) { bar.hidden = true; return; }
+      bar.hidden = false; $('barTitle').textContent = '';
+      $('chips').innerHTML = '<p class="cempty">' + (r ? 'בתפריט "' + esc(r.m.name) + '": עוד לא נבחרו מנות. בוחרים מנות בכל קטגוריה, וההזמנה תופיע כאן.' : 'בוחרים תפריט, ואז את המנות. ההזמנה תופיע כאן.') + '</p>';
+      H.syncBar(); return;
+    }
     bar.hidden = false;
-    $('barTitle').textContent = r.m.name + ' · ' + (r.count === 1 ? 'מנה אחת נבחרה' : r.count + ' מנות נבחרו');
-    $('chips').innerHTML = summaryLines(r).map(function (l) { return '<div class="lrow mline">' + esc(l) + '</div>'; }).join('');
+    $('barTitle').textContent = r.m.name + ' · ' + (r.count === 1 ? 'מנה אחת' : r.count + ' מנות');
+    /* עגלה לקייטרינג: לכל קטגוריה כמה נבחרו מתוך המכסה, ומה נבחר */
+    var lastMeal = -1, rows = '<div class="cmenu"><b>' + esc(r.m.name) + '</b>' + (r.g ? ' · ' + r.g + ' סועדים' : '') + '</div>';
+    sections(r.m).forEach(function (sx) {
+      var ch = chosen(sx); if (!ch.length && !sx.included) return;
+      if (r.m.kind === 'shabbat' && sx.meal !== lastMeal) { lastMeal = sx.meal; rows += '<div class="cmeal">' + esc(mealName(r.m, sx.meal)) + '</div>'; }
+      var st = ch.length > sx.included ? ' over' : ch.length === sx.included ? ' full' : '';
+      rows += '<div class="lrow csec"><span class="cn">' + esc(CATS[sx.category_id].name) + '</span><span class="cc' + st + '">' + ch.length + ' / ' + sx.included + '</span>' +
+        (ch.length ? '<span class="ci">' + ch.map(function (i) { var q = picksOf(sx.id)[i.id]; return esc(i.name) + (sx.split && q ? ' (' + q + ')' : ''); }).join(', ') + '</span>' : '') + '</div>';
+    });
+    var exs = generalExtras(r.m).filter(function (x) { return sel.extras.indexOf(x.id) >= 0; });
+    if (exs.length) rows += '<div class="lrow csec"><span class="cn">תוספות</span><span class="ci">' + exs.map(function (x) { return esc(x.name); }).join(', ') + '</span></div>';
+    $('chips').innerHTML = rows;
     $('total').parentNode.hidden = false;
     $('total').textContent = r.g ? money(r.est) : (r.base != null ? money(r.per) + ' לסועד' : 'לפי פנייה');
     $('send').textContent = 'המשך להזמנה'; $('send').removeAttribute('target'); $('send').setAttribute('href', '#order');
@@ -209,7 +228,7 @@
         }
         if (opener && opener.focus && document.contains(opener)) opener.focus();
       }
-      function key(e) { if (e.key === 'Escape') return done('close'); if (H.trapTab) H.trapTab(e, sh.firstChild); }
+      function key(e) { if (e.key === 'Escape') { e.preventDefault(); return done('close'); } if (H.trapTab) H.trapTab(e, sh.firstChild); }
       document.addEventListener('keydown', key);
       sh.addEventListener('click', function (e) { var b = e.target.closest('[data-mm]'); if (b) done(b.getAttribute('data-mm')); else if (e.target === sh) done('close'); });
       sh.querySelector('[data-mm="fix"]').focus();
