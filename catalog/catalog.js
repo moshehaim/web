@@ -34,7 +34,7 @@
   var TINTS = ['#FFE08A', '#A8E0F5', '#D9C8FF', '#FFC2AE', '#F6D9C4', '#FFD1A8', '#B5EBD9', '#D4DCF2', '#C9D6FF', '#F1E3C8', '#E9E1D2', '#CFEBC9', '#E3E6EC'];
   var ALL = '__all', SALE = '__sale';
   /* מבצעים כבויים כרגע (הוחלט 15.11). כדי להחזיר: true כאן וב-manage.js. העמודה sale_price נשארת במסד. */
-  var SALES_ON = false;
+  var SALES_ON = true;
   var ICON_SALE = '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>';
   function ico(inner) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + inner + '</svg>'; }
   function icon(name) { return ico(ICONS[name] || ICON_DEFAULT); }
@@ -286,7 +286,7 @@
     var html = '<button type="button" class="tile" data-cat="' + ALL + '" aria-pressed="' + (state.cat === ALL) + '"><span class="disc" style="background:var(--soft)">' + icon('הכל') + '</span>הכל</button>';
     if (items.some(function (i) { return i.sale; })) html += '<button type="button" class="tile sale" data-cat="' + SALE + '" aria-pressed="' + (state.cat === SALE) + '"><span class="disc">' + ico(ICON_SALE) + '</span>מבצעים</button>';
     else if (state.cat === SALE) state.cat = ALL;
-    html += cats.map(function (c) {
+    html += cats.filter(function (c) { return items.some(function (i) { return i.category_id === c.id; }); }).map(function (c) {
       /* תמונת הקטגוריה: התמונה הראשית של הפריט הראשון בקטגוריה שיש לו תמונה. אין כזה: אייקון */
       var first = items.filter(function (i) { return i.category_id === c.id && i.images.length; })[0], im = first && first.images[0];
       return '<button type="button" class="tile" data-cat="' + c.id + '" aria-pressed="' + (c.id === state.cat) + '"><span class="disc' + (im ? ' photo' : '') + '" style="background:' + c.tint + '">' +
@@ -303,7 +303,7 @@
     var pic = im ? '<img src="' + esc(im.thumb_url || im.image_url) + '" alt="" loading="lazy" decoding="async">' + (it.images.length > 1 ? '<span class="more">' + it.images.length + ' תמונות</span>' : '') : icon(it.cat.name);
     return '<article class="card">' +
       '<div class="open">' +
-      '<div class="pic" style="background:' + it.cat.tint + '">' + pic + (it.sale ? '<span class="saletag">מבצע</span>' : '') + '</div>' +
+      '<div class="pic" style="background:' + it.cat.tint + '">' + pic + (it.sale ? '<span class="saletag">מבצע</span>' : '') + (MH(it) ? '<span class="mhtag">מהדרין</span>' : '') + '</div>' +
       '<div class="cbody"><h3><button type="button" class="olink" data-open="' + it.id + '">' + esc(it.name) + '</button></h3><p>' + esc(it.desc.split('\n')[0]) + '</p></div>' + priceHTML(it, unitPer(it)) +
       '</div>' +
       '<div class="cfoot">' + (QTY() ? stepperHTML(it) : '<button type="button" class="add" data-add="' + it.id + '" aria-pressed="' + on + '">' + (on ? SVG_CHECK + 'נבחר' : SVG_PLUS + 'הוספה לרשימה') + '</button>') + '</div>' +
@@ -318,6 +318,9 @@
       '<output>' + esc(on ? qtyTxt(it, q) : zeroTxt(it)) + '</output>' +
       '<button type="button" data-qplus="' + it.id + '" aria-label="יותר: ' + esc(it.name) + '"><span aria-hidden="true">+</span></button></div>';
   }
+  /* מהדרין: מוצר שבשמו "מהדרין". כפתור "מהדרין בלבד" מסתיר את הרגילים רק בקטגוריות שיש בהן מהדרין (עלים), ושאר הקטגוריות לא נוגעות */
+  function MH(it) { return /מהדרין/.test(it.name); }
+  function mhCats() { var o = {}; items.forEach(function (i) { if (MH(i)) o[i.category_id] = true; }); return o; }
   var lastCount = 0;
   function renderGrid() {
     var q = state.q.trim().toLowerCase(), W = C.items_word || 'פריטים';
@@ -325,11 +328,31 @@
       return (state.cat === ALL || (state.cat === SALE ? it.sale : it.category_id === state.cat)) &&
         (!q || it.name.toLowerCase().indexOf(q) >= 0 || it.desc.toLowerCase().indexOf(q) >= 0 || it.cat.name.toLowerCase().indexOf(q) >= 0);
     });
+    var mc = mhCats(), mhRel = list.some(function (it) { return mc[it.category_id] && !MH(it); }) || (state.mh && list.some(MH));
+    if (state.mh && mhRel) list = list.filter(function (it) { return !mc[it.category_id] || MH(it); });
+    var mb = $('mhBtn');
+    if (!mb && mhRel) { mb = document.createElement('button'); mb.type = 'button'; mb.id = 'mhBtn'; mb.className = 'mhbtn'; mb.setAttribute('data-mh', '1'); mb.innerHTML = '<span class="mhdot" aria-hidden="true"></span>מהדרין בלבד'; $('count').parentNode.appendChild(mb); }
+    if (mb) { mb.hidden = !mhRel; mb.setAttribute('aria-pressed', String(!!state.mh)); }
     var feat = items.filter(function (i) { return i.is_featured; });
     $('featuredSec').hidden = !!q || state.cat !== ALL || !feat.length;
     $('featured').innerHTML = feat.map(cardHTML).join('');
     $('heading').textContent = q ? 'תוצאות עבור "' + state.q.trim() + '"' : state.cat === ALL ? 'כל ה' + W : state.cat === SALE ? 'מבצעים' : catById[state.cat].name;
-    $('count').textContent = list.length === 1 ? 'פריט אחד' : list.length + ' פריטים'; lastCount = list.length;
+    lastCount = list.length;
+    /* "הכל" אצל ירקן / קצב / חנות: מחולק לקטגוריות (מבצעים ראשונים), בלי מספר פריטים. קטגוריה ריקה לא מופיעה */
+    var grouped = QTY() && !q && state.cat === ALL && list.length;
+    $('count').textContent = grouped ? '' : list.length === 1 ? 'פריט אחד' : list.length + ' פריטים';
+    $('grid').className = grouped ? 'groups' : 'grid';
+    if (grouped) {
+      var secs = [], sales = list.filter(function (it) { return it.sale; });
+      if (sales.length) secs.push({ id: SALE, name: 'מבצעים', its: sales });
+      cats.forEach(function (c) { var its = list.filter(function (it) { return it.category_id === c.id; }); if (its.length) secs.push({ id: c.id, name: c.name, its: its }); });
+      $('grid').innerHTML = secs.map(function (g, k) {
+        return '<section class="gsec' + (g.id === SALE ? ' gsale' : '') + '" aria-labelledby="gh' + k + '"><div class="gsec-h"><h3 id="gh' + k + '">' + esc(g.name) + '</h3>' +
+          (secs.length > 1 ? '<button type="button" class="gmore" data-cat="' + g.id + '">לכל ה' + esc(g.id === SALE ? 'מבצעים' : g.name) + ' <span aria-hidden="true">←</span></button>' : '') + '</div>' +
+          '<div class="grid">' + g.its.map(cardHTML).join('') + '</div></section>';
+      }).join('');
+      return;
+    }
     $('grid').innerHTML = list.length ? list.map(cardHTML).join('')
       : '<p class="empty">' + (items.length ? 'לא נמצאו פריטים. נסו מילה אחרת, או כתבו לנו בוואטסאפ ונבדוק.' : 'הקטלוג עדיין ריק. בקרוב יופיעו כאן פריטים.') + '</p>';
   }
@@ -850,7 +873,7 @@
   /* ── אירועים ── */
   function bind() {
     document.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-go],[data-cat],[data-add],[data-open],[data-remove],[data-img],[data-qplus],[data-qminus],[data-nadd]');
+      var t = e.target.closest('[data-go],[data-cat],[data-add],[data-open],[data-remove],[data-img],[data-qplus],[data-qminus],[data-nadd],[data-mh]');
       if (!t) return;
       var d = t.dataset;
       if (d.go) {
@@ -860,6 +883,7 @@
         else goTo($(d.go));
       }
       else if (d.cat) { keepFocus(function () { state.cat = d.cat; renderCats(); renderGrid(); }); announce($('heading').textContent + ': ' + countTxt(lastCount)); }
+      else if (d.mh) { keepFocus(function () { state.mh = !state.mh; renderGrid(); }); announce((state.mh ? 'מוצגים רק מוצרי מהדרין בעלים: ' : 'מוצגים כל המוצרים: ') + countTxt(lastCount)); }
       else if (d.nadd) { noteOpen[d.nadd] = true; renderBar(); var ni = document.querySelector('[data-note="' + d.nadd + '"]'); if (ni) ni.focus(); }
       else if (d.qplus) setQty(d.qplus, 1);
       else if (d.qminus) setQty(d.qminus, -1);

@@ -47,7 +47,7 @@
   function PLUS() { return !C || C.plan !== 'basic'; }
   /* עמודת מחיר המבצע קיימת במסד? (לפני העדכון במסד השדה פשוט לא מוצג) */
   /* מבצעים כבויים כרגע (הוחלט 15.11). כדי להחזיר: true כאן וב-catalog.js. */
-  var SALES_ON = false;
+  var SALES_ON = true;
   function hasSale() { return SALES_ON && (!items.length || 'sale_price' in items[0]); }
   function lim() { return LIMITS[PLUS() ? 'plus' : 'basic']; }
   var UPSELL = 'במסלול המורחב: פריטים בלי הגבלה, עד 6 תמונות לפריט, בחירה מ־8 סגנונות, לוגו, תמונת פתיחה, "הכי מבוקשים" ושאלות נפוצות. לשדרוג כתבו לנו: info@shchuna.co.il';
@@ -549,7 +549,7 @@
       '<dt>סה"כ' + (W8 ? ' משוער' : '') + '</dt><dd><b>' + money(o.est_total) + '</b></dd></dl>' +
       (o.customer_notes ? '<h3>הערות הלקוח</h3><p class="onote">' + esc(o.customer_notes) + '</p>' : '') + '</section>' +
       '<section class="aform"><h2>טיפול ותשלום</h2>' +
-      '<label for="oSt">מצב</label><select id="oSt">' + Object.keys(CST).map(function (k) { return '<option value="' + k + '"' + (d.status === k ? ' selected' : '') + '>' + CST[k] + '</option>'; }).join('') + '</select>' +
+      '<p class="lbl" id="oStL">מצב</p><div class="cstb" role="group" aria-labelledby="oStL">' + Object.keys(CST).map(function (k) { return '<button type="button" class="cst st-' + k + (d.status === k ? ' on' : '') + '" data-cst="' + k + '" aria-pressed="' + (d.status === k) + '">' + CST[k] + '</button>'; }).join('') + '</div>' +
       '<label for="oFinal">מחיר סופי (₪)' + (W8 ? ' <small>אחרי שקילה</small>' : '') + '</label><input id="oFinal" inputmode="decimal" dir="ltr" placeholder="' + esc(String(o.est_total)) + '" value="' + esc(d.final_price == null ? '' : d.final_price) + '">' +
       '<div class="otot"><div><span>לתשלום</span><b id="oTotal">' + (t.pay == null ? '—' : money(t.pay)) + '</b></div>' +
       '<label for="oPaid">שולם (₪)</label><input id="oPaid" inputmode="decimal" dir="ltr" value="' + esc(d.paid == null ? '' : d.paid) + '">' +
@@ -976,7 +976,7 @@
           (cnt === 0 ? '<button type="button" class="mini danger" data-catdel="' + c.id + '">' + (state.arm === 'cat:' + c.id ? 'למחוק?' : 'מחיקה') + '</button>' : '') +
           '</span></div>';
       }).join('') || '<p class="aempty">עדיין אין קטגוריות.</p>') + '</div>' +
-      '<form class="cadd" id="catForm"><label for="newCat">קטגוריה חדשה</label><input id="newCat" maxlength="40" placeholder="למשל: עמדות צילום" autocomplete="off"><button class="btn-sm primary" type="submit">הוספה</button></form>' +
+      '<form class="cadd" id="catForm"><label for="newCat">קטגוריה חדשה</label><input id="newCat" maxlength="40" placeholder="למשל: ' + (KIND() === 'weight' ? (/בשר|קצב|עוף/.test(C.title || '') || C.item_notes ? 'על האש' : 'פירות יבשים') : KIND() === 'products' ? 'מוצרים חדשים' : KIND() === 'catering' ? 'סלטים' : 'עמדות צילום') + '" autocomplete="off"><button class="btn-sm primary" type="submit">הוספה</button></form>' +
       '<p class="hint">סדר הקטגוריות כאן הוא הסדר שבו הן מופיעות בעמוד. קטגוריה אפשר למחוק רק כשאין בה פריטים.</p>';
   }
   function catNameError(name, exceptId) {
@@ -1174,7 +1174,7 @@
 
   document.addEventListener('click', function (e) {
     if (!C) return;
-    var t = e.target.closest('[data-voice],[data-shape],[data-tpl],[data-mnew],[data-medit],[data-mback],[data-mhide],[data-mdel],[data-xdel],[data-tab],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
+    var t = e.target.closest('[data-voice],[data-shape],[data-tpl],[data-mnew],[data-medit],[data-mback],[data-mhide],[data-mdel],[data-xdel],[data-tab],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-cst],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
     if (!t || t.disabled) return;
     var d = t.dataset;
     if (d.voice) return voiceClick(d.voice);
@@ -1188,6 +1188,12 @@
     if (d.ordall) { state.ordAll = d.ordall === '1'; render(); return; }
     if (d.ordreload) { loadOrders().then(function () { render(); toast('ההזמנות עודכנו'); }).catch(fail); return; }
     if (d.ordsave) { saveOrder(); return; }
+    if (d.cst) {   // מצב הזמנה: כפתורים במקום רשימה נפתחת
+      if (state.ordDraft) state.ordDraft.status = d.cst; state.saved = '';
+      document.querySelectorAll('[data-cst]').forEach(function (x) { var on = x.dataset.cst === d.cst; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      var sv = document.querySelector('#abody .saved'); if (sv) sv.textContent = '';
+      return;
+    }
     if (d.exadd) { state.ordDraft.extras.push({ label: '', amount: '' }); render(); var l = document.querySelectorAll('[data-exl]'); if (l.length) l[l.length - 1].focus(); return; }
     if (d.exdel) { state.ordDraft.extras.splice(+d.exdel, 1); render(); return; }
     if (d.tab) { if (state.voice) voiceClick('close'); state.menuDraft = null; state.newExtras = []; state.menuEdit = null; state.menuEditNew = false; state.ord = null; state.ordDraft = null; state.tab = d.tab; state.edit = null; state.err = ''; state.saved = ''; state.arm = null; state.catEdit = null; state.up = ''; render(); }
