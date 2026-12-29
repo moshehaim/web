@@ -155,7 +155,7 @@
       var ch = chosen(sx); if (!ch.length && !sx.included) return;
       if (r.m.kind === 'shabbat' && sx.meal !== lastMeal) { lastMeal = sx.meal; rows += '<div class="cmeal">' + esc(mealName(r.m, sx.meal)) + '</div>'; }
       var st = ch.length > sx.included ? ' over' : ch.length === sx.included ? ' full' : '';
-      rows += '<div class="lrow csec"><span class="cn">' + esc(CATS[sx.category_id].name) + '</span><span class="cc' + st + '">' + ch.length + ' / ' + sx.included + '</span>' +
+      rows += '<div class="lrow csec"><span class="cn">' + esc(CATS[sx.category_id].name) + '</span><span class="cc' + st + '">' + ch.length + ' מתוך ' + sx.included + '</span>' +
         (ch.length ? '<span class="ci">' + ch.map(function (i) { var q = picksOf(sx.id)[i.id]; return esc(i.name) + (sx.split && q ? ' (' + q + ')' : ''); }).join(', ') + '</span>' : '') + '</div>';
     });
     var exs = generalExtras(r.m).filter(function (x) { return sel.extras.indexOf(x.id) >= 0; });
