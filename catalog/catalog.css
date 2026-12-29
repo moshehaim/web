@@ -590,3 +590,10 @@ main > .nav { margin: 0; }
 .lnadd { flex-basis: 100%; align-self: flex-start; background: none; border: 0; padding: 4px 0; min-height: 32px; font: inherit; font-size: 14px; font-weight: 700; color: var(--strong); cursor: pointer; text-align: start; }
 .lnadd:hover { text-decoration: underline; }
 .lnadd:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 6px; }
+/* ניהול הזמנות: התחברות בתוך ההזמנה */
+.colog { margin: 10px 0 4px; padding: 10px 12px; border-radius: 12px; background: #F3F6FA; font-size: 14px; line-height: 1.5; }
+.colog p { margin: 0; }
+.colog small { display: block; color: #5B6472; margin-top: 2px; }
+.colog .lnk { background: none; border: 0; padding: 0; font: inherit; font-weight: 800; color: #12305E; text-decoration: underline; cursor: pointer; }
+.colog.in { background: #EAF6EE; color: #1D5B33; }
+.colog .cok { margin-bottom: 6px; font-weight: 700; color: #1D5B33; }

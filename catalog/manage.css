@@ -315,3 +315,12 @@ p.owarn { display: inline-block; margin: 4px 0; }
 .vtr input[type=text] { width: 84px; height: 38px; border: 1px solid #C9D1DC; border-radius: 10px; padding: 0 8px; font: inherit; font-weight: 700; text-align: right; }
 .vtr small { color: #5B6472; }
 @media (max-width: 640px) { .vtr { grid-template-columns: 32px minmax(0, 1fr) auto; } .vtr > :nth-child(3) { display: none; } .vtr.hd { display: none; } }
+/* הזמנות ירקן / קצב / חנות */
+.ost.st-ready { background: #E3ECFB; color: #1E3A6E; }
+.clines { display: flex; flex-direction: column; border: 1px solid #E3E8EF; border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+.cl { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 8px 12px; border-bottom: 1px solid #EEF1F5; align-items: center; }
+.cl:last-child { border-bottom: 0; }
+.cl.hd { background: #F6F8FB; font-size: 13px; font-weight: 700; color: #4A5563; }
+.cl small { display: block; color: #5B6472; font-size: 13px; }
+.osums dd b { font-size: 17px; }
+@media (max-width: 560px) { .cl { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); } .cl > :nth-child(3) { display: none; } }

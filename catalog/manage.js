@@ -192,7 +192,7 @@
       sb.from('bizcat_categories').select('*').eq('catalog_id', C.id),
       sb.from('bizcat_items').select('*').eq('catalog_id', C.id),
       sb.from('bizcat_images').select('*').eq('catalog_id', C.id),
-      ORD() ? sb.from('bizcat_orders').select('*').eq('catalog_id', C.id).order('event_date', { ascending: true }) : Promise.resolve({ data: [] }),
+      ORD() ? sb.from('bizcat_orders').select('*').eq('catalog_id', C.id).order('event_date', { ascending: true }) : CORD() ? cartOrdersQ() : Promise.resolve({ data: [] }),
       loadMenus()
     ]).then(function (rs) {
       cats = ok(rs[0]).sort(bySort); items = ok(rs[1]); images = ok(rs[2]); orders = rs[3].error ? [] : rs[3].data || [];
@@ -203,6 +203,9 @@
 
   /* ── מסלול ניהול הזמנות (קייטרינג): נקבע מהשרת ── */
   function ORD() { return !!(C && C.event_form && C.orders_managed); }
+  /* ── ניהול הזמנות לקטלוג משקל / מוצרים (ירקן, קצב, חנות): טבלה bizcat_cart_orders. אותו מערך orders ואותה לשונית ── */
+  function CORD() { return !!(C && C.orders_managed && !C.event_form && (KIND() === 'weight' || KIND() === 'products')); }
+  function cartOrdersQ() { return sb.from('bizcat_cart_orders').select('*').eq('catalog_id', C.id).order('created_at', { ascending: false }).limit(300); }
 
   /* ── לשונית תפריטים (קייטרינג, event_form): תפריט = מחיר לסועד + קטגוריות עם מכסה ("כמה כלולים") + תוספות לסועד.
      תפריט שבת: שלוש סעודות; שם ריק = הסעודה לא מופיעה. הטבלאות bizcat_menus / _sections / _extras ── */
@@ -423,8 +426,9 @@
     return { extras: ex, total: total, balance: total == null ? null : total - (num(o.paid) || 0) };
   }
   function newOrders() { return orders.filter(function (o) { return o.status === 'new'; }).length; }
-  function loadOrders() { return sb.from('bizcat_orders').select('*').eq('catalog_id', C.id).order('event_date', { ascending: true }).then(function (r) { orders = ok(r) || []; }); }
+  function loadOrders() { if (CORD()) return cartOrdersQ().then(function (r) { orders = ok(r) || []; }); return sb.from('bizcat_orders').select('*').eq('catalog_id', C.id).order('event_date', { ascending: true }).then(function (r) { orders = ok(r) || []; }); }
   function viewOrders() {
+    if (CORD()) return state.ord ? viewCartOrder() : viewCartOrders();
     if (state.ord) return viewOrder();
     var today = todayYmd(), all = state.ordAll;
     var list = orders.filter(function (o) { return all || (o.event_date >= today && o.status !== 'cancelled'); });
@@ -471,6 +475,7 @@
       '</section></div>';
   }
   function ordInput(e) {
+    if (CORD()) return cartOrdInput(e);
     var d = state.ordDraft, id = e.target.id, ds = e.target.dataset;
     if (!d) return false;
     if (id === 'oPrice') d.price_per_portion = e.target.value; else if (id === 'oPort') d.portions = e.target.value; else if (id === 'oPaid') d.paid = e.target.value;
@@ -484,12 +489,93 @@
     return true;
   }
   function saveOrder() {
+    if (CORD()) return saveCartOrder();
     var d = state.ordDraft, price = num(d.price_per_portion), port = num(d.portions), paid = num(d.paid);
     if (String(d.price_per_portion || '').trim() && price == null) { state.err = 'מחיר למנה: מספר בלבד'; return render(); }
     if (port != null && (port < 1 || port > 5000 || Math.round(port) !== port)) { state.err = 'מספר מנות: מספר שלם בין 1 ל-5000'; return render(); }
     var ex = d.extras.filter(function (x) { return String(x.label || '').trim() || String(x.amount || '').trim(); }).map(function (x) { return { label: String(x.label || '').trim().slice(0, 60), amount: num(x.amount) || 0 }; });
     state.err = ''; state.busy = true; render();
     sb.from('bizcat_orders').update({ status: d.status, price_per_portion: price, portions: port, extras: ex, paid: paid, owner_notes: String(d.owner_notes || '').trim() || null, updated_at: new Date().toISOString() })
+      .eq('id', state.ord).select('*').single().then(function (r) {
+        var row = ok(r); orders = orders.map(function (o) { return o.id === row.id ? row : o; });
+        state.busy = false; state.ordDraft = null; state.saved = 'נשמר ✓'; render();
+      }).catch(function (e) { state.busy = false; fail(e); });
+  }
+
+  var CST = { new: 'חדשה', ready: 'מוכנה', done: 'נשלחה / נאספה', cancelled: 'בוטלה' };
+  var CUNIT = { kg: 'ק"ג', '100g': '×100 גרם', unit: 'יח׳', pack: 'מארז' };
+  function when(ts) { return new Date(ts).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+  function qtyLabel(l) { var q = Number(l.qty); return (q % 1 ? q.toLocaleString('he-IL', { maximumFractionDigits: 3 }) : q) + ' ' + (CUNIT[l.unit] || ''); }
+  function cartTotals(o) {   // לתשלום: המחיר הסופי שבעל העסק כתב, ובלעדיו המשוער
+    var fin = num(o.final_price), base = fin != null ? fin : num(o.est_total);
+    return { pay: base, isFinal: fin != null, balance: base == null ? null : Math.round((base - (num(o.paid) || 0)) * 100) / 100 };
+  }
+  function viewCartOrders() {
+    var all = state.ordAll;
+    var list = orders.filter(function (o) { return all || o.status === 'new' || o.status === 'ready'; });
+    return '<div class="atool"><div class="seg" role="group" aria-label="סינון הזמנות">' +
+      '<button type="button" class="btn-sm' + (all ? '' : ' primary') + '" data-ordall="0">פתוחות</button><button type="button" class="btn-sm' + (all ? ' primary' : '') + '" data-ordall="1">הכל</button></div>' +
+      '<button type="button" class="btn-sm push" data-ordreload="1">רענון</button></div>' +
+      '<p class="info">הזמנות של לקוחות שמחוברים לשכונה עם טלפון מאומת. הזמנה של לקוח לא מחובר מגיעה רק בוואטסאפ.</p>' +
+      '<div class="atable">' + (list.length ? list.map(function (o) {
+        var t = cartTotals(o), n = (o.lines || []).length;
+        return '<button type="button" class="orow' + (o.status === 'new' ? ' isnew' : '') + '" data-ord="' + esc(o.id) + '">' +
+          '<span class="odate"><b>' + when(o.created_at) + '</b><small>' + (o.how === 'delivery' ? 'משלוח' : 'איסוף עצמי') + (o.when_text ? ' · ' + esc(o.when_text) : '') + '</small></span>' +
+          '<span class="owho"><b>' + esc(o.customer_name || 'ללא שם') + '</b><small>' + n + (n === 1 ? ' מוצר' : ' מוצרים') + (o.address ? ' · ' + esc(o.address) : '') + '</small></span>' +
+          '<span class="osum">' + (t.pay != null ? (t.isFinal ? '' : 'כ־') + money(t.pay) : '—') + '</span>' +
+          '<span class="ost st-' + o.status + '">' + CST[o.status] + '</span><span class="ono">#' + o.order_no + '</span></button>';
+      }).join('') : '<p class="aempty">' + (all ? 'עדיין אין הזמנות.' : 'אין הזמנות פתוחות. "הכל" מציג גם הזמנות שנשלחו ובוטלו.') + '</p>') + '</div>';
+  }
+  function viewCartOrder() {
+    var o = orders.filter(function (x) { return x.id === state.ord; })[0];
+    if (!o) { state.ord = null; return viewCartOrders(); }
+    var d = state.ordDraft || (state.ordDraft = { status: o.status, final_price: o.final_price, paid: o.paid, owner_notes: o.owner_notes || '' });
+    var t = cartTotals({ final_price: d.final_price, est_total: o.est_total, paid: d.paid }), ph = o.customer_phone, W8 = KIND() === 'weight';
+    return (state.err ? '<p class="ferr" role="alert">' + esc(state.err) + '</p>' : '') +
+      '<div class="atool"><button type="button" class="btn-sm" data-ordback="1">→ כל ההזמנות</button><span class="ono push">הזמנה #' + o.order_no + '</span></div>' +
+      '<div class="ogrid"><section class="aform"><h2>' + esc(o.customer_name || 'ללא שם') + '</h2>' +
+      '<div class="oacts"><a class="btn-sm" href="tel:' + esc(ph) + '" dir="ltr">' + esc(ph) + '</a><a class="btn-sm wa" href="https://wa.me/' + esc(waPhone(ph)) + '" target="_blank" rel="noopener">וואטסאפ</a></div>' +
+      '<dl class="odl"><dt>אופן קבלה</dt><dd>' + (o.how === 'delivery' ? 'משלוח' : 'איסוף עצמי') + '</dd>' +
+      (o.how === 'delivery' ? '<dt>כתובת</dt><dd>' + esc(o.address || '—') + '</dd>' : '') +
+      (o.when_text ? '<dt>מתי נוח</dt><dd>' + esc(o.when_text) + '</dd>' : '') +
+      '<dt>נשלחה</dt><dd>' + when(o.created_at) + '</dd></dl>' +
+      '<h3>המוצרים</h3><div class="clines" role="table" aria-label="המוצרים בהזמנה"><div class="cl hd" role="row"><span role="columnheader">מוצר</span><span role="columnheader">כמות</span><span role="columnheader">מחיר</span><span role="columnheader">סה"כ' + (W8 ? ' משוער' : '') + '</span></div>' +
+      (o.lines || []).map(function (l) {
+        return '<div class="cl" role="row"><span role="cell"><b>' + esc(l.name) + '</b>' + (l.note ? '<small>' + esc(l.note) + '</small>' : '') + '</span>' +
+          '<span role="cell">' + esc(qtyLabel(l)) + '</span><span role="cell">' + (l.price == null ? 'לפי פנייה' : money(l.price)) + '</span>' +
+          '<span role="cell">' + (l.total == null ? '—' : money(l.total)) + '</span></div>';
+      }).join('') + '</div>' +
+      '<dl class="odl osums"><dt>מוצרים</dt><dd>' + money(o.subtotal) + '</dd>' + (o.how === 'delivery' ? '<dt>משלוח</dt><dd>' + (num(o.delivery_fee) ? money(o.delivery_fee) : 'חינם') + '</dd>' : '') +
+      '<dt>סה"כ' + (W8 ? ' משוער' : '') + '</dt><dd><b>' + money(o.est_total) + '</b></dd></dl>' +
+      (o.customer_notes ? '<h3>הערות הלקוח</h3><p class="onote">' + esc(o.customer_notes) + '</p>' : '') + '</section>' +
+      '<section class="aform"><h2>טיפול ותשלום</h2>' +
+      '<label for="oSt">מצב</label><select id="oSt">' + Object.keys(CST).map(function (k) { return '<option value="' + k + '"' + (d.status === k ? ' selected' : '') + '>' + CST[k] + '</option>'; }).join('') + '</select>' +
+      '<label for="oFinal">מחיר סופי (₪)' + (W8 ? ' <small>אחרי שקילה</small>' : '') + '</label><input id="oFinal" inputmode="decimal" dir="ltr" placeholder="' + esc(String(o.est_total)) + '" value="' + esc(d.final_price == null ? '' : d.final_price) + '">' +
+      '<div class="otot"><div><span>לתשלום</span><b id="oTotal">' + (t.pay == null ? '—' : money(t.pay)) + '</b></div>' +
+      '<label for="oPaid">שולם (₪)</label><input id="oPaid" inputmode="decimal" dir="ltr" value="' + esc(d.paid == null ? '' : d.paid) + '">' +
+      '<div><span>יתרה</span><b id="oBal">' + (t.balance == null ? '—' : money(t.balance)) + '</b></div></div>' +
+      '<label for="oNotes">הערות שלי</label><textarea id="oNotes" rows="3" maxlength="1000">' + esc(d.owner_notes) + '</textarea>' +
+      '<div class="atool"><button type="button" class="btn-sm primary" data-ordsave="1"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'שומרים…' : 'שמירה') + '</button>' + (state.saved ? '<span class="saved" role="status">' + esc(state.saved) + '</span>' : '') + '</div>' +
+      '</section></div>';
+  }
+  function cartOrdInput(e) {
+    var d = state.ordDraft, id = e.target.id;
+    if (!d) return false;
+    if (id === 'oFinal') d.final_price = e.target.value; else if (id === 'oPaid') d.paid = e.target.value;
+    else if (id === 'oNotes') d.owner_notes = e.target.value; else if (id === 'oSt') d.status = e.target.value;
+    else return false;
+    var o = orders.filter(function (x) { return x.id === state.ord; })[0], t = cartTotals({ final_price: d.final_price, est_total: o && o.est_total, paid: d.paid });
+    if ($('oTotal')) $('oTotal').textContent = t.pay == null ? '—' : money(t.pay);
+    if ($('oBal')) $('oBal').textContent = t.balance == null ? '—' : money(t.balance);
+    state.saved = '';
+    return true;
+  }
+  function saveCartOrder() {
+    var d = state.ordDraft, fin = num(d.final_price), paid = num(d.paid);
+    if (String(d.final_price || '').trim() && fin == null) { state.err = 'מחיר סופי: מספר בלבד'; return render(); }
+    if (String(d.paid || '').trim() && paid == null) { state.err = 'שולם: מספר בלבד'; return render(); }
+    state.err = ''; state.busy = true; render();
+    sb.from('bizcat_cart_orders').update({ status: d.status, final_price: fin, paid: paid, owner_notes: String(d.owner_notes || '').trim() || null, updated_at: new Date().toISOString() })
       .eq('id', state.ord).select('*').single().then(function (r) {
         var row = ok(r); orders = orders.map(function (o) { return o.id === row.id ? row : o; });
         state.busy = false; state.ordDraft = null; state.saved = 'נשמר ✓'; render();
@@ -1075,7 +1161,7 @@
     tabCats.hidden = PROPS(); tabItems.firstChild.nodeValue = PROPS() ? 'נכסים ' : 'פריטים ';
     if (PROPS() && state.tab === 'cats') state.tab = 'items';
     var tabTeam = document.querySelector('.atabs [data-tab="team"]'); tabTeam.hidden = !PROPS(); if (!PROPS() && state.tab === 'team') state.tab = 'items';
-    var tabOrd = document.querySelector('.atabs [data-tab="orders"]'); tabOrd.hidden = !ORD(); if (!ORD() && state.tab === 'orders') state.tab = 'items';
+    var tabOrd = document.querySelector('.atabs [data-tab="orders"]'); tabOrd.hidden = !(ORD() || CORD()); if (!(ORD() || CORD()) && state.tab === 'orders') state.tab = 'items';
     var tabMenus = document.querySelector('.atabs [data-tab="menus"]'); tabMenus.hidden = !MENUS_ON(); if (!MENUS_ON() && state.tab === 'menus') state.tab = 'items';
     if (MENUS_ON()) $('tMenus').textContent = '(' + menus.length + ')';
     $('tOrd').textContent = newOrders() ? '(' + newOrders() + ' חדשות)' : '(' + orders.length + ')';

@@ -382,11 +382,9 @@
     if (h !== 'delivery') return '\nאופן קבלה: איסוף עצמי';
     return '\nאופן קבלה: משלוח' + '\nכתובת: ' + state.del.addr.trim() + '\nדמי משלוח: ' + (fee ? fmt(fee) : 'חינם');
   }
-  function setSendHref() {
-    var picked = pickedItems(), totalTxt = LAST_TOTAL, msg;
-    if (QTY()) {
-      var W8 = KIND() === 'weight';
-      msg = 'שלום, הגעתי מהקטלוג שלכם ב"שכונה". אשמח להזמין:\n' +
+  function cartMsg(no) {
+    var picked = pickedItems(), totalTxt = LAST_TOTAL, W8 = KIND() === 'weight';
+    return 'שלום, הגעתי מהקטלוג שלכם ב"שכונה". ' + (no ? 'שלחתי הזמנה מספר ' + no + ':\n' : 'אשמח להזמין:\n') +
         picked.map(function (i, n) {
           var note = NOTES() && (state.note[i.id] || '').trim();
           return (n + 1) + '. ' + i.name + ' – ' + qtyTxt(i, qtyOf(i)) + (i.price == null ? ' (מחיר לפי פנייה)' : ' – ' + (W8 ? 'כ־' : '') + fmt(Math.round(lineTotal(i) * 100) / 100) + (i.sale ? ' (מבצע)' : '')) + (note ? '\n   הערה: ' + note : '');
@@ -394,8 +392,10 @@
         (DMODE() ? delivMsg() : '') +
         '\nסה"כ משוער' + (howNow() === 'delivery' ? ' (כולל משלוח)' : '') + ': ' + totalTxt + (W8 ? '\nהמחיר הסופי לפי שקילה.' : '') +
         (DMODE() ? (state.del.when.trim() ? '\nמתי נוח: ' + state.del.when.trim() : '') : '\nאיסוף או משלוח: \nשעה מבוקשת: ');
-      $('send').href = waUrl(msg); return;
-    }
+  }
+  function setSendHref() {
+    var picked = pickedItems(), totalTxt = LAST_TOTAL, msg;
+    if (QTY()) { $('send').href = waUrl(cartMsg(null)); return; }
     var U = C.price_unit ? ' ' + C.price_unit : '';
     msg = 'שלום, הגעתי מהקטלוג שלכם ב"שכונה". אשמח לבדוק את הפריטים הבאים:\n' +
       picked.map(function (i, n) { return (n + 1) + '. ' + i.name + ' – ' + (i.price == null ? 'מחיר לפי פנייה' : fmt(i.eff) + U + (i.sale ? ' (מבצע)' : '')); }).join('\n') +
@@ -627,6 +627,91 @@
       }, function () { btn.disabled = false; btn.textContent = 'שליחת ההזמנה'; go(null); });
     });
   }
+  /* ── ניהול הזמנות לירקן / קצב / חנות (orders_managed): לקוח מחובר עם טלפון מאומת — ההזמנה נשמרת אצל העסק
+     (bizcat_place_cart_order, המחירים מחושבים בשרת) ונשלחת גם בוואטסאפ עם מספר הזמנה. בלי התחברות: וואטסאפ בלבד, כמו היום ── */
+  function CORD() { return QTY() && !!C.orders_managed; }
+  var co = { verified: null, name: '', addrTried: false, busy: false, done: 0 }, CO_LOGIN = 'bizcat_cologin', coAuthP = null;
+  var CO_PHONE_WHY = 'כדי שההזמנה תישמר אצל העסק, מאמתים טלפון פעם אחת.';
+  function jwtSub(tok) { try { return JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || null; } catch (e) { return null; } }
+  function coAuth() {
+    if (window.ShchunaAuth) return Promise.resolve(window.ShchunaAuth);
+    if (!coAuthP) coAuthP = new Promise(function (res, rej) {
+      var sc = document.createElement('script'); sc.src = '/js/auth.js?v=12';
+      sc.onload = function () { if (window.ShchunaAuth) res(window.ShchunaAuth); else { coAuthP = null; rej(new Error('auth')); } };
+      sc.onerror = function () { coAuthP = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+    return coAuthP;
+  }
+  function paintCo() {
+    var box = $('coLogin'); if (!box) return;
+    var tok = sessionToken(), st = !tok ? 'out' : co.verified === false ? 'phone' : 'in';
+    box.className = 'colog ' + st;
+    box.innerHTML = (co.done ? '<p class="cok" role="status">ההזמנה נשמרה אצל העסק. מספר הזמנה: <b>' + co.done + '</b></p>' : '') +
+      (st === 'out' ? '<p>רוצים שההזמנה תישמר אצל העסק, עם מספר הזמנה? <button type="button" class="lnk" id="coLogGo">התחברות לשכונה</button></p><small>אפשר גם בלי. ההזמנה תישלח בוואטסאפ בלבד.</small>'
+        : st === 'phone' ? '<p>מחוברים לשכונה ✓ נשאר לאמת טלפון פעם אחת, כדי שההזמנה תישמר אצל העסק. <button type="button" class="lnk" id="coPhoneGo">אימות טלפון</button></p>'
+        : '<p class="cin">מחוברים לשכונה ✓ ההזמנה תישמר אצל העסק ותישלח גם בוואטסאפ.</p>');
+  }
+  function coCheck() {
+    var tok = sessionToken(), u = tok && jwtSub(tok);
+    if (!u) { paintCo(); return; }
+    var h = { apikey: SB_KEY, Authorization: 'Bearer ' + tok };
+    fetch(SB_URL + '/rest/v1/userdata?select=is_verified,owner_phone,owner_name&user_id=eq.' + encodeURIComponent(u), { headers: h })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) { if (!rows) return; var d = rows[0]; co.verified = !!(d && d.is_verified && d.owner_phone); co.name = (d && d.owner_name) || ''; paintCo(); }, function () {});
+    if (co.addrTried || state.del.addr.trim() || !DMODE() || DMODE() === 'pickup') return;
+    co.addrTried = true;   // הכתובת מההזמנה הקודמת אצל העסק הזה
+    fetch(SB_URL + '/rest/v1/bizcat_cart_orders?select=address&catalog_id=eq.' + C.id + '&user_id=eq.' + encodeURIComponent(u) + '&address=not.is.null&order=created_at.desc&limit=1', { headers: h })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) {
+        var a = rows && rows[0] && rows[0].address; if (!a || state.del.addr.trim()) return;
+        state.del.addr = a; savePicks(); if ($('dAddr')) $('dAddr').value = a; renderBar();
+      }, function () {});
+  }
+  function coVerify() {
+    coAuth().then(function (A) { return A.verifyPhone(CO_PHONE_WHY); }).then(function (ok) { if (ok) co.verified = true; else coCheck(); paintCo(); }, function () {});
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('#coLogGo,#coPhoneGo'); if (!t) return;
+    if (t.id === 'coPhoneGo') return coVerify();
+    try { sessionStorage.setItem(CO_LOGIN, '1'); } catch (er) {}
+    t.disabled = true;
+    coAuth().then(function (A) { t.disabled = false; A.login('ההזמנה שלכם נשמרת. אחרי ההתחברות חוזרים אליה.'); }, function () { t.disabled = false; });
+  });
+  document.addEventListener('shchuna:auth', function (e) {
+    if (!C || !CORD()) return;
+    var u = e.detail && e.detail.user, mine = false;
+    try { mine = sessionStorage.getItem(CO_LOGIN) === '1'; if (u) sessionStorage.removeItem(CO_LOGIN); } catch (er) {}
+    co.verified = null; co.addrTried = false; paintCo();
+    if (u) { coCheck(); if (mine) coVerify(); }
+  });
+  try { if (new URLSearchParams(location.search).has('code') && sessionStorage.getItem(CO_LOGIN) === '1') coAuth().catch(function () {}); } catch (er) {}
+  document.addEventListener('click', function (e) {   // שליחה: נשמרת אצל העסק, ואז וואטסאפ עם מספר ההזמנה
+    if (!C || !CORD() || e.defaultPrevented || !e.target.closest || !e.target.closest('#send')) return;
+    var tok = sessionToken(); if (!tok || co.verified === false || !pickedItems().length) return;   // וואטסאפ בלבד
+    e.preventDefault();
+    if (co.busy) return;
+    var w = null; try { w = window.open('about:blank', '_blank'); if (w) w.opener = null; } catch (er) {}
+    var go = function (no) {
+      var url = waUrl(cartMsg(no));
+      if (w) w.location.href = url; else location.href = url;
+      if (no) { co.done = no; state.picked = []; state.qty = {}; state.note = {}; savePicks(); renderGrid(); renderBar(); paintCo(); announce('ההזמנה נשמרה אצל העסק. מספר הזמנה ' + no); }
+    };
+    var btn = $('send'), txt = btn.textContent; co.busy = true; btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'שולחים…';
+    var body = { p_slug: C.slug, p_order: { how: howNow(), addr: state.del.addr, when: state.del.when, name: co.name,
+      lines: pickedItems().map(function (i) { return { id: i.id, qty: qtyOf(i), note: NOTES() ? (state.note[i.id] || '') : '' }; }) } };
+    fetch(SB_URL + '/rest/v1/rpc/bizcat_place_cart_order', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        co.busy = false; btn.removeAttribute('aria-disabled'); btn.textContent = txt;
+        if (x.ok && x.j && x.j.order_no) return go(x.j.order_no);
+        var m = (x.j && x.j.message) || '', BAD = { below_min: 'ההזמנה מתחת למינימום למשלוח.', bad_address: 'צריך לכתוב כתובת למשלוח.' };
+        if (BAD[m] && $('dErr')) { if (w) w.close(); $('dErr').textContent = BAD[m]; $('dErr').hidden = false; announce(BAD[m]); return; }
+        if (m === 'phone_required') { co.verified = false; paintCo(); }
+        go(null);   // תקלה או בלי טלפון מאומת — וואטסאפ בלבד
+      }, function () { co.busy = false; btn.removeAttribute('aria-disabled'); btn.textContent = txt; go(null); });
+  });
+
   /* הרשימה: פס תחתון בטלפון, כרטיס צף בפינה במסך רחב. נפתחת בלחיצה ולא משנה את פריסת העמוד */
   function setupBar() {
     var bar = $('bar');
@@ -638,9 +723,11 @@
       '<button type="button" class="btoggle" id="barToggle" aria-expanded="false" aria-controls="chips"><strong id="barTitle"></strong>' +
       (cart ? '<span class="bshow" id="barShow">הצג הזמנה</span>' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>') + '</button>' +
       '<div class="chips" id="chips"></div>' + (DMODE() ? delivHTML() : '') +
+      (QTY() && C.orders_managed ? '<div class="colog" id="coLogin" aria-live="polite"></div>' : '') +
       '<div class="sum"><span>סה״כ משוער: <b id="total"></b></span><a class="btn btn-wa" id="send" href="#" target="_blank" rel="noopener">שליחת הרשימה לוואטסאפ</a></div>';
     $('main').appendChild(bar);
     if (QTY()) $('send').textContent = 'שליחת ההזמנה לוואטסאפ';
+    if (CORD()) { paintCo(); coCheck(); }
     $('barToggle').addEventListener('click', function () {
       var on = !bar.classList.contains('open'); setBarOpen(on);
       if (on) { var f = $('chips').querySelector('button'); if (f) f.focus(); }

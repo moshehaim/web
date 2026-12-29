@@ -27,6 +27,7 @@
         });
         delete c.bizcat_categories; delete c.bizcat_items;
         T.bizcat_catalogs.push(c);
+        if (c.kind === 'weight') { c.orders_managed = true; demoCartOrders(c); return; }   // הדגמה: ניהול הזמנות לירקן ולקצב
         if (!c.event_form) return;
         // תפריטים (קייטרינג). לפני שהטבלאות קיימות במסד — הלשונית פשוט לא מופיעה
         var ms = '*,bizcat_menu_sections(*),bizcat_menu_extras(*)';
@@ -99,6 +100,27 @@
         guests: 8, delivery: 'איסוף עצמי', address: null, customer_notes: null, items: pick(['חלה מתוקה גדולה', 'חריימה', 'חמין', 'סלט ביצים']),
         status: 'new', owner_notes: 'מקדמה התקבלה בטלפון.', price_per_portion: 95, portions: 8, extras: [{ label: 'משלוח', amount: 0 }], paid: 300, created_at: now, updated_at: now });
   }
+  /* ירקן / קצב: שלוש הזמנות לדוגמה, באותו מבנה שהשרת שומר (bizcat_place_cart_order) */
+  function demoCartOrders(c) {
+    var D = c.delivery || {}, fee = Number(D.fee) || 0, free = Number(D.free_from) || 0;
+    function lines(picks) {
+      return picks.map(function (p) {
+        var i = T.bizcat_items.filter(function (x) { return x.price != null && !x.is_hidden; })[p[0]]; if (!i) return null;
+        return { id: i.id, name: i.name, unit: i.unit || 'unit', qty: p[1], price: i.price, total: Math.round(i.price * p[1] * 100) / 100, note: p[2] || null };
+      }).filter(Boolean);
+    }
+    function order(no, name, phone, how, addr, whenTxt, picks, status, extra, minsAgo) {
+      var ls = lines(picks), sub = Math.round(ls.reduce(function (a, l) { return a + l.total; }, 0) * 100) / 100;
+      var f = how === 'delivery' ? (free && sub >= free ? 0 : fee) : 0, t = new Date(Date.now() - minsAgo * 6e4).toISOString();
+      return Object.assign({ id: uid(), order_no: no, catalog_id: c.id, user_id: 'demo-' + no, customer_name: name, customer_phone: phone, how: how, address: addr, when_text: whenTxt,
+        customer_notes: null, lines: ls, subtotal: sub, delivery_fee: f, est_total: Math.round((sub + f) * 100) / 100, final_price: null, paid: null, status: status, owner_notes: null, created_at: t, updated_at: t }, extra || {});
+    }
+    T.bizcat_cart_orders = [
+      order(2003, 'משפחת לוי', '050-0000000', 'delivery', 'רחוב לדוגמה 12, הר חומה', 'היום אחרי 17:00', [[0, 2], [1, 1.5], [3, 3], [5, 1]], 'new', { customer_notes: 'בבקשה עגבניות לא רכות מדי.' }, 25),
+      order(2002, 'דוד כהן', '052-0000000', 'pickup', null, 'מחר בבוקר', [[2, 1], [4, 2], [6, 1]], 'ready', { final_price: 41.3 }, 180),
+      order(2001, 'רחל אברהם', '054-0000000', 'delivery', 'שדרות לדוגמה 5, גילה', null, [[0, 3], [7, 2], [8, 1], [9, 2]], 'done', { final_price: 98.6, paid: 98.6 }, 1500)
+    ];
+  }
   function from(t) {
     var q = { f: [], op: 'select', p: null, one: false, ord: null };
     var api = {
@@ -109,6 +131,7 @@
       insert: function (o) { q.op = 'insert'; q.p = o; return api; },
       update: function (o) { q.op = 'update'; q.p = o; return api; },
       delete: function () { q.op = 'delete'; return api; },
+      limit: function () { return api; },
       single: function () { q.one = true; return api; }, maybeSingle: function () { q.one = true; return api; },
       then: function (res, rej) { return Promise.resolve().then(run).then(res, rej); }
     };
