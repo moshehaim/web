@@ -337,7 +337,3 @@ p.owarn { display: inline-block; margin: 4px 0; }
 @media (min-width: 900px) { .cstb { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .dealf { border: 1px dashed #E2C97A; border-radius: 12px; padding: 4px 12px 10px; margin: 10px 0 4px; background: #FFFCF2; }
 .dealf legend { font-weight: 800; font-size: 14px; padding: 0 6px; color: #7A4A00; }
-/* העברת פריט למקום */
-.mvbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; padding: 10px 14px; border-radius: 12px; background: #EEF4FF; border: 1px solid #BFD3F5; color: #12305E; font-size: 14.5px; }
-.arow.moving { background: #EEF4FF; box-shadow: inset 4px 0 0 #1F5FD1; }
-.mini.mvto { border-color: #1F5FD1; color: #1F5FD1; }

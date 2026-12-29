@@ -783,12 +783,10 @@
       (VOICE_ON() ? '<button class="btn-sm" type="button" data-voice="open" aria-expanded="' + !!state.voice + '">עדכון מחירים בקול</button>' : '') +
       '<button class="btn-sm primary push" type="button" data-new="1">+ פריט חדש</button></div>' + (state.voice ? viewVoice() : '') +
       (state.err ? '<p class="ferr" role="alert">' + esc(state.err) + '</p>' : '') +
-      (state.moving && itemOf(state.moving) ? '<div class="mvbar" role="status"><b>מעבירים את "' + esc(itemOf(state.moving).name) + '"</b>. לוחצים "לכאן" ליד המוצר שהוא יבוא לפניו.' +
-        '<span><button type="button" class="btn-sm" data-moveto="__end">לסוף הקטגוריה</button> <button type="button" class="btn-sm" data-movecancel="1">ביטול</button></span></div>' : '') +
       '<div class="atable"><div class="arow ahd"><span>תמונה</span><span>שם</span><span class="ct">קטגוריה</span><span>מחיר</span><span>מוצג</span><span></span></div>' +
       (rows.map(function (i) {
-        var im = imagesOf(i.id)[0], c = catOf(i.category_id), sib = siblings(i), at = sib.indexOf(i), mv = state.moving && itemOf(state.moving);
-        return '<div class="arow' + (mv && mv.id === i.id ? ' moving' : '') + '">' +
+        var im = imagesOf(i.id)[0], c = catOf(i.category_id), sib = siblings(i), at = sib.indexOf(i);
+        return '<div class="arow">' +
           '<span class="th" style="background:' + tintOf(i.category_id) + '">' + (im ? '<img src="' + esc(im.thumb_url) + '" alt="" loading="lazy">' : '') + '</span>' +
           '<span class="nm">' + esc(i.name) + (i.is_featured && PLUS() ? ' <span class="star">★ מבוקש</span>' : '') + (im ? '' : ' <span class="fhid">· בלי תמונה</span>') + '</span>' +
           '<span class="ct">' + esc(c ? c.name : '') + '</span>' +
@@ -797,32 +795,15 @@
             '<span class="pr pin"><input id="ip_' + i.id + '" data-iprice="' + i.id + '" type="text" inputmode="decimal" dir="ltr" value="' + (i.price == null ? '' : esc(i.price)) + '" placeholder="לפי פנייה" aria-label="מחיר: ' + esc(i.name) + (WEIGHT() ? ' ' + (W_PER[i.unit] || 'ליחידה') : '') + '"><span aria-hidden="true">₪</span>' +
             (WEIGHT() ? '<small>' + (W_PER[i.unit] || 'ליחידה') + '</small>' : '') + (SALES_ON && i.deal_qty != null && i.deal_price != null ? '<span class="saleb">מבצע ' + esc(dealLbl(i)) + '</span>' : SALES_ON && i.sale_price != null ? '<span class="saleb">מבצע ' + fmt(i.sale_price) + '</span>' : '') + '</span>') +
           '<button type="button" class="sw" role="switch" aria-checked="' + !i.is_hidden + '" aria-label="' + (i.is_hidden ? 'מוסתר' : 'מוצג') + ': ' + esc(i.name) + '" data-flip="' + i.id + '"><i></i></button>' +
-          '<span class="racts">' + (mv ? (mv.id === i.id ? '<button type="button" class="mini" data-movecancel="1">ביטול</button>'
-              : mv.category_id === i.category_id ? '<button type="button" class="mini mvto" data-moveto="' + i.id + '" aria-label="להעביר את ' + esc(mv.name) + ' לפני ' + esc(i.name) + '">לכאן ↑</button>' : '')
-            : q ? '' :
-            '<button type="button" class="mini" data-movestart="' + i.id + '" aria-label="העברה למקום אחר: ' + esc(i.name) + '">העברה</button>' +
+          '<span class="racts">' + (q ? '' :
             '<button type="button" class="mini" data-itemup="' + i.id + '" aria-label="הזזה למעלה: ' + esc(i.name) + '"' + (at === 0 ? ' disabled' : '') + '>▲</button>' +
             '<button type="button" class="mini" data-itemdown="' + i.id + '" aria-label="הזזה למטה: ' + esc(i.name) + '"' + (at === sib.length - 1 ? ' disabled' : '') + '>▼</button>') +
           '<button type="button" class="lnk" data-edit="' + i.id + '">עריכה</button></span></div>';
       }).join('') || '<p class="aempty">' + (items.length ? 'אין פריטים שמתאימים לחיפוש.' : 'עדיין אין פריטים. לחצו "+ פריט חדש" כדי להתחיל.') + '</p>') + '</div>' +
-      (rows.length > 1 && !q ? '<p class="hint">"העברה" מעבירה פריט לכל מקום בקטגוריה שלו, והחיצים מזיזים צעד אחד. את סדר הקטגוריות משנים בלשונית "קטגוריות".</p>' : '');
+      (rows.length > 1 && !q ? '<p class="hint">החיצים מזיזים פריט בתוך הקטגוריה שלו. את סדר הקטגוריות משנים בלשונית "קטגוריות".</p>' : '');
   }
   /* הפריטים של אותה קטגוריה, לפי הסדר שבו הם מוצגים */
   function siblings(it) { return items.filter(function (x) { return x.category_id === it.category_id; }).sort(bySort); }
-  /* העברה למקום: בוחרים פריט, ואז "לכאן" ליד הפריט שהוא יבוא לפניו (או לסוף). מוצג רק הקטגוריה שלו בזמן ההעברה */
-  function startMove(id) { var it = itemOf(id); if (!it) return; state.moveBack = state.cat; state.cat = it.category_id; state.moving = id; state.q = ''; render(); }
-  function endMove() { state.moving = null; state.cat = state.moveBack || ''; state.moveBack = null; }
-  function moveTo(target) {
-    var it = itemOf(state.moving); if (!it) { endMove(); return render(); }
-    var sib = siblings(it).filter(function (x) { return x !== it; }), j = target === '__end' ? sib.length : sib.indexOf(itemOf(target));
-    if (j < 0) j = sib.length;
-    sib.splice(j, 0, it);
-    var base = sib.reduce(function (m, x) { return Math.min(m, x.sort_order || 0); }, Infinity), ups = [], t = now();
-    if (!isFinite(base)) base = 0;
-    sib.forEach(function (x, n) { var so = base + n * 10; if (x.sort_order !== so) { x.sort_order = so; ups.push(sb.from('bizcat_items').update({ sort_order: so, updated_at: t }).eq('id', x.id)); } });
-    endMove(); state.err = ''; render(); toast('הסדר נשמר');
-    Promise.all(ups).then(function (rs) { rs.forEach(ok); }).catch(fail);
-  }
   function moveItem(id, dir) {
     var it = itemOf(id); if (!it) return;
     var sib = siblings(it), i = sib.indexOf(it), j = i + dir;
@@ -1213,7 +1194,7 @@
 
   document.addEventListener('click', function (e) {
     if (!C) return;
-    var t = e.target.closest('[data-voice],[data-shape],[data-tpl],[data-mnew],[data-medit],[data-mback],[data-mhide],[data-mdel],[data-xdel],[data-tab],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-cst],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-movestart],[data-moveto],[data-movecancel],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
+    var t = e.target.closest('[data-voice],[data-shape],[data-tpl],[data-mnew],[data-medit],[data-mback],[data-mhide],[data-mdel],[data-xdel],[data-tab],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-cst],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
     if (!t || t.disabled) return;
     var d = t.dataset;
     if (d.voice) return voiceClick(d.voice);
@@ -1240,9 +1221,6 @@
     else if (d.new) { state.edit = 'new'; state.err = ''; state.up = ''; render(); $('fName').focus(); window.scrollTo(0, 0); }
     else if (d.edit) { state.edit = d.edit; state.err = ''; state.arm = null; state.up = ''; render(); window.scrollTo(0, 0); }
     else if (d.flip) flipItem(d.flip);
-    else if (d.movestart) startMove(d.movestart);
-    else if (d.moveto) moveTo(d.moveto);
-    else if (d.movecancel) { endMove(); render(); }
     else if (d.itemup) moveItem(d.itemup, -1);
     else if (d.itemdown) moveItem(d.itemdown, 1);
     else if (d.cancel) { state.edit = null; state.err = ''; state.arm = null; render(); }
