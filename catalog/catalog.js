@@ -303,7 +303,7 @@
     var pic = im ? '<img src="' + esc(im.thumb_url || im.image_url) + '" alt="" loading="lazy" decoding="async">' + (it.images.length > 1 ? '<span class="more">' + it.images.length + ' תמונות</span>' : '') : icon(it.cat.name);
     return '<article class="card">' +
       '<div class="open">' +
-      '<div class="pic" style="background:' + it.cat.tint + '">' + pic + (it.sale ? '<span class="saletag">מבצע</span>' : '') + '</div>' +
+      '<div class="pic" style="background:' + it.cat.tint + '">' + pic + (it.sale ? '<span class="saletag">מבצע</span>' : '') + (MH(it) ? '<span class="mhtag">מהדרין</span>' : '') + '</div>' +
       '<div class="cbody"><h3><button type="button" class="olink" data-open="' + it.id + '">' + esc(it.name) + '</button></h3><p>' + esc(it.desc.split('\n')[0]) + '</p></div>' + priceHTML(it, unitPer(it)) +
       '</div>' +
       '<div class="cfoot">' + (QTY() ? stepperHTML(it) : '<button type="button" class="add" data-add="' + it.id + '" aria-pressed="' + on + '">' + (on ? SVG_CHECK + 'נבחר' : SVG_PLUS + 'הוספה לרשימה') + '</button>') + '</div>' +
@@ -318,6 +318,9 @@
       '<output>' + esc(on ? qtyTxt(it, q) : zeroTxt(it)) + '</output>' +
       '<button type="button" data-qplus="' + it.id + '" aria-label="יותר: ' + esc(it.name) + '"><span aria-hidden="true">+</span></button></div>';
   }
+  /* מהדרין: מוצר שבשמו "מהדרין". כפתור "מהדרין בלבד" מסתיר את הרגילים רק בקטגוריות שיש בהן מהדרין (עלים), ושאר הקטגוריות לא נוגעות */
+  function MH(it) { return /מהדרין/.test(it.name); }
+  function mhCats() { var o = {}; items.forEach(function (i) { if (MH(i)) o[i.category_id] = true; }); return o; }
   var lastCount = 0;
   function renderGrid() {
     var q = state.q.trim().toLowerCase(), W = C.items_word || 'פריטים';
@@ -325,6 +328,11 @@
       return (state.cat === ALL || (state.cat === SALE ? it.sale : it.category_id === state.cat)) &&
         (!q || it.name.toLowerCase().indexOf(q) >= 0 || it.desc.toLowerCase().indexOf(q) >= 0 || it.cat.name.toLowerCase().indexOf(q) >= 0);
     });
+    var mc = mhCats(), mhRel = list.some(function (it) { return mc[it.category_id] && !MH(it); }) || (state.mh && list.some(MH));
+    if (state.mh && mhRel) list = list.filter(function (it) { return !mc[it.category_id] || MH(it); });
+    var mb = $('mhBtn');
+    if (!mb && mhRel) { mb = document.createElement('button'); mb.type = 'button'; mb.id = 'mhBtn'; mb.className = 'mhbtn'; mb.setAttribute('data-mh', '1'); mb.innerHTML = '<span class="mhdot" aria-hidden="true"></span>מהדרין בלבד'; $('count').parentNode.appendChild(mb); }
+    if (mb) { mb.hidden = !mhRel; mb.setAttribute('aria-pressed', String(!!state.mh)); }
     var feat = items.filter(function (i) { return i.is_featured; });
     $('featuredSec').hidden = !!q || state.cat !== ALL || !feat.length;
     $('featured').innerHTML = feat.map(cardHTML).join('');
@@ -850,7 +858,7 @@
   /* ── אירועים ── */
   function bind() {
     document.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-go],[data-cat],[data-add],[data-open],[data-remove],[data-img],[data-qplus],[data-qminus],[data-nadd]');
+      var t = e.target.closest('[data-go],[data-cat],[data-add],[data-open],[data-remove],[data-img],[data-qplus],[data-qminus],[data-nadd],[data-mh]');
       if (!t) return;
       var d = t.dataset;
       if (d.go) {
@@ -860,6 +868,7 @@
         else goTo($(d.go));
       }
       else if (d.cat) { keepFocus(function () { state.cat = d.cat; renderCats(); renderGrid(); }); announce($('heading').textContent + ': ' + countTxt(lastCount)); }
+      else if (d.mh) { keepFocus(function () { state.mh = !state.mh; renderGrid(); }); announce((state.mh ? 'מוצגים רק מוצרי מהדרין בעלים: ' : 'מוצגים כל המוצרים: ') + countTxt(lastCount)); }
       else if (d.nadd) { noteOpen[d.nadd] = true; renderBar(); var ni = document.querySelector('[data-note="' + d.nadd + '"]'); if (ni) ni.focus(); }
       else if (d.qplus) setQty(d.qplus, 1);
       else if (d.qminus) setQty(d.qminus, -1);
