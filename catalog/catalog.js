@@ -34,7 +34,7 @@
   var TINTS = ['#FFE08A', '#A8E0F5', '#D9C8FF', '#FFC2AE', '#F6D9C4', '#FFD1A8', '#B5EBD9', '#D4DCF2', '#C9D6FF', '#F1E3C8', '#E9E1D2', '#CFEBC9', '#E3E6EC'];
   var ALL = '__all', SALE = '__sale';
   /* מבצעים כבויים כרגע (הוחלט 15.11). כדי להחזיר: true כאן וב-manage.js. העמודה sale_price נשארת במסד. */
-  var SALES_ON = false;
+  var SALES_ON = true;
   var ICON_SALE = '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>';
   function ico(inner) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + inner + '</svg>'; }
   function icon(name) { return ico(ICONS[name] || ICON_DEFAULT); }
@@ -286,7 +286,7 @@
     var html = '<button type="button" class="tile" data-cat="' + ALL + '" aria-pressed="' + (state.cat === ALL) + '"><span class="disc" style="background:var(--soft)">' + icon('הכל') + '</span>הכל</button>';
     if (items.some(function (i) { return i.sale; })) html += '<button type="button" class="tile sale" data-cat="' + SALE + '" aria-pressed="' + (state.cat === SALE) + '"><span class="disc">' + ico(ICON_SALE) + '</span>מבצעים</button>';
     else if (state.cat === SALE) state.cat = ALL;
-    html += cats.map(function (c) {
+    html += cats.filter(function (c) { return items.some(function (i) { return i.category_id === c.id; }); }).map(function (c) {
       /* תמונת הקטגוריה: התמונה הראשית של הפריט הראשון בקטגוריה שיש לו תמונה. אין כזה: אייקון */
       var first = items.filter(function (i) { return i.category_id === c.id && i.images.length; })[0], im = first && first.images[0];
       return '<button type="button" class="tile" data-cat="' + c.id + '" aria-pressed="' + (c.id === state.cat) + '"><span class="disc' + (im ? ' photo' : '') + '" style="background:' + c.tint + '">' +
@@ -337,7 +337,22 @@
     $('featuredSec').hidden = !!q || state.cat !== ALL || !feat.length;
     $('featured').innerHTML = feat.map(cardHTML).join('');
     $('heading').textContent = q ? 'תוצאות עבור "' + state.q.trim() + '"' : state.cat === ALL ? 'כל ה' + W : state.cat === SALE ? 'מבצעים' : catById[state.cat].name;
-    $('count').textContent = list.length === 1 ? 'פריט אחד' : list.length + ' פריטים'; lastCount = list.length;
+    lastCount = list.length;
+    /* "הכל" אצל ירקן / קצב / חנות: מחולק לקטגוריות (מבצעים ראשונים), בלי מספר פריטים. קטגוריה ריקה לא מופיעה */
+    var grouped = QTY() && !q && state.cat === ALL && list.length;
+    $('count').textContent = grouped ? '' : list.length === 1 ? 'פריט אחד' : list.length + ' פריטים';
+    $('grid').className = grouped ? 'groups' : 'grid';
+    if (grouped) {
+      var secs = [], sales = list.filter(function (it) { return it.sale; });
+      if (sales.length) secs.push({ id: SALE, name: 'מבצעים', its: sales });
+      cats.forEach(function (c) { var its = list.filter(function (it) { return it.category_id === c.id; }); if (its.length) secs.push({ id: c.id, name: c.name, its: its }); });
+      $('grid').innerHTML = secs.map(function (g, k) {
+        return '<section class="gsec' + (g.id === SALE ? ' gsale' : '') + '" aria-labelledby="gh' + k + '"><div class="gsec-h"><h3 id="gh' + k + '">' + esc(g.name) + '</h3>' +
+          (secs.length > 1 ? '<button type="button" class="gmore" data-cat="' + g.id + '">לכל ה' + esc(g.id === SALE ? 'מבצעים' : g.name) + ' <span aria-hidden="true">←</span></button>' : '') + '</div>' +
+          '<div class="grid">' + g.its.map(cardHTML).join('') + '</div></section>';
+      }).join('');
+      return;
+    }
     $('grid').innerHTML = list.length ? list.map(cardHTML).join('')
       : '<p class="empty">' + (items.length ? 'לא נמצאו פריטים. נסו מילה אחרת, או כתבו לנו בוואטסאפ ונבדוק.' : 'הקטלוג עדיין ריק. בקרוב יופיעו כאן פריטים.') + '</p>';
   }

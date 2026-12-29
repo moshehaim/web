@@ -47,7 +47,7 @@
   function PLUS() { return !C || C.plan !== 'basic'; }
   /* עמודת מחיר המבצע קיימת במסד? (לפני העדכון במסד השדה פשוט לא מוצג) */
   /* מבצעים כבויים כרגע (הוחלט 15.11). כדי להחזיר: true כאן וב-catalog.js. */
-  var SALES_ON = false;
+  var SALES_ON = true;
   function hasSale() { return SALES_ON && (!items.length || 'sale_price' in items[0]); }
   function lim() { return LIMITS[PLUS() ? 'plus' : 'basic']; }
   var UPSELL = 'במסלול המורחב: פריטים בלי הגבלה, עד 6 תמונות לפריט, בחירה מ־8 סגנונות, לוגו, תמונת פתיחה, "הכי מבוקשים" ושאלות נפוצות. לשדרוג כתבו לנו: info@shchuna.co.il';
@@ -976,7 +976,7 @@
           (cnt === 0 ? '<button type="button" class="mini danger" data-catdel="' + c.id + '">' + (state.arm === 'cat:' + c.id ? 'למחוק?' : 'מחיקה') + '</button>' : '') +
           '</span></div>';
       }).join('') || '<p class="aempty">עדיין אין קטגוריות.</p>') + '</div>' +
-      '<form class="cadd" id="catForm"><label for="newCat">קטגוריה חדשה</label><input id="newCat" maxlength="40" placeholder="למשל: עמדות צילום" autocomplete="off"><button class="btn-sm primary" type="submit">הוספה</button></form>' +
+      '<form class="cadd" id="catForm"><label for="newCat">קטגוריה חדשה</label><input id="newCat" maxlength="40" placeholder="למשל: ' + (KIND() === 'weight' ? (/בשר|קצב|עוף/.test(C.title || '') || C.item_notes ? 'על האש' : 'פירות יבשים') : KIND() === 'products' ? 'מוצרים חדשים' : KIND() === 'catering' ? 'סלטים' : 'עמדות צילום') + '" autocomplete="off"><button class="btn-sm primary" type="submit">הוספה</button></form>' +
       '<p class="hint">סדר הקטגוריות כאן הוא הסדר שבו הן מופיעות בעמוד. קטגוריה אפשר למחוק רק כשאין בה פריטים.</p>';
   }
   function catNameError(name, exceptId) {

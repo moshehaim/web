@@ -605,3 +605,11 @@ main > .nav { margin: 0; }
 .mhbtn[aria-pressed="true"] .mhdot { background: #fff; border-color: #fff; box-shadow: inset 0 0 0 3px #1D6B3E; }
 .mhbtn:focus-visible { outline: 3px solid #1F5FD1; outline-offset: 2px; }
 @media (max-width: 640px) { .sec-h:has(.mhbtn:not([hidden])) { flex-wrap: wrap; row-gap: 8px; } .sec-h:has(.mhbtn:not([hidden])) .rule { display: none; } }
+/* "הכל" מחולק לקטגוריות */
+.groups { display: flex; flex-direction: column; gap: 34px; }
+.gsec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid var(--line, #EADFD3); }
+.gsec-h h3 { margin: 0; font-size: 21px; font-weight: 900; color: var(--navy); }
+.gsale .gsec-h h3 { color: #C8102E; }
+.gmore { background: none; border: 0; padding: 6px 2px; font: inherit; font-size: 14.5px; font-weight: 800; color: var(--accent, #B4461C); cursor: pointer; white-space: nowrap; }
+.gmore:hover { text-decoration: underline; }
+.gmore:focus-visible { outline: 3px solid #1F5FD1; outline-offset: 2px; border-radius: 6px; }
