@@ -33,7 +33,7 @@
   var DARK_HERO = { gold: 1, slate: 1 };
   var TINTS = ['#FFE08A', '#A8E0F5', '#D9C8FF', '#FFC2AE', '#F6D9C4', '#FFD1A8', '#B5EBD9', '#D4DCF2', '#C9D6FF', '#F1E3C8', '#E9E1D2', '#CFEBC9', '#E3E6EC'];
   var ALL = '__all', SALE = '__sale';
-  /* מבצעים כבויים כרגע (הוחלט 15.11). כדי להחזיר: true כאן וב-manage.js. העמודה sale_price נשארת במסד. */
+  /* מבצעים: הורדת מחיר (sale_price) ומבצע כמות (deal_qty + deal_price). המתג גם ב-manage.js */
   var SALES_ON = true;
   var ICON_SALE = '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>';
   function ico(inner) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + inner + '</svg>'; }
@@ -119,7 +119,10 @@
       if (PLAN === 'basic') i.is_featured = false;
       i.desc = i.description || '';
       /* מבצע: מחיר מבצע נמוך מהמחיר הרגיל. eff = המחיר שמשלמים בפועל */
-      i.sale = SALES_ON && i.price != null && i.sale_price != null && Number(i.sale_price) < Number(i.price);
+      /* מבצע כמות (ירקן / קצב / חנות): deal_qty יחידות־מחיר ב־deal_price, למשל 2 מארזים ב־70 או 3 ק"ג ב־20. גובר על הורדת מחיר */
+      i.deal = SALES_ON && QTY() && i.price != null && Number(i.deal_qty) > 0 && Number(i.deal_price) > 0 && Number(i.deal_price) < Number(i.deal_qty) * Number(i.price) - 0.001;
+      i.sale = !i.deal && SALES_ON && i.price != null && i.sale_price != null && Number(i.sale_price) < Number(i.price);
+      i.promo = i.sale || i.deal;
       i.eff = i.sale ? Number(i.sale_price) : i.price;
       itemById[i.id] = i;
     });
@@ -161,7 +164,25 @@
   function DCONF() { var d = C.delivery || {}; return { fee: Number(d.fee) || 0, free: Number(d.free_from) || 0, min: Number(d.min) || 0, areas: String(d.areas || '').trim() }; }
   function howNow() { var m = DMODE(); return m === 'both' ? (state.del.how === 'delivery' ? 'delivery' : 'pickup') : m; }
   function dFee(sub) { var c = DCONF(); return howNow() !== 'delivery' ? 0 : c.free && sub >= c.free ? 0 : c.fee; }
-  function lineTotal(it) { return it.price == null ? null : Number(it.eff) * (QTY() ? qtyOf(it) : 1); }
+  function dealN(it, q) { return it.deal ? Math.floor(q / Number(it.deal_qty) + 1e-9) : 0; }
+  function lineTotal(it) {
+    if (it.price == null) return null;
+    var q = QTY() ? qtyOf(it) : 1, n = dealN(it, q);
+    return n ? n * Number(it.deal_price) + (q - n * Number(it.deal_qty)) * Number(it.price) : Number(it.eff) * q;
+  }
+  function dealTxt(it) {   // "2 ב־70 ₪" / "3 ק"ג ב־20 ₪" / "500 גרם ב־20 ₪"
+    var u = unitOf(it), dq = Number(it.deal_qty);
+    return (u === 'kg' || u === '100g' ? qtyTxt(it, dq) : num(dq)) + ' ב־' + fmt(Number(it.deal_price));
+  }
+  function dealNudge(it) {   // בסל: כמה חסר למבצע הבא
+    if (!it.deal) return '';
+    var q = qtyOf(it), dq = Number(it.deal_qty), r = Math.round((q - dealN(it, q) * dq) * 1000) / 1000;
+    if (r <= 0) return '<span class="dnudge on">מבצע ' + esc(dealTxt(it)) + ' ✓</span>';
+    var u = unitOf(it), miss = Math.round((dq - r) * 1000) / 1000;
+    var more = esc(u === 'kg' || u === '100g' ? qtyTxt(it, miss) : num(miss));
+    return dealN(it, q) ? '<span class="dnudge on">מבצע ' + esc(dealTxt(it)) + ' ✓ · עוד ' + more + ' למבצע נוסף</span>'
+      : '<span class="dnudge">עוד ' + more + ' ותקבלו מבצע ' + esc(dealTxt(it)) + '</span>';
+  }
   function setQty(id, dir) {
     var it = itemById[id]; if (!it) return;
     if (state.picked.indexOf(id) < 0) { if (dir > 0) toggle(id); return; }   // מ־0: הפלוס מוסיף
@@ -284,7 +305,7 @@
   /* ── רשימות ── */
   function renderCats() {
     var html = '<button type="button" class="tile" data-cat="' + ALL + '" aria-pressed="' + (state.cat === ALL) + '"><span class="disc" style="background:var(--soft)">' + icon('הכל') + '</span>הכל</button>';
-    if (items.some(function (i) { return i.sale; })) html += '<button type="button" class="tile sale" data-cat="' + SALE + '" aria-pressed="' + (state.cat === SALE) + '"><span class="disc">' + ico(ICON_SALE) + '</span>מבצעים</button>';
+    if (items.some(function (i) { return i.promo; })) html += '<button type="button" class="tile sale" data-cat="' + SALE + '" aria-pressed="' + (state.cat === SALE) + '"><span class="disc">' + ico(ICON_SALE) + '</span>מבצעים</button>';
     else if (state.cat === SALE) state.cat = ALL;
     html += cats.filter(function (c) { return items.some(function (i) { return i.category_id === c.id; }); }).map(function (c) {
       /* תמונת הקטגוריה: התמונה הראשית של הפריט הראשון בקטגוריה שיש לו תמונה. אין כזה: אייקון */
@@ -296,14 +317,15 @@
   }
   function priceHTML(it, U) {
     return it.price == null ? '<div class="cprice ask"><b>מחיר לפי פנייה</b></div>'
-      : '<div class="cprice' + (it.sale ? ' sale' : '') + '"><b>' + fmt(it.eff) + '</b>' + (it.sale ? '<s><span class="sr">במקום </span>' + fmt(it.price) + '</s>' : '') + (U ? '<span>' + esc(U) + '</span>' : '') + '</div>';
+      : '<div class="cprice' + (it.sale ? ' sale' : '') + '"><b>' + fmt(it.eff) + '</b>' + (it.sale ? '<s><span class="sr">במקום </span>' + fmt(it.price) + '</s>' : '') + (U ? '<span>' + esc(U) + '</span>' : '') + '</div>' +
+        (it.deal ? '<div class="dealpill"><span aria-hidden="true">🎉</span> מבצע: ' + esc(dealTxt(it)) + '</div>' : '');
   }
   function cardHTML(it) {
     var on = state.picked.indexOf(it.id) >= 0, im = it.images[0];
     var pic = im ? '<img src="' + esc(im.thumb_url || im.image_url) + '" alt="" loading="lazy" decoding="async">' + (it.images.length > 1 ? '<span class="more">' + it.images.length + ' תמונות</span>' : '') : icon(it.cat.name);
     return '<article class="card">' +
       '<div class="open">' +
-      '<div class="pic" style="background:' + it.cat.tint + '">' + pic + (it.sale ? '<span class="saletag">מבצע</span>' : '') + (MH(it) ? '<span class="mhtag">מהדרין</span>' : '') + '</div>' +
+      '<div class="pic" style="background:' + it.cat.tint + '">' + pic + (it.promo ? '<span class="saletag">מבצע</span>' : '') + (MH(it) ? '<span class="mhtag">מהדרין</span>' : '') + '</div>' +
       '<div class="cbody"><h3><button type="button" class="olink" data-open="' + it.id + '">' + esc(it.name) + '</button></h3><p>' + esc(it.desc.split('\n')[0]) + '</p></div>' + priceHTML(it, unitPer(it)) +
       '</div>' +
       '<div class="cfoot">' + (QTY() ? stepperHTML(it) : '<button type="button" class="add" data-add="' + it.id + '" aria-pressed="' + on + '">' + (on ? SVG_CHECK + 'נבחר' : SVG_PLUS + 'הוספה לרשימה') + '</button>') + '</div>' +
@@ -325,7 +347,7 @@
   function renderGrid() {
     var q = state.q.trim().toLowerCase(), W = C.items_word || 'פריטים';
     var list = items.filter(function (it) {
-      return (state.cat === ALL || (state.cat === SALE ? it.sale : it.category_id === state.cat)) &&
+      return (state.cat === ALL || (state.cat === SALE ? it.promo : it.category_id === state.cat)) &&
         (!q || it.name.toLowerCase().indexOf(q) >= 0 || it.desc.toLowerCase().indexOf(q) >= 0 || it.cat.name.toLowerCase().indexOf(q) >= 0);
     });
     var mc = mhCats(), mhRel = list.some(function (it) { return mc[it.category_id] && !MH(it); }) || (state.mh && list.some(MH));
@@ -343,7 +365,7 @@
     $('count').textContent = grouped ? '' : list.length === 1 ? 'פריט אחד' : list.length + ' פריטים';
     $('grid').className = grouped ? 'groups' : 'grid';
     if (grouped) {
-      var secs = [], sales = list.filter(function (it) { return it.sale; });
+      var secs = [], sales = list.filter(function (it) { return it.promo; });
       if (sales.length) secs.push({ id: SALE, name: 'מבצעים', its: sales });
       cats.forEach(function (c) { var its = list.filter(function (it) { return it.category_id === c.id; }); if (its.length) secs.push({ id: c.id, name: c.name, its: its }); });
       $('grid').innerHTML = secs.map(function (g, k) {
@@ -379,7 +401,7 @@
       return '<div class="lrow qrow"><i aria-hidden="true" style="background:' + i.cat.tint + '"></i>' +
         '<button type="button" class="ln" data-open="' + i.id + '">' + esc(i.name) + '</button>' +
         '<span class="lp">' + (i.price == null ? 'לפי פנייה' : (KIND() === 'weight' ? 'כ־' : '') + fmt(Math.round(lineTotal(i) * 100) / 100)) + '</span>' +
-        stepperHTML(i, true) +
+        stepperHTML(i, true) + dealNudge(i) +
         noteHTML(i) + '</div>';
     }).join('');
     else $('chips').innerHTML = picked.map(function (i) {
@@ -410,7 +432,7 @@
     return 'שלום, הגעתי מהקטלוג שלכם ב"שכונה". ' + (no ? 'שלחתי הזמנה מספר ' + no + ':\n' : 'אשמח להזמין:\n') +
         picked.map(function (i, n) {
           var note = NOTES() && (state.note[i.id] || '').trim();
-          return (n + 1) + '. ' + i.name + ' – ' + qtyTxt(i, qtyOf(i)) + (i.price == null ? ' (מחיר לפי פנייה)' : ' – ' + (W8 ? 'כ־' : '') + fmt(Math.round(lineTotal(i) * 100) / 100) + (i.sale ? ' (מבצע)' : '')) + (note ? '\n   הערה: ' + note : '');
+          return (n + 1) + '. ' + i.name + ' – ' + qtyTxt(i, qtyOf(i)) + (i.price == null ? ' (מחיר לפי פנייה)' : ' – ' + (W8 ? 'כ־' : '') + fmt(Math.round(lineTotal(i) * 100) / 100) + (i.sale ? ' (מבצע)' : dealN(i, qtyOf(i)) ? ' (מבצע ' + dealTxt(i) + ')' : '')) + (note ? '\n   הערה: ' + note : '');
         }).join('\n') +
         (DMODE() ? delivMsg() : '') +
         '\nסה"כ משוער' + (howNow() === 'delivery' ? ' (כולל משלוח)' : '') + ': ' + totalTxt + (W8 ? '\nהמחיר הסופי לפי שקילה.' : '') +
@@ -838,7 +860,7 @@
     $('dTitle').textContent = it.name;
     $('dPr').hidden = !!MENU;   // קייטרינג עם תפריטים: המחיר הוא לסועד, לא למנה
     $('dPr').className = 'pr' + (it.price == null ? ' ask' : '');
-    $('dPrice').innerHTML = it.price == null ? 'מחיר לפי פנייה' : fmt(it.eff) + (it.sale ? ' <s><span class="sr">במקום </span>' + fmt(it.price) + '</s>' : '');
+    $('dPrice').innerHTML = it.price == null ? 'מחיר לפי פנייה' : fmt(it.eff) + (it.sale ? ' <s><span class="sr">במקום </span>' + fmt(it.price) + '</s>' : '') + (it.deal ? ' <span class="dealpill">🎉 מבצע: ' + esc(dealTxt(it)) + '</span>' : '');
     $('dCat').textContent = it.cat.name + (it.sale ? ' · מבצע' : '');
     $('dUnit').textContent = unitPer(it); $('dUnit').hidden = it.price == null || !unitPer(it);
     $('dDesc').textContent = it.desc; $('dDesc').hidden = !it.desc;

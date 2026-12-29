@@ -49,6 +49,9 @@
   /* מבצעים כבויים כרגע (הוחלט 15.11). כדי להחזיר: true כאן וב-catalog.js. */
   var SALES_ON = true;
   function hasSale() { return SALES_ON && (!items.length || 'sale_price' in items[0]); }
+  /* מבצע כמות — רק בירקן / קצב / חנות, ורק כשהעמודות קיימות במסד */
+  function hasDeal() { return hasSale() && (KIND() === 'weight' || KIND() === 'products') && (!items.length || 'deal_qty' in items[0]); }
+  function dealLbl(i) { var u = WEIGHT() ? (i.unit || 'kg') : 'unit', q = Number(i.deal_qty); return (u === 'kg' ? q + ' ק"ג' : u === '100g' ? (q * 100) + ' גרם' : q) + ' ב־' + fmt(i.deal_price); }
   function lim() { return LIMITS[PLUS() ? 'plus' : 'basic']; }
   var UPSELL = 'במסלול המורחב: פריטים בלי הגבלה, עד 6 תמונות לפריט, בחירה מ־8 סגנונות, לוגו, תמונת פתיחה, "הכי מבוקשים" ושאלות נפוצות. לשדרוג כתבו לנו: info@shchuna.co.il';
   var state = { tab: 'items', q: '', cat: '', edit: null, err: '', saved: '', arm: null, busy: false, up: '', catEdit: null };
@@ -790,7 +793,7 @@
           (NOPRICE() ? '<span class="pr"></span>' :
             /* עריכת מחיר ישירות ברשימה: כותבים ומאשרים ב־Enter או ביציאה מהשדה */
             '<span class="pr pin"><input id="ip_' + i.id + '" data-iprice="' + i.id + '" type="text" inputmode="decimal" dir="ltr" value="' + (i.price == null ? '' : esc(i.price)) + '" placeholder="לפי פנייה" aria-label="מחיר: ' + esc(i.name) + (WEIGHT() ? ' ' + (W_PER[i.unit] || 'ליחידה') : '') + '"><span aria-hidden="true">₪</span>' +
-            (WEIGHT() ? '<small>' + (W_PER[i.unit] || 'ליחידה') + '</small>' : '') + (SALES_ON && i.sale_price != null ? '<span class="saleb">מבצע ' + fmt(i.sale_price) + '</span>' : '') + '</span>') +
+            (WEIGHT() ? '<small>' + (W_PER[i.unit] || 'ליחידה') + '</small>' : '') + (SALES_ON && i.deal_qty != null && i.deal_price != null ? '<span class="saleb">מבצע ' + esc(dealLbl(i)) + '</span>' : SALES_ON && i.sale_price != null ? '<span class="saleb">מבצע ' + fmt(i.sale_price) + '</span>' : '') + '</span>') +
           '<button type="button" class="sw" role="switch" aria-checked="' + !i.is_hidden + '" aria-label="' + (i.is_hidden ? 'מוסתר' : 'מוצג') + ': ' + esc(i.name) + '" data-flip="' + i.id + '"><i></i></button>' +
           '<span class="racts">' + (q ? '' :
             '<button type="button" class="mini" data-itemup="' + i.id + '" aria-label="הזזה למעלה: ' + esc(i.name) + '"' + (at === 0 ? ' disabled' : '') + '>▲</button>' +
@@ -823,7 +826,11 @@
       '<div class="two"><div><label for="fCat">קטגוריה *</label><select id="fCat">' + cats.map(function (c) { return '<option value="' + c.id + '"' + (c.id === it.category_id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></div>' +
       (NOPRICE() ? '' : '<div><label for="fPrice">מחיר' + (WEIGHT() ? '' : esc(U)) + ' (₪)</label><input id="fPrice" type="number" min="0" step="any" inputmode="decimal" value="' + (it.price == null ? '' : esc(it.price)) + '"></div>') + '</div>' +
       (NOPRICE() ? '<span class="hint">המחיר נקבע לסועד, בלשונית "תפריטים".</span>' : !hasSale() ? '' : '<label for="fSale">מחיר מבצע (₪) — לא חובה</label><input id="fSale" type="number" min="0" step="any" inputmode="decimal" value="' + (it.sale_price == null ? '' : esc(it.sale_price)) + '">' +
-      '<span class="hint">כשממלאים, הפריט מסומן "מבצע": המחיר הרגיל מוצג מחוק ולידו מחיר המבצע. כדי לסיים את המבצע מוחקים את השדה.</span>') +
+      '<span class="hint">כשממלאים, הפריט מסומן "מבצע": המחיר הרגיל מוצג מחוק ולידו מחיר המבצע. כדי לסיים את המבצע מוחקים את השדה.</span>' +
+      (hasDeal() ? '<fieldset class="dealf"><legend>או מבצע כמות (לא חובה)</legend><div class="two">' +
+        '<div><label for="fDealQ">כמות' + (WEIGHT() ? ' <small>ביחידות המחיר</small>' : '') + '</label><input id="fDealQ" type="number" min="0" step="any" inputmode="decimal" value="' + (it.deal_qty == null ? '' : esc(it.deal_qty)) + '" placeholder="2"></div>' +
+        '<div><label for="fDealP">במחיר (₪)</label><input id="fDealP" type="number" min="0" step="any" inputmode="decimal" value="' + (it.deal_price == null ? '' : esc(it.deal_price)) + '" placeholder="70"></div></div>' +
+        '<span class="hint">למשל 2 ב־70 ₪, או 3 ק"ג ב־20 ₪ (במחיר לק"ג כותבים 3). המחיר הרגיל נשאר בכרטיס, ומתחתיו תגית המבצע. הסל מחשב לבד. כדי לסיים מוחקים את שני השדות.</span></fieldset>' : '')) +
       (NOPRICE() ? '' : '<span class="hint">אם משאירים את המחיר ריק, בעמוד יופיע "מחיר לפי פנייה".</span>') +
       (WEIGHT() ? '<div class="two"><div><label for="fUnit">המחיר הוא…</label><select id="fUnit">' + W_UNITS.map(function (u) { return '<option value="' + u[0] + '"' + ((it.unit || 'kg') === u[0] ? ' selected' : '') + '>' + W_PER[u[0]] + '</option>'; }).join('') + '</select></div>' +
         '<div><label for="fStep">מדרגת כמות (לא חובה)</label><input id="fStep" type="number" min="0" step="any" inputmode="decimal" value="' + (it.step == null ? '' : esc(it.step)) + '" placeholder="למשל 0.5"></div></div>' +
@@ -855,8 +862,21 @@
     var rawS = hasSale() && !NOPRICE() ? $('fSale').value.trim() : '', sale = rawS === '' ? null : Number(rawS);
     if (sale !== null && price === null) { state.err = 'כדי להגדיר מחיר מבצע צריך למלא גם את המחיר הרגיל.'; return render(); }
     if (sale !== null && !(sale >= 0 && sale < price)) { state.err = 'מחיר המבצע צריך להיות נמוך מהמחיר הרגיל.'; return render(); }
+    var dq = null, dp = null;
+    if (hasDeal() && !NOPRICE()) {
+      var rq = $('fDealQ').value.trim(), rp = $('fDealP').value.trim();
+      dq = rq === '' ? null : Number(rq); dp = rp === '' ? null : Number(rp);
+      if ((dq === null) !== (dp === null)) { state.err = 'במבצע כמות צריך למלא גם כמות וגם מחיר, או להשאיר את שניהם ריקים.'; return render(); }
+      if (dq !== null) {
+        if (price === null) { state.err = 'כדי להגדיר מבצע כמות צריך למלא גם את המחיר הרגיל.'; return render(); }
+        if (sale !== null) { state.err = 'לפריט יכול להיות מבצע אחד: הורדת מחיר או מבצע כמות.'; return render(); }
+        if (!(dq > 0 && dq <= 999) || !(dp > 0)) { state.err = 'במבצע כמות: כמות ומחיר גדולים מאפס.'; return render(); }
+        if (!(dp < dq * price)) { state.err = 'מחיר המבצע צריך להיות נמוך מ־' + fmt(Math.round(dq * price * 100) / 100) + ' (המחיר הרגיל לכמות הזו).'; return render(); }
+      }
+    }
     var f = { name: name, price: price, category_id: $('fCat').value, description: $('fDesc').value.trim(), is_hidden: !$('fShow').checked, is_featured: PLUS() ? $('fFeat').checked : !!(itemOf(state.edit) || {}).is_featured, updated_at: now() };
     if (hasSale() && !NOPRICE()) f.sale_price = sale;
+    if (hasDeal() && !NOPRICE()) { f.deal_qty = dq; f.deal_price = dp; }
     if (WEIGHT()) {
       var rawSt = $('fStep').value.trim(), st = rawSt === '' ? null : Number(rawSt);
       if (st !== null && !(st > 0 && st <= 100)) { state.err = 'מדרגת הכמות צריכה להיות מספר גדול מאפס, למשל 0.5. אפשר להשאיר ריק.'; state.busy = false; return render(); }
@@ -1253,6 +1273,7 @@
     if ((price === null && it.price == null) || price === Number(it.price)) { el.value = it.price == null ? '' : it.price; return; }
     if (price !== null && !(price >= 0 && price <= 1000000)) { toast('המחיר צריך להיות מספר, למשל 12.90'); el.value = it.price == null ? '' : it.price; el.focus(); return; }
     if (price !== null && it.sale_price != null && !(it.sale_price < price)) { toast('המחיר צריך להיות גבוה ממחיר המבצע (' + fmt(it.sale_price) + ')'); el.value = it.price; return; }
+    if (it.deal_qty != null && it.deal_price != null && (price === null || !(Number(it.deal_price) < Number(it.deal_qty) * price))) { toast('יש לפריט מבצע כמות (' + dealLbl(it) + ') — המחיר הזה לא מתאים לו. משנים בכרטיס הפריט'); el.value = it.price == null ? '' : it.price; return; }
     if (price === null && it.sale_price != null) { toast('יש לפריט מחיר מבצע — קודם מוחקים את המבצע בכרטיס הפריט'); el.value = it.price; return; }
     el.classList.remove('ok'); el.classList.add('busy');
     sb.from('bizcat_items').update({ price: price, updated_at: now() }).eq('id', id).then(function (r) {

@@ -335,3 +335,5 @@ p.owarn { display: inline-block; margin: 4px 0; }
 .cst.on.st-done { background: #E3F4EA; color: #17603B; box-shadow: inset 0 0 0 2px #4FA374; }
 .cst.on.st-cancelled { background: #F3F4F6; color: #4A5563; box-shadow: inset 0 0 0 2px #9AA3AF; }
 @media (min-width: 900px) { .cstb { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.dealf { border: 1px dashed #E2C97A; border-radius: 12px; padding: 4px 12px 10px; margin: 10px 0 4px; background: #FFFCF2; }
+.dealf legend { font-weight: 800; font-size: 14px; padding: 0 6px; color: #7A4A00; }

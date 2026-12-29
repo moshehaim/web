@@ -613,3 +613,8 @@ main > .nav { margin: 0; }
 .gmore { background: none; border: 0; padding: 6px 2px; font: inherit; font-size: 14.5px; font-weight: 800; color: var(--accent, #B4461C); cursor: pointer; white-space: nowrap; }
 .gmore:hover { text-decoration: underline; }
 .gmore:focus-visible { outline: 3px solid #1F5FD1; outline-offset: 2px; border-radius: 6px; }
+/* מבצע כמות */
+.dealpill { display: flex; width: fit-content; align-items: center; gap: 5px; margin: 6px auto 0; padding: 4px 11px; border-radius: 999px; background: #FFF4D6; border: 1px solid #F2D58A; color: #7A4A00; font-size: 13.5px; font-weight: 800; }
+#dPrice .dealpill { display: inline-flex; margin: 0 8px; vertical-align: middle; }
+.dnudge { flex: 1 0 100%; font-size: 13px; font-weight: 700; color: #7A4A00; background: #FFF8E6; border-radius: 8px; padding: 4px 10px; }
+.dnudge.on { color: #1D5B33; background: #EAF6EE; }
