@@ -14,6 +14,17 @@
       var rest = path.slice(prefix.length);
       location.replace('/app/#/' + rest + location.search);
     }
+    // קטלוג שנפתח בהרשמה עצמית אין לו תיקייה באתר: /catalog/<כתובת>/ טוען את עמוד הקטלוג הכללי
+    // באותה כתובת (העמוד מזהה את הקטלוג לפי הנתיב). אם הטעינה נכשלת — מפנים ל-?c=
+    var m = /^\/catalog\/([a-z0-9][a-z0-9-]{1,39})\/?$/.exec(path);
+    if (m) {
+      document.documentElement.style.visibility = 'hidden';
+      var go = function () { location.replace('/catalog/?c=' + m[1]); };
+      fetch('/catalog/index.html').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (html) {
+        if (!/\/$/.test(path)) history.replaceState(null, '', path + '/' + location.search);
+        document.open(); document.write(html); document.close();
+      }).catch(go);
+    }
   })();
 </script>
 </head>
