@@ -6,8 +6,10 @@
  */
 (function () {
   'use strict';
-  var A, sb, user, bizs = [], mine = [], phone = '', busy = false, booting = false;
-  var st = { kind: '', biz: '', name: '', wa: '', area: '', shabbat: true, mode: 'pickup', pal: '' };
+  var A, K, sb, user, bizs = [], mine = [], phone = '', busy = false, booting = false, ad = null;
+  var HAR_HOMA = '5e36552b-9fb2-45aa-90aa-03301111b2dd', homeCid = HAR_HOMA;
+  var st = { kind: '', biz: '', name: '', wa: '', area: '', shabbat: true, mode: 'pickup', pal: '', add: false, addr: '', pick: null, owner: '' };
+  var BTYPE = { greens: 'greengrocer', butcher: 'butcher', catering: 'catering' };
   var KINDS = [
     { id: 'greens', name: 'ירקנייה', sub: 'פירות, ירקות, ירקות עלים ומארזים', pal: 'green', emo: '🥬' },
     { id: 'butcher', name: 'קצבייה', sub: 'בקר, עוף, הודו, טחון ועל האש', pal: 'warm', emo: '🥩' },
@@ -32,6 +34,7 @@
     if (/bad_name/.test(m)) return 'שם העסק צריך להיות בין 2 ל־60 תווים.';
     if (/bad_whatsapp/.test(m)) return 'מספר הוואטסאפ צריך להיות נייד ישראלי, למשל 050-1234567.';
     if (/not_owner/.test(m)) return 'העסק שבחרתם לא רשום על החשבון הזה.';
+    if (/dup_business/.test(m)) return 'כבר רשום בשכונה עסק עם אותו שם ואותה כתובת. אם הוא שלכם, כתבו לנו ונחבר אותו: info@shchuna.co.il';
     if (/bad_kind/.test(m)) return 'בחרו סוג עסק.';
     if (/login_required/.test(m)) return 'צריך להתחבר מחדש.';
     return 'הפתיחה לא הצליחה. בדקו את החיבור ונסו שוב.';
@@ -59,7 +62,15 @@
       bizs.forEach(function (b) { html += '<option value="' + b.id + '"' + (st.biz === b.id ? ' selected' : '') + '>' + esc(b.name) + '</option>'; });
       html += '</select><span class="hint">עסק מחובר: כתובת הקטלוג תופיע גם בכרטיס העסק באפליקציה.</span>';
     }
-    if (!st.biz) html += '<label for="nName">שם העסק *</label><input id="nName" maxlength="60" required value="' + esc(st.name) + '" placeholder="למשל: הירקנייה של יוסי">';
+    if (!st.biz) {
+      html += '<label for="nName">שם העסק *</label><input id="nName" maxlength="60" required value="' + esc(st.name) + '" placeholder="למשל: הירקנייה של יוסי">';
+      if (K) {
+        html += '<label class="chk addbiz"><input type="checkbox" id="nAdd"' + (st.add ? ' checked' : '') + '> יש לעסק חנות בירושלים או בגבעת זאב? להוסיף אותו גם לאפליקציית שכונה</label>';
+        if (st.add) html += '<div class="addbox">' + K.addrHtml('addr', 'כתובת החנות', 'רחוב ומספר', true) +
+          '<label for="nOwner">השם המלא שלכם, בעל העסק *</label><input id="nOwner" maxlength="60" value="' + esc(st.owner) + '" autocomplete="name">' +
+          '<span class="hint">העסק יופיע באפליקציה בשכונה שלו, ואחרי אישור הקטלוג גם קישור אליו. מתנת הצטרפות לעסק חדש: 90 יום פרסום מבצעים בחינם.</span></div>';
+      }
+    }
     html += '<label for="nWa">וואטסאפ להזמנות *</label><input id="nWa" type="tel" dir="ltr" inputmode="tel" maxlength="14" value="' + esc(st.wa) + '" placeholder="050-1234567">' +
       '<span class="hint">ההזמנות מהעמוד יגיעו למספר הזה.</span>';
     html += '<label for="nArea">איפה אתם נמצאים ולאן אתם מגיעים?</label><input id="nArea" maxlength="120" value="' + esc(st.area) + '" placeholder="למשל: גבעת שאול, משלוחים בירושלים">';
@@ -77,10 +88,17 @@
     html += '<button type="submit" class="btn btn-blue" style="margin-top:12px">פתיחת הקטלוג</button>' +
       '<span class="hint" style="text-align:center">הקטלוג נפתח כטיוטה. כשתסיימו לסדר אותו, שולחים בקשת פרסום ואנחנו מאשרים.</span></form>';
     gate(html);
+    if (st.add && K && !st.biz) {
+      ad = K.addrBind({ sb: sb, esc: esc }, $('newForm'), { name: 'addr', cid: homeCid });
+      ad.input.value = st.addr; if (st.pick) ad.set(st.pick);
+    } else ad = null;
   }
 
   function read() {
     var n = $('nName'), w = $('nWa'), a = $('nArea'), s = $('nShab'), b = $('nBiz');
+    var o = $('nOwner'), ck = $('nAdd');
+    if (ck) st.add = ck.checked; if (o) st.owner = o.value;
+    if (ad) { st.addr = ad.input.value; st.pick = ad.pick; }
     if (n) st.name = n.value; if (w) st.wa = w.value; if (a) st.area = a.value; if (s) st.shabbat = s.checked; if (b) st.biz = b.value;
   }
 
@@ -90,16 +108,53 @@
     if (!st.biz && st.name.trim().length < 2) return form('כתבו את שם העסק.');
     var wa = st.wa.replace(/\D/g, '');
     if (!/^05\d{8}$/.test(wa) && !/^9725\d{8}$/.test(wa)) return form('מספר הוואטסאפ צריך להיות נייד ישראלי, למשל 050-1234567.');
+    var adding = st.add && !st.biz && K;
+    if (adding && !st.addr.trim()) return form('כתבו את כתובת החנות.');
+    if (adding && st.owner.trim().length < 2) return form('כתבו את השם המלא של בעל העסק.');
+    var adSnap = ad;
     busy = true;
-    gate('<div class="spin" aria-hidden="true"></div><p>פותחים את הקטלוג ומעתיקים פריטים לדוגמה…</p>');
-    sb.rpc('bizcat_self_create', {
-      p_business_id: st.biz || null, p_name: st.biz ? null : st.name.trim(), p_kind: st.kind, p_whatsapp: wa,
+    gate('<div class="spin" aria-hidden="true"></div><p>' + (adding ? 'מוסיפים את העסק לשכונה ופותחים את הקטלוג…' : 'פותחים את הקטלוג ומעתיקים פריטים לדוגמה…') + '</p>');
+    (adding ? addBusiness(adSnap, wa) : Promise.resolve(st.biz || null)).then(function (bizId) {
+      return sb.rpc('bizcat_self_create', {
+      p_business_id: bizId, p_name: bizId ? null : st.name.trim(), p_kind: st.kind, p_whatsapp: wa,
       p_area: st.area.trim(), p_shabbat: st.shabbat, p_delivery_mode: st.mode, p_palette: st.pal || kindOf(st.kind).pal
-    }).then(function (r) {
+    }); }).then(function (r) {
       busy = false; if (r.error) throw r.error;
       var d = r.data || {};
       location.href = '/catalog/manage/?c=' + encodeURIComponent(d.slug) + (d.existing ? '' : '&new=1');
     }).catch(function (e) { busy = false; form(errText(e)); });
+  }
+
+  /* הוספת העסק לשכונה, לפי כללי האפליקציה לבעל עסק (BusinessAddScreen): כפילות לפי שם + כתובת,
+   * pricing_plan לפי גודל השכונה (standard), is_locked, owner_name, ומתנת ההצטרפות (create-trial). */
+  function addBusiness(adSnap, wa) {
+    var name = st.name.trim(), L, id;
+    /* adSnap: מצב בורר הכתובת מהטופס (הטקסט והרחוב שנבחר), גם אחרי שהטופס הוחלף בהודעת ההמתנה */
+    return K.addrResolve({ sb: sb, esc: esc }, adSnap, { cid: homeCid }).then(function (x) {
+      L = x;
+      return sb.from('businesses').select('id,user_id').eq('name', name).eq('address', L.address).limit(1);
+    }).then(function (r) {
+      var d = (r.data || [])[0];
+      if (d && d.user_id === user.id) return d.id;   // נוסף בניסיון קודם שנקטע
+      if (d) { var e = new Error('dup_business'); throw e; }
+      return sb.from('community').select('size').eq('id', L.cid).maybeSingle().then(function (c) {
+        return sb.from('pricing_plans').select('id').eq('size', (c.data && c.data.size) || 'small').eq('tier', 'standard').maybeSingle();
+      }).then(function (p) {
+        id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (ch) { var v = Math.random() * 16 | 0; return (ch === 'x' ? v : (v & 3 | 8)).toString(16); });
+        return sb.from('businesses').insert({
+          id: id, name: name, address: L.address, phone: localPhone(wa), latitude: L.lat, longitude: L.lng,
+          community_id: L.cid, business_email: user.email || '', user_id: user.id,
+          business_category: 'food_and_restaurants', business_type: BTYPE[st.kind],
+          is_locked: true, appointment_system_status: 0, pricing_plan_id: (p.data && p.data.id) || null
+        });
+      }).then(function (ins) {
+        if (ins.error) throw ins.error;
+        return sb.from('userdata').update({ owner_name: st.owner.trim() }).eq('user_id', user.id);
+      }).then(function () {
+        return sb.functions.invoke('create-trial', { body: { entity_id: id, entity_type: 'business', business_type: BTYPE[st.kind], business_category: 'food_and_restaurants', community_id: L.cid } })
+          .then(function () {}, function () {});   // המתנה לא חוסמת את פתיחת הקטלוג
+      }).then(function () { return id; });
+    });
   }
 
   function boot() {
@@ -115,11 +170,13 @@
         return;
       }
       return Promise.all([
-        sb.from('userdata').select('is_verified,owner_phone').eq('user_id', user.id).maybeSingle(),
+        sb.from('userdata').select('is_verified,owner_phone,owner_name,primary_community_id').eq('user_id', user.id).maybeSingle(),
         sb.from('businesses').select('id,name').eq('user_id', user.id).eq('is_locked', true).eq('is_active', true)
       ]).then(function (rs) {
         var u = rs[0].data || {};
         phone = localPhone(u.owner_phone); if (!st.wa) st.wa = phone;
+        if (!st.owner) st.owner = u.owner_name || ''; if (u.primary_community_id) homeCid = u.primary_community_id;
+        K = window.ShchunaKit || null; if (K) K.css();
         bizs = rs[1].data || [];
         if (!u.is_verified) {
           booting = false;
@@ -138,7 +195,7 @@
   }
 
   document.addEventListener('submit', function (e) { if (e.target.id === 'newForm') { e.preventDefault(); submit(); } });
-  document.addEventListener('change', function (e) { if (e.target.id === 'nBiz') { read(); form(); } });
+  document.addEventListener('change', function (e) { if (e.target.id === 'nBiz' || e.target.id === 'nAdd') { read(); form(); } });
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
     if (t.id === 'doLogin') return A.login('כדי לפתוח קטלוג');

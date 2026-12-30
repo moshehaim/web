@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
+import { writeCatalogPages } from './lib/catalog-pages.js';
 import { SlugStore } from './lib/slugs.js';
 import { computeZmanim, sortPrayers, formatPrayerTime, NUSACH } from './lib/prayers.js';
 import { isPrayerInSeason } from './lib/season.js';
@@ -434,6 +435,9 @@ async function main() {
     const r = await buildCommunity(db, NOINDEX ? [] : urls);
     totals.syns += r.syns; totals.prayers += r.prayers;
   }
+
+  // עמודים קבועים לקטלוגים שנפתחו בהרשמה עצמית ופורסמו (lib/catalog-pages.js)
+  await writeCatalogPages(db, { OUT, write, DRY, BASE });
 
   // מזהה קהילה → כתובת, לעמוד ניהול העסק (js/manage.js). רק שכונות שנבנות קבוע
   write('hoods.json', JSON.stringify(Object.fromEntries(COMMUNITIES.filter((c) => c.build).map((c) => [c.id, c.slug]))));
