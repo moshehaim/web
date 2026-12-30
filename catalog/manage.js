@@ -108,7 +108,7 @@
         return;
       }
       return findCatalogs().then(function (list) {
-        if (!list.length) return gate('<h1>אין קטלוג בחשבון הזה</h1><p>לא מצאנו קטלוג שמשויך לעסק שלכם. אם הזמנתם קטלוג, כתבו לנו ונסדר: <a href="mailto:info@shchuna.co.il">info@shchuna.co.il</a></p>');
+        if (!list.length) return gate('<h1>אין קטלוג בחשבון הזה</h1><p>לא מצאנו קטלוג שמשויך לחשבון. ירקנייה, קצבייה או קייטרינג? <a href="/catalog/new/">פותחים קטלוג כאן</a>. לשאר העסקים כתבו לנו ונסדר: <a href="mailto:info@shchuna.co.il">info@shchuna.co.il</a></p>');
         if (list.length === 1) return openCatalog(list[0]);
         gate('<h1>איזה קטלוג לנהל?</h1><div class="pick">' + list.map(function (c, i) { return '<button type="button" data-pick="' + i + '">' + esc(c.title) + '</button>'; }).join('') + '</div>');
         $('gate').querySelectorAll('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { openCatalog(list[Number(b.dataset.pick)]); }); });
@@ -128,7 +128,7 @@
       sb.from('professionals').select('id').eq('user_id', user.id).eq('is_active', true),
       sb.from('bizcat_members').select('catalog_id').eq('user_id', user.id).eq('role', 'manager')   /* מנהל במשרד שאינו בעל העסק */
     ]).then(function (rs) {
-      var ids = ok(rs[0]).concat(ok(rs[1])).map(function (x) { return x.id; });
+      var ids = [user.id].concat(ok(rs[0]).concat(ok(rs[1])).map(function (x) { return x.id; }));   /* user.id: קטלוג עצמאי ששייך לחשבון */
       var mine = (rs[2].error ? [] : rs[2].data || []).map(function (x) { return x.catalog_id; });
       return Promise.all([
         ids.length ? sb.from('bizcat_catalogs').select('*').in('entity_id', ids).order('created_at', { ascending: true }).then(ok) : [],
@@ -201,6 +201,7 @@
       cats = ok(rs[0]).sort(bySort); items = ok(rs[1]); images = ok(rs[2]); orders = rs[3].error ? [] : rs[3].data || [];
       $('gate').hidden = true; $('adminView').hidden = false;
       render();
+      if (/[?&]new=1/.test(location.search)) { toast('הקטלוג נפתח ✓ עדכנו מחירים ומחקו פריטים שלא מתאימים'); try { history.replaceState(null, '', location.pathname + '?c=' + encodeURIComponent(C.slug)); } catch (e) {} }
     });
   }
 
@@ -1166,6 +1167,27 @@
       .catch(function () { toast('ההעלאה נכשלה. נסו שוב.'); });
   }
 
+  /* ── בקשת פרסום (קטלוג שנפתח כטיוטה) ── */
+  function pubBox() {
+    var el = $('pubBox'); if (!el) return;
+    if (C.is_demo) { el.innerHTML = ''; return; }
+    if (C.is_published) {
+      var fu = C.free_until && !C.paid_until ? C.free_until.split('-').reverse().join('.') : '';
+      el.innerHTML = fu ? '<div class="pubreq"><p>החודש הראשון בחינם, עד ' + esc(fu) + '.</p></div>' : '';
+      return;
+    }
+    el.innerHTML = C.publish_requested_at
+      ? '<div class="pubreq"><p>בקשת הפרסום נשלחה. נבדוק את העמוד ונעדכן אתכם. בינתיים אפשר להמשיך לעדכן.</p></div>'
+      : '<div class="pubreq"><p>העמוד עוד לא מפורסם. כשסיימתם לעדכן פריטים, מחירים ותמונות, שלחו בקשת פרסום.</p><button type="button" class="btn-sm primary" id="reqPub">בקשת פרסום</button></div>';
+  }
+  function requestPublish() {
+    sb.rpc('bizcat_request_publish', { p_catalog_id: C.id }).then(function (r) {
+      var d = ok(r) || {};
+      if (d.status === 'published') C.is_published = true; else C.publish_requested_at = new Date().toISOString();
+      render(); toast('הבקשה נשלחה ✓');
+    }).catch(fail);
+  }
+
   /* ── ציור ── */
   function render() {
     var act = document.activeElement, keep = act && act.id, pos = null;
@@ -1176,6 +1198,7 @@
     $('aPlan').hidden = PLUS(); $('aPlan').textContent = 'מסלול בסיסי';   // כרגע מסלול אחיד — התווית מופיעה רק אם קטלוג הוגדר בסיסי
     $('viewPage').href = '/catalog/' + C.slug + '/' + designQS();
     $('viewPage').textContent = C.is_published ? 'צפייה בעמוד' : 'תצוגה מקדימה';
+    pubBox();
     document.querySelectorAll('.atabs [data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tab === state.tab); });
     var tabItems = document.querySelector('.atabs [data-tab="items"]'), tabCats = document.querySelector('.atabs [data-tab="cats"]');
     tabCats.hidden = PROPS(); tabItems.firstChild.nodeValue = PROPS() ? 'נכסים ' : 'פריטים ';
@@ -1194,6 +1217,7 @@
 
   document.addEventListener('click', function (e) {
     if (!C) return;
+    if (e.target.closest('#reqPub')) return requestPublish();
     var t = e.target.closest('[data-voice],[data-shape],[data-tpl],[data-mnew],[data-medit],[data-mback],[data-mhide],[data-mdel],[data-xdel],[data-tab],[data-ord],[data-ordback],[data-ordall],[data-ordreload],[data-ordsave],[data-cst],[data-exadd],[data-exdel],[data-new],[data-edit],[data-flip],[data-itemup],[data-itemdown],[data-cancel],[data-del],[data-imgdel],[data-imgfirst],[data-catup],[data-catdown],[data-catedit],[data-catcancel],[data-catdel],[data-copyaddr],[data-logodel],[data-herodel],[data-faqadd],[data-faqdel],[data-pal],[data-reload],[data-joincopy],[data-joinrotate],[data-memberdel]');
     if (!t || t.disabled) return;
     var d = t.dataset;
