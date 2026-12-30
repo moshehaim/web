@@ -1,0 +1,212 @@
+/* קטלוג בשכונה — פתיחת קטלוג עצמית (ירקנייה, קצבייה, קייטרינג).
+ * צריך חשבון מחובר עם טלפון מאומת. העסק לא חייב להיות רשום בשכונה: קטלוג עצמאי שייך לחשבון.
+ * מי שיש לו עסק בשכונה יכול לחבר אליו את הקטלוג, ואז הכתובת תופיע גם בכרטיס העסק אחרי האישור.
+ * הקטלוג נפתח כטיוטה עם פריטים לדוגמה, ומתפרסם רק אחרי אישור של שכונה (bizcat_request_publish).
+ * כל הבדיקות בשרת: bizcat_self_create.
+ */
+(function () {
+  'use strict';
+  var A, K, sb, user, bizs = [], mine = [], phone = '', busy = false, booting = false, ad = null;
+  var HAR_HOMA = '5e36552b-9fb2-45aa-90aa-03301111b2dd', homeCid = HAR_HOMA;
+  var st = { kind: '', biz: '', name: '', wa: '', area: '', shabbat: true, mode: 'pickup', pal: '', add: false, addr: '', pick: null, owner: '' };
+  var BTYPE = { greens: 'greengrocer', butcher: 'butcher', catering: 'catering' };
+  var KINDS = [
+    { id: 'greens', name: 'ירקנייה', sub: 'פירות, ירקות, ירקות עלים ומארזים', pal: 'green', emo: '🥬' },
+    { id: 'butcher', name: 'קצבייה', sub: 'בקר, עוף, הודו, טחון ועל האש', pal: 'warm', emo: '🥩' },
+    { id: 'catering', name: 'קייטרינג', sub: 'תפריטים לאירועים ולשבתות, מחיר לסועד', pal: 'gold', emo: '🍽️' }
+  ];
+  var PALS = [
+    { id: 'green', name: 'ירוק', s: '#17794F' }, { id: 'warm', name: 'טרקוטה', s: '#B4481C' },
+    { id: 'gold', name: 'קרם וזהב', s: '#96620A' }, { id: 'blue', name: 'כחול', s: '#1A56C4' },
+    { id: 'teal', name: 'טורקיז', s: '#0B7482' }, { id: 'slate', name: 'אפור פחם', s: '#3F4A5C' },
+    { id: 'plum', name: 'סגול', s: '#6B3FA8' }, { id: 'rose', name: 'ורוד עמוק', s: '#B3265A' }
+  ];
+  var MAIL = '<a href="mailto:info@shchuna.co.il">info@shchuna.co.il</a>';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function gate(html) { $('gate').innerHTML = '<div class="gate join selfnew">' + html + '</div>'; }
+  function kindOf(id) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i].id === id) return KINDS[i]; return null; }
+  function localPhone(p) { p = String(p || '').replace(/\D/g, ''); if (/^972/.test(p)) p = '0' + p.slice(3); return p; }
+
+  function errText(e) {
+    var m = e && e.message || '';
+    if (/phone_required/.test(m)) return 'צריך לאמת טלפון בחשבון לפני פתיחת קטלוג.';
+    if (/bad_name/.test(m)) return 'שם העסק צריך להיות בין 2 ל־60 תווים.';
+    if (/bad_whatsapp/.test(m)) return 'מספר הוואטסאפ צריך להיות נייד ישראלי, למשל 050-1234567.';
+    if (/not_owner/.test(m)) return 'העסק שבחרתם לא רשום על החשבון הזה.';
+    if (/dup_business/.test(m)) return 'כבר רשום בשכונה עסק עם אותו שם ואותה כתובת. אם הוא שלכם, כתבו לנו ונחבר אותו: info@shchuna.co.il';
+    if (/bad_kind/.test(m)) return 'בחרו סוג עסק.';
+    if (/login_required/.test(m)) return 'צריך להתחבר מחדש.';
+    return 'הפתיחה לא הצליחה. בדקו את החיבור ונסו שוב.';
+  }
+
+  function existingView() {
+    var c = mine[0];
+    gate('<h1>כבר יש לכם קטלוג</h1><p class="lead">הקטלוג ' + esc(c.title) + ' כבר פתוח בחשבון הזה. ממשיכים משם: מעדכנים פריטים, מחירים ותמונות.</p>' +
+      '<a class="btn btn-blue" href="/catalog/manage/?c=' + encodeURIComponent(c.slug) + '">לניהול הקטלוג</a>');
+  }
+
+  function form(err) {
+    var k = kindOf(st.kind), html = '';
+    html += '<h1>פותחים קטלוג בשכונה</h1>' +
+      '<p class="lead">עמוד הזמנות משלכם עם מחירים, מבצעים והזמנה בוואטסאפ. נפתח עם פריטים לדוגמה, ואתם מעדכנים מחירים ומוחקים מה שלא מתאים. חודש ראשון בחינם, בלי כרטיס אשראי.</p>';
+    if (err) html += '<p class="ferr" role="alert">' + esc(err) + '</p>';
+    html += '<form id="newForm" novalidate style="display:flex;flex-direction:column;gap:6px">';
+    html += '<label id="lKind">איזה עסק? *</label><div class="kinds" role="radiogroup" aria-labelledby="lKind">';
+    KINDS.forEach(function (x) {
+      html += '<button type="button" class="kindc" role="radio" aria-checked="' + (st.kind === x.id) + '" data-kind="' + x.id + '"><span class="ke" aria-hidden="true">' + x.emo + '</span><span><b>' + x.name + '</b><small>' + x.sub + '</small></span></button>';
+    });
+    html += '</div>';
+    if (bizs.length) {
+      html += '<label for="nBiz">לחבר לעסק שלכם בשכונה?</label><select id="nBiz"><option value="">לא, קטלוג עצמאי</option>';
+      bizs.forEach(function (b) { html += '<option value="' + b.id + '"' + (st.biz === b.id ? ' selected' : '') + '>' + esc(b.name) + '</option>'; });
+      html += '</select><span class="hint">עסק מחובר: כתובת הקטלוג תופיע גם בכרטיס העסק באפליקציה.</span>';
+    }
+    if (!st.biz) {
+      html += '<label for="nName">שם העסק *</label><input id="nName" maxlength="60" required value="' + esc(st.name) + '" placeholder="למשל: הירקנייה של יוסי">';
+      if (K) {
+        html += '<label class="chk addbiz"><input type="checkbox" id="nAdd"' + (st.add ? ' checked' : '') + '> יש לעסק חנות בירושלים או בגבעת זאב? להוסיף אותו גם לאפליקציית שכונה</label>';
+        if (st.add) html += '<div class="addbox">' + K.addrHtml('addr', 'כתובת החנות', 'רחוב ומספר', true) +
+          '<label for="nOwner">השם המלא שלכם, בעל העסק *</label><input id="nOwner" maxlength="60" value="' + esc(st.owner) + '" autocomplete="name">' +
+          '<span class="hint">העסק יופיע באפליקציה בשכונה שלו, ואחרי אישור הקטלוג גם קישור אליו. מתנת הצטרפות לעסק חדש: 90 יום פרסום מבצעים בחינם.</span></div>';
+      }
+    }
+    html += '<label for="nWa">וואטסאפ להזמנות *</label><input id="nWa" type="tel" dir="ltr" inputmode="tel" maxlength="14" value="' + esc(st.wa) + '" placeholder="050-1234567">' +
+      '<span class="hint">ההזמנות מהעמוד יגיעו למספר הזה.</span>';
+    html += '<label for="nArea">איפה אתם נמצאים ולאן אתם מגיעים?</label><input id="nArea" maxlength="120" value="' + esc(st.area) + '" placeholder="למשל: גבעת שאול, משלוחים בירושלים">';
+    html += '<label id="lMode">איסוף או משלוח?</label><div class="seg" role="radiogroup" aria-labelledby="lMode">' +
+      [['pickup', 'איסוף בלבד'], ['both', 'איסוף ומשלוח'], ['delivery', 'משלוח בלבד']].map(function (o) {
+        return '<button type="button" class="segb" role="radio" aria-checked="' + (st.mode === o[0]) + '" data-mode="' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</div>';
+    html += '<label class="chk"><input type="checkbox" id="nShab"' + (st.shabbat ? ' checked' : '') + '> סגור בשבת ובחג</label>';
+    if (k) {
+      var pal = st.pal || k.pal;
+      html += '<label id="lPal">צבע העמוד</label><div class="swatches" role="radiogroup" aria-labelledby="lPal">' +
+        PALS.map(function (p) { return '<button type="button" role="radio" aria-checked="' + (pal === p.id) + '" data-pal="' + p.id + '" style="--s:' + p.s + '" aria-label="' + p.name + '" title="' + p.name + '"></button>'; }).join('') +
+        '</div><span class="hint">אפשר לשנות אחר כך בהגדרות העמוד.</span>';
+    }
+    html += '<button type="submit" class="btn btn-blue" style="margin-top:12px">פתיחת הקטלוג</button>' +
+      '<span class="hint" style="text-align:center">הקטלוג נפתח כטיוטה. כשתסיימו לסדר אותו, שולחים בקשת פרסום ואנחנו מאשרים.</span></form>';
+    gate(html);
+    if (st.add && K && !st.biz) {
+      ad = K.addrBind({ sb: sb, esc: esc }, $('newForm'), { name: 'addr', cid: homeCid });
+      ad.input.value = st.addr; if (st.pick) ad.set(st.pick);
+    } else ad = null;
+  }
+
+  function read() {
+    var n = $('nName'), w = $('nWa'), a = $('nArea'), s = $('nShab'), b = $('nBiz');
+    var o = $('nOwner'), ck = $('nAdd');
+    if (ck) st.add = ck.checked; if (o) st.owner = o.value;
+    if (ad) { st.addr = ad.input.value; st.pick = ad.pick; }
+    if (n) st.name = n.value; if (w) st.wa = w.value; if (a) st.area = a.value; if (s) st.shabbat = s.checked; if (b) st.biz = b.value;
+  }
+
+  function submit() {
+    if (busy) return; read();
+    if (!st.kind) return form('בחרו סוג עסק.');
+    if (!st.biz && st.name.trim().length < 2) return form('כתבו את שם העסק.');
+    var wa = st.wa.replace(/\D/g, '');
+    if (!/^05\d{8}$/.test(wa) && !/^9725\d{8}$/.test(wa)) return form('מספר הוואטסאפ צריך להיות נייד ישראלי, למשל 050-1234567.');
+    var adding = st.add && !st.biz && K;
+    if (adding && !st.addr.trim()) return form('כתבו את כתובת החנות.');
+    if (adding && st.owner.trim().length < 2) return form('כתבו את השם המלא של בעל העסק.');
+    var adSnap = ad;
+    busy = true;
+    gate('<div class="spin" aria-hidden="true"></div><p>' + (adding ? 'מוסיפים את העסק לשכונה ופותחים את הקטלוג…' : 'פותחים את הקטלוג ומעתיקים פריטים לדוגמה…') + '</p>');
+    (adding ? addBusiness(adSnap, wa) : Promise.resolve(st.biz || null)).then(function (bizId) {
+      return sb.rpc('bizcat_self_create', {
+      p_business_id: bizId, p_name: bizId ? null : st.name.trim(), p_kind: st.kind, p_whatsapp: wa,
+      p_area: st.area.trim(), p_shabbat: st.shabbat, p_delivery_mode: st.mode, p_palette: st.pal || kindOf(st.kind).pal
+    }); }).then(function (r) {
+      busy = false; if (r.error) throw r.error;
+      var d = r.data || {};
+      location.href = '/catalog/manage/?c=' + encodeURIComponent(d.slug) + (d.existing ? '' : '&new=1');
+    }).catch(function (e) { busy = false; form(errText(e)); });
+  }
+
+  /* הוספת העסק לשכונה, לפי כללי האפליקציה לבעל עסק (BusinessAddScreen): כפילות לפי שם + כתובת,
+   * pricing_plan לפי גודל השכונה (standard), is_locked, owner_name, ומתנת ההצטרפות (create-trial). */
+  function addBusiness(adSnap, wa) {
+    var name = st.name.trim(), L, id;
+    /* adSnap: מצב בורר הכתובת מהטופס (הטקסט והרחוב שנבחר), גם אחרי שהטופס הוחלף בהודעת ההמתנה */
+    return K.addrResolve({ sb: sb, esc: esc }, adSnap, { cid: homeCid }).then(function (x) {
+      L = x;
+      return sb.from('businesses').select('id,user_id').eq('name', name).eq('address', L.address).limit(1);
+    }).then(function (r) {
+      var d = (r.data || [])[0];
+      if (d && d.user_id === user.id) return d.id;   // נוסף בניסיון קודם שנקטע
+      if (d) { var e = new Error('dup_business'); throw e; }
+      return sb.from('community').select('size').eq('id', L.cid).maybeSingle().then(function (c) {
+        return sb.from('pricing_plans').select('id').eq('size', (c.data && c.data.size) || 'small').eq('tier', 'standard').maybeSingle();
+      }).then(function (p) {
+        id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (ch) { var v = Math.random() * 16 | 0; return (ch === 'x' ? v : (v & 3 | 8)).toString(16); });
+        return sb.from('businesses').insert({
+          id: id, name: name, address: L.address, phone: localPhone(wa), latitude: L.lat, longitude: L.lng,
+          community_id: L.cid, business_email: user.email || '', user_id: user.id,
+          business_category: 'food_and_restaurants', business_type: BTYPE[st.kind],
+          is_locked: true, appointment_system_status: 0, pricing_plan_id: (p.data && p.data.id) || null
+        });
+      }).then(function (ins) {
+        if (ins.error) throw ins.error;
+        return sb.from('userdata').update({ owner_name: st.owner.trim() }).eq('user_id', user.id);
+      }).then(function () {
+        return sb.functions.invoke('create-trial', { body: { entity_id: id, entity_type: 'business', business_type: BTYPE[st.kind], business_category: 'food_and_restaurants', community_id: L.cid } })
+          .then(function () {}, function () {});   // המתנה לא חוסמת את פתיחת הקטלוג
+      }).then(function () { return id; });
+    });
+  }
+
+  function boot() {
+    A = window.ShchunaAuth;
+    if (!A) return gate('<h1>לא הצלחנו לטעון את העמוד</h1><p class="lead">נסו לרענן.</p>');
+    if (booting) return; booting = true;
+    A.getUser().then(function (r) {
+      sb = r.sb; user = r.user;
+      if (!user) {
+        booting = false;
+        gate('<h1>פותחים קטלוג בשכונה</h1><p class="lead">עמוד הזמנות לירקנייה, לקצבייה או לקייטרינג. מתחברים או נרשמים לשכונה, ותוך כמה דקות יש לכם עמוד עם פריטים לדוגמה לעדכון.</p>' +
+          '<button type="button" class="btn btn-blue" id="doLogin">התחברות או הרשמה</button>');
+        return;
+      }
+      return Promise.all([
+        sb.from('userdata').select('is_verified,owner_phone,owner_name,primary_community_id').eq('user_id', user.id).maybeSingle(),
+        sb.from('businesses').select('id,name').eq('user_id', user.id).eq('is_locked', true).eq('is_active', true)
+      ]).then(function (rs) {
+        var u = rs[0].data || {};
+        phone = localPhone(u.owner_phone); if (!st.wa) st.wa = phone;
+        if (!st.owner) st.owner = u.owner_name || ''; if (u.primary_community_id) homeCid = u.primary_community_id;
+        K = window.ShchunaKit || null; if (K) K.css();
+        bizs = rs[1].data || [];
+        if (!u.is_verified) {
+          booting = false;
+          gate('<h1>אימות טלפון</h1><p class="lead">לפני פתיחת קטלוג מאמתים את מספר הטלפון פעם אחת, בקוד שנשלח ב־SMS.</p><button type="button" class="btn btn-blue" id="doVerify">אימות טלפון</button>');
+          return;
+        }
+        var ids = [user.id].concat(bizs.map(function (b) { return b.id; }));
+        return sb.from('bizcat_catalogs').select('id,slug,title,is_demo').in('entity_id', ids).then(function (c) {
+          booting = false;
+          mine = (c.data || []).filter(function (x) { return !x.is_demo; });
+          if (mine.length) return existingView();
+          form();
+        });
+      });
+    }).catch(function () { booting = false; gate('<h1>לא הצלחנו לטעון</h1><p class="lead">בדקו את החיבור לאינטרנט ונסו לרענן את העמוד. אם זה חוזר, כתבו לנו: ' + MAIL + '</p>'); });
+  }
+
+  document.addEventListener('submit', function (e) { if (e.target.id === 'newForm') { e.preventDefault(); submit(); } });
+  document.addEventListener('change', function (e) { if (e.target.id === 'nBiz' || e.target.id === 'nAdd') { read(); form(); } });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+    if (t.id === 'doLogin') return A.login('כדי לפתוח קטלוג');
+    if (t.id === 'doVerify') return A.verifyPhone('כדי לפתוח קטלוג מאמתים טלפון פעם אחת.').then(function (ok) { if (ok) boot(); });
+    if (t.dataset.kind) { read(); st.kind = t.dataset.kind; st.pal = ''; return form(); }
+    if (t.dataset.mode) { read(); st.mode = t.dataset.mode; return form(); }
+    if (t.dataset.pal && t.closest('.swatches')) { read(); st.pal = t.dataset.pal; return form(); }
+  });
+  document.addEventListener('shchuna:auth', function (e) {
+    var u = e.detail && e.detail.user;
+    if (u && !user) boot(); else if (!u && user) { user = null; boot(); }
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

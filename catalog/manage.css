@@ -337,3 +337,23 @@ p.owarn { display: inline-block; margin: 4px 0; }
 @media (min-width: 900px) { .cstb { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .dealf { border: 1px dashed #E2C97A; border-radius: 12px; padding: 4px 12px 10px; margin: 10px 0 4px; background: #FFFCF2; }
 .dealf legend { font-weight: 800; font-size: 14px; padding: 0 6px; color: #7A4A00; }
+/* פתיחת קטלוג עצמית */
+.gate.selfnew { max-width: 560px; }
+.selfnew select { width: 100%; min-height: 46px; border-radius: 10px; border: 1px solid #C9D1DC; padding: 0 12px; background: #fff; font-size: 16px; }
+.kinds { display: flex; flex-direction: column; gap: 8px; }
+.kindc { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); background: #fff; }
+.kindc .ke { font-size: 28px; line-height: 1; }
+.kindc b { display: block; font-size: 17px; color: var(--navy); }
+.kindc small { display: block; color: var(--ink-3); font-size: 13px; }
+.kindc[aria-checked="true"] { border-color: var(--strong); background: var(--soft); }
+.kindc:focus-visible, .swatches button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.swatches button { all: unset; box-sizing: border-box; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; background: var(--s); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--line); }
+.swatches button[aria-checked="true"] { box-shadow: 0 0 0 3px var(--s); }
+.selfnew .chk { font-size: 15px; font-weight: 700; margin-top: 6px; justify-content: flex-start; }
+.gate.join.selfnew .chk input { width: 22px; height: 22px; min-height: 0; padding: 0; flex: none; }
+.pubreq { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0; padding: 12px 14px; border-radius: 14px; background: #FFF7E0; border: 1px solid #F0D58A; }
+.pubreq p { margin: 0; font-weight: 600; color: #5A4200; }
+.selfnew .addbiz { align-items: flex-start; line-height: 1.4; }
+.selfnew .addbox { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 14px; background: var(--soft-2, #F5F7FA); border: 1px solid var(--line); }
+.selfnew .addbox .sp-sec > span { font-size: 14px; }
