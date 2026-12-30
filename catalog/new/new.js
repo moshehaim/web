@@ -1,4 +1,4 @@
-/* קטלוג בשכונה — פתיחת קטלוג עצמית (ירקנייה, קצבייה, קייטרינג).
+/* קטלוג בשכונה — פתיחת קטלוג עצמית (ירקנייה, קצבייה, חנות דגים, קייטרינג).
  * צריך חשבון מחובר עם טלפון מאומת. העסק לא חייב להיות רשום בשכונה: קטלוג עצמאי שייך לחשבון.
  * מי שיש לו עסק בשכונה יכול לחבר אליו את הקטלוג, ואז הכתובת תופיע גם בכרטיס העסק אחרי האישור.
  * הקטלוג נפתח כטיוטה עם פריטים לדוגמה, ומתפרסם רק אחרי אישור של שכונה (bizcat_request_publish).
@@ -9,10 +9,11 @@
   var A, K, sb, user, bizs = [], mine = [], phone = '', busy = false, booting = false, ad = null;
   var HAR_HOMA = '5e36552b-9fb2-45aa-90aa-03301111b2dd', homeCid = HAR_HOMA;
   var st = { kind: '', biz: '', name: '', wa: '', area: '', shabbat: true, mode: 'pickup', pal: '', add: false, addr: '', pick: null, owner: '' };
-  var BTYPE = { greens: 'greengrocer', butcher: 'butcher', catering: 'catering' };
+  var BTYPE = { greens: 'greengrocer', butcher: 'butcher', fish: 'butcher', catering: 'catering' };   // באפליקציה אין סוג "דגים": חנויות הדגים הקיימות רשומות כקצבייה
   var KINDS = [
     { id: 'greens', name: 'ירקנייה', sub: 'פירות, ירקות, ירקות עלים ומארזים', pal: 'green', emo: '🥬' },
     { id: 'butcher', name: 'קצבייה', sub: 'בקר, עוף, הודו, טחון ועל האש', pal: 'warm', emo: '🥩' },
+    { id: 'fish', name: 'חנות דגים', sub: 'דגים טריים, פילה, קפואים ומעושנים', pal: 'teal', emo: '🐟' },
     { id: 'catering', name: 'קייטרינג', sub: 'תפריטים לאירועים ולשבתות, מחיר לסועד', pal: 'gold', emo: '🍽️' }
   ];
   var PALS = [
@@ -165,7 +166,7 @@
       sb = r.sb; user = r.user;
       if (!user) {
         booting = false;
-        gate('<h1>פותחים קטלוג בשכונה</h1><p class="lead">עמוד הזמנות לירקנייה, לקצבייה או לקייטרינג. מתחברים או נרשמים לשכונה, ותוך כמה דקות יש לכם עמוד עם פריטים לדוגמה לעדכון.</p>' +
+        gate('<h1>פותחים קטלוג בשכונה</h1><p class="lead">עמוד הזמנות לירקנייה, לקצבייה, לחנות דגים או לקייטרינג. מתחברים או נרשמים לשכונה, ותוך כמה דקות יש לכם עמוד עם פריטים לדוגמה לעדכון.</p>' +
           '<button type="button" class="btn btn-blue" id="doLogin">התחברות או הרשמה</button>');
         return;
       }

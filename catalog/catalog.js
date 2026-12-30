@@ -386,7 +386,7 @@
     if (!NOTES()) return '';
     if (!noteOpen[i.id] && !(state.note[i.id] || '').trim())
       return '<button type="button" class="lnadd" data-nadd="' + i.id + '" aria-label="הוספת הערה ל' + esc(i.name) + '">+ הוספת הערה</button>';
-    return '<label class="lnote"><span class="sr">הערה ל' + esc(i.name) + '</span><input data-note="' + i.id + '" maxlength="80" value="' + esc(state.note[i.id] || '') + '" placeholder="למשל: טחון פעמיים, פרוס דק"></label>';
+    return '<label class="lnote"><span class="sr">הערה ל' + esc(i.name) + '</span><input data-note="' + i.id + '" maxlength="80" value="' + esc(state.note[i.id] || '') + '" placeholder="' + esc((C.design && C.design.note_hint) || 'למשל: טחון פעמיים, פרוס דק') + '"></label>';
   }
   function renderBar() {
     var picked = pickedItems(), total = 0, ask = 0;
