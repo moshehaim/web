@@ -492,18 +492,18 @@
     state.saved = '';
     return true;
   }
-  function saveOrder() {
-    if (CORD()) return saveCartOrder();
+  function saveOrder(after) {
+    if (CORD()) return saveCartOrder(after);
     var d = state.ordDraft, price = num(d.price_per_portion), port = num(d.portions), paid = num(d.paid);
-    if (String(d.price_per_portion || '').trim() && price == null) { state.err = 'מחיר למנה: מספר בלבד'; return render(); }
-    if (port != null && (port < 1 || port > 5000 || Math.round(port) !== port)) { state.err = 'מספר מנות: מספר שלם בין 1 ל-5000'; return render(); }
+    if (String(d.price_per_portion || '').trim() && price == null) { state.err = 'מחיר למנה: מספר בלבד'; if (after) after(false); return render(); }
+    if (port != null && (port < 1 || port > 5000 || Math.round(port) !== port)) { state.err = 'מספר מנות: מספר שלם בין 1 ל-5000'; if (after) after(false); return render(); }
     var ex = d.extras.filter(function (x) { return String(x.label || '').trim() || String(x.amount || '').trim(); }).map(function (x) { return { label: String(x.label || '').trim().slice(0, 60), amount: num(x.amount) || 0 }; });
     state.err = ''; state.busy = true; render();
     sb.from('bizcat_orders').update({ status: d.status, price_per_portion: price, portions: port, extras: ex, paid: paid, owner_notes: String(d.owner_notes || '').trim() || null, updated_at: new Date().toISOString() })
       .eq('id', state.ord).select('*').single().then(function (r) {
         var row = ok(r); orders = orders.map(function (o) { return o.id === row.id ? row : o; });
-        state.busy = false; state.ordDraft = null; state.saved = 'נשמר ✓'; render();
-      }).catch(function (e) { state.busy = false; fail(e); });
+        state.busy = false; state.ordDraft = null; state.saved = 'נשמר ✓'; render(); if (after) after(true);
+      }).catch(function (e) { state.busy = false; if (after) after(false); fail(e); });
   }
 
   var CST = { new: 'חדשה', ready: 'מוכנה', done: 'נשלחה / נאספה', cancelled: 'בוטלה' };
@@ -574,16 +574,72 @@
     state.saved = '';
     return true;
   }
-  function saveCartOrder() {
+  function saveCartOrder(after) {
     var d = state.ordDraft, fin = num(d.final_price), paid = num(d.paid);
-    if (String(d.final_price || '').trim() && fin == null) { state.err = 'מחיר סופי: מספר בלבד'; return render(); }
-    if (String(d.paid || '').trim() && paid == null) { state.err = 'שולם: מספר בלבד'; return render(); }
+    if (String(d.final_price || '').trim() && fin == null) { state.err = 'מחיר סופי: מספר בלבד'; if (after) after(false); return render(); }
+    if (String(d.paid || '').trim() && paid == null) { state.err = 'שולם: מספר בלבד'; if (after) after(false); return render(); }
     state.err = ''; state.busy = true; render();
     sb.from('bizcat_cart_orders').update({ status: d.status, final_price: fin, paid: paid, owner_notes: String(d.owner_notes || '').trim() || null, updated_at: new Date().toISOString() })
       .eq('id', state.ord).select('*').single().then(function (r) {
         var row = ok(r); orders = orders.map(function (o) { return o.id === row.id ? row : o; });
-        state.busy = false; state.ordDraft = null; state.saved = 'נשמר ✓'; render();
-      }).catch(function (e) { state.busy = false; fail(e); });
+        state.busy = false; state.ordDraft = null; state.saved = 'נשמר ✓'; render(); if (after) after(true);
+      }).catch(function (e) { state.busy = false; if (after) after(false); fail(e); });
+  }
+
+  /* ── הודעה ללקוח כשמשנים מצב הזמנה ──
+     לחיצה על "מוכנה", "נשלחה / נאספה" או "בוטלה" (באירועים: "טופלה" או "בוטלה") פותחת חלון עם נוסח שאפשר לערוך.
+     "לשלוח בוואטסאפ" שומר ופותח וואטסאפ אל הלקוח עם ההודעה; "לא לשלוח" רק שומר; "ביטול" מחזיר את המצב הקודם. */
+  var MSG_ST = { ready: 1, done: 1, cancelled: 1 }, msgDlg = null;
+  function firstName(n) {   // "משפחת לוי", "ר' יוסי": שתי מילים; אחרת השם הפרטי
+    var w = String(n || '').trim().split(/\s+/);
+    return (w.length > 1 && (/^משפ/.test(w[0]) || /['׳"״]$/.test(w[0]) || w[0].length < 2) ? w.slice(0, 2).join(' ') : w[0]) || '';
+  }
+  function custMsg(o, d, st) {
+    var fn = firstName(o.customer_name), hi = 'שלום' + (fn ? ' ' + fn : '') + ', ', no = 'ההזמנה מספר ' + o.order_no, biz = C.title;
+    if (st === 'cancelled') return hi + 'לצערנו לא נוכל לספק את ' + no + ' מ' + biz + '. מוזמנים לפנות אלינו בוואטסאפ.';
+    if (CORD()) {
+      var t = cartTotals({ final_price: d.final_price, est_total: o.est_total, paid: d.paid }), dl = o.how === 'delivery';
+      var pay = t.pay == null ? '' : '\nסה"כ לתשלום' + (dl ? ' כולל משלוח' : '') + ': ' + (t.isFinal ? '' : 'כ־') + money(t.pay) + '.';
+      if (st === 'ready') return hi + no + ' מ' + biz + (dl ? ' מוכנה ותצא אליכם בקרוב.' : ' מוכנה לאיסוף.') + pay + (dl ? '' : '\nמחכים לכם!');
+      return hi + 'תודה שהזמנתם מ' + biz + '! נשמח לראות אתכם שוב.';
+    }
+    var tt = orderTotals(d), paid = num(d.paid);
+    return hi + no + ' מ' + biz + ' מאושרת.\nתאריך: ' + dmy(o.event_date) + (o.event_time ? ', ' + o.event_time : '') +
+      '\n' + (o.menu ? 'סועדים: ' : 'מנות: ') + (num(d.portions) || o.guests) +
+      (tt.total != null ? '\nסה"כ: ' + money(tt.total) + (paid ? '\nשולם: ' + money(paid) + ', יתרה: ' + money(tt.balance) : '') : '') + '\nתודה!';
+  }
+  function setStatusUI(st) {
+    document.querySelectorAll('[data-cst]').forEach(function (x) { var on = x.dataset.cst === st; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    var sel = $('oSt'); if (sel) sel.value = st;
+  }
+  function askMsg(st) {
+    var o = orders.filter(function (x) { return x.id === state.ord; })[0], d = state.ordDraft;
+    if (!o || !d) return;
+    d.status = st; state.saved = ''; setStatusUI(st);
+    if (!MSG_ST[st] || st === o.status || !o.customer_phone || typeof HTMLDialogElement === 'undefined') return;   // בלי חלון: נשמר בכפתור "שמירה" כמו קודם
+    if (!msgDlg) { msgDlg = document.createElement('dialog'); msgDlg.className = 'msgdlg'; msgDlg.setAttribute('aria-labelledby', 'mdT'); document.body.appendChild(msgDlg); }
+    var label = (CORD() ? CST : ST)[st];
+    msgDlg.innerHTML = '<h2 id="mdT">לשלוח הודעה ל' + esc(o.customer_name || 'לקוח') + '?</h2>' +
+      '<p class="mdsub">ההזמנה תסומן "' + esc(label) + '". אפשר לערוך את ההודעה לפני השליחה.</p>' +
+      '<label for="mdTxt" class="sr">נוסח ההודעה</label><textarea id="mdTxt" rows="7" maxlength="1000" dir="rtl"></textarea>' +
+      '<div class="mdacts"><button type="button" class="btn-sm primary" id="mdSend">לשלוח בוואטסאפ</button><button type="button" class="btn-sm" id="mdSkip">לא לשלוח</button><button type="button" class="btn-sm lnk" id="mdBack">ביטול</button></div>';
+    $('mdTxt').value = custMsg(o, d, st);
+    var done = false;
+    var back = function () { if (done) return; done = true; d.status = o.status; setStatusUI(o.status); if (msgDlg.open) msgDlg.close(); };
+    msgDlg.oncancel = function (e) { e.preventDefault(); back(); };
+    $('mdBack').onclick = back;
+    $('mdSkip').onclick = function () { done = true; msgDlg.close(); saveOrder(); };
+    $('mdSend').onclick = function () {
+      var txt = $('mdTxt').value.trim(), url = 'https://wa.me/' + waPhone(o.customer_phone) + (txt ? '?text=' + encodeURIComponent(txt) : '');
+      done = true; msgDlg.close();
+      /* החלון נפתח עכשיו, בתוך הלחיצה (אחרת חוסם החלונות עוצר אותו), והכתובת נקבעת אחרי השמירה */
+      var w = null; try { w = window.open('about:blank', '_blank'); if (w) w.opener = null; } catch (er) {}
+      saveOrder(function (okd) {
+        if (!okd) { if (w) w.close(); return; }
+        if (w) w.location.href = url; else location.href = url;
+      });
+    };
+    msgDlg.showModal(); $('mdTxt').focus();
   }
 
   /* ── לשונית פריטים ── */
@@ -1233,8 +1289,7 @@
     if (d.ordreload) { loadOrders().then(function () { render(); toast('ההזמנות עודכנו'); }).catch(fail); return; }
     if (d.ordsave) { saveOrder(); return; }
     if (d.cst) {   // מצב הזמנה: כפתורים במקום רשימה נפתחת
-      if (state.ordDraft) state.ordDraft.status = d.cst; state.saved = '';
-      document.querySelectorAll('[data-cst]').forEach(function (x) { var on = x.dataset.cst === d.cst; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      askMsg(d.cst);
       var sv = document.querySelector('#abody .saved'); if (sv) sv.textContent = '';
       return;
     }
@@ -1317,6 +1372,7 @@
     if (!C) return;
     var md = e.target.dataset || {};
     if (md.gon) { var gn = $('g_' + md.gon); if (e.target.checked && gn && !gn.value) gn.value = '1'; return; }
+    if (e.target.id === 'oSt') { askMsg(e.target.value); return; }
     if (e.target.id === 'acat') { state.cat = e.target.value; render(); }
     else if (e.target.id === 'fImgs' && e.target.files.length) addImages(e.target.files);
     else if (e.target.id === 'sLogo' && e.target.files.length) uploadLogo(e.target.files[0]);

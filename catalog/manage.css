@@ -366,3 +366,12 @@ p.owarn { display: inline-block; margin: 4px 0; }
 .selfnew .slugsug { all: unset; cursor: pointer; direction: ltr; display: inline-block; padding: 2px 8px; margin: 2px; border-radius: 8px; background: var(--soft); color: var(--strong); font-weight: 700; }
 .kinds .kindg { font-size: 13px; font-weight: 800; color: var(--ink-3); margin: 6px 2px -2px; }
 .kinds .kindg:first-child { margin-top: 0; }
+/* חלון הודעה ללקוח בשינוי מצב הזמנה */
+.msgdlg { border: 0; border-radius: 16px; padding: 20px; width: min(460px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(15,31,61,.25); color: var(--ink, #0F1F3D); }
+.msgdlg::backdrop { background: rgba(15,31,61,.45); }
+.msgdlg h2 { margin: 0 0 6px; font-size: 19px; }
+.msgdlg .mdsub { margin: 0 0 12px; color: var(--ink-3); font-size: 14px; }
+.msgdlg textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; line-height: 1.5; padding: 10px; border: 1px solid #C9D1DE; border-radius: 10px; resize: vertical; }
+.msgdlg .mdacts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.msgdlg .mdacts .lnk { margin-inline-start: auto; background: none; border: 0; text-decoration: underline; }
+.msgdlg .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
