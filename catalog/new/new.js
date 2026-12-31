@@ -8,7 +8,7 @@
   'use strict';
   var A, K, sb, user, bizs = [], mine = [], phone = '', busy = false, booting = false, ad = null;
   var HAR_HOMA = '5e36552b-9fb2-45aa-90aa-03301111b2dd', homeCid = HAR_HOMA;
-  var st = { kind: '', biz: '', name: '', wa: '', area: '', shabbat: true, mode: 'pickup', pal: '', add: false, addr: '', pick: null, owner: '' };
+  var st = { kind: '', biz: '', name: '', wa: '', area: '', shabbat: true, mode: 'pickup', pal: '', add: false, addr: '', pick: null, owner: '', slug: '', slugTouched: false, slugState: null };
   var BTYPE = { greens: 'greengrocer', butcher: 'butcher', fish: 'butcher', catering: 'catering' };   // באפליקציה אין סוג "דגים": חנויות הדגים הקיימות רשומות כקצבייה
   var KINDS = [
     { id: 'greens', name: 'ירקנייה', sub: 'פירות, ירקות, ירקות עלים ומארזים', pal: 'green', emo: '🥬' },
@@ -35,6 +35,8 @@
     if (/bad_name/.test(m)) return 'שם העסק צריך להיות בין 2 ל־60 תווים.';
     if (/bad_whatsapp/.test(m)) return 'מספר הוואטסאפ צריך להיות נייד ישראלי, למשל 050-1234567.';
     if (/not_owner/.test(m)) return 'העסק שבחרתם לא רשום על החשבון הזה.';
+    if (/slug_taken/.test(m)) { st.slugState = null; return 'הכתובת נתפסה הרגע. בחרו כתובת אחרת.'; }
+    if (/slug_/.test(m)) { st.slugState = null; return 'הכתובת לא תקינה. רק אותיות באנגלית, ספרות ומקף.'; }
     if (/dup_business/.test(m)) return 'כבר רשום בשכונה עסק עם אותו שם ואותה כתובת. אם הוא שלכם, כתבו לנו ונחבר אותו: info@shchuna.co.il';
     if (/bad_kind/.test(m)) return 'בחרו סוג עסק.';
     if (/login_required/.test(m)) return 'צריך להתחבר מחדש.';
@@ -72,6 +74,10 @@
           '<span class="hint">העסק יופיע באפליקציה בשכונה שלו, ואחרי אישור הקטלוג גם קישור אליו. מתנת הצטרפות לעסק חדש: 90 יום פרסום מבצעים בחינם.</span></div>';
       }
     }
+    if (!st.slugTouched) st.slug = slugify(st.biz ? bizName(st.biz) : st.name);
+    if (st.slugState && st.slugState.v !== st.slug) st.slugState = null;
+    html += '<label for="nSlug">כתובת האתר *</label><div class="slugbox" dir="ltr"><span>shchuna.co.il/catalog/</span><input id="nSlug" dir="ltr" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" value="' + esc(st.slug) + '" aria-describedby="slugMsg"></div>' +
+      '<span class="hint" id="slugMsg" aria-live="polite">' + slugMsgHtml() + '</span>';
     html += '<label for="nWa">וואטסאפ להזמנות *</label><input id="nWa" type="tel" dir="ltr" inputmode="tel" maxlength="14" value="' + esc(st.wa) + '" placeholder="050-1234567">' +
       '<span class="hint">ההזמנות מהעמוד יגיעו למספר הזה.</span>';
     html += '<label for="nArea">איפה אתם נמצאים ולאן אתם מגיעים?</label><input id="nArea" maxlength="120" value="' + esc(st.area) + '" placeholder="למשל: גבעת שאול, משלוחים בירושלים">';
@@ -89,10 +95,46 @@
     html += '<button type="submit" class="btn btn-blue" style="margin-top:12px">פתיחת הקטלוג</button>' +
       '<span class="hint" style="text-align:center">הקטלוג נפתח כטיוטה. כשתסיימו לסדר אותו, שולחים בקשת פרסום ואנחנו מאשרים.</span></form>';
     gate(html);
+    if (st.slug && !st.slugState) checkSlug(true);
     if (st.add && K && !st.biz) {
       ad = K.addrBind({ sb: sb, esc: esc }, $('newForm'), { name: 'addr', cid: homeCid });
       ad.input.value = st.addr; if (st.pick) ad.set(st.pick);
     } else ad = null;
+  }
+
+  /* ── כתובת האתר: בעל העסק בוחר (אותיות באנגלית, ספרות ומקף). השרת בודק ושומר (bizcat_slug_check) ── */
+  var HEB = { 'א': 'a', 'ב': 'b', 'ג': 'g', 'ד': 'd', 'ה': 'h', 'ו': 'v', 'ז': 'z', 'ח': 'ch', 'ט': 't', 'י': 'y', 'כ': 'k', 'ך': 'k', 'ל': 'l', 'מ': 'm', 'ם': 'm', 'נ': 'n', 'ן': 'n', 'ס': 's', 'ע': 'a', 'פ': 'p', 'ף': 'f', 'צ': 'tz', 'ץ': 'tz', 'ק': 'k', 'ר': 'r', 'ש': 'sh', 'ת': 't' };
+  function slugify(t) {
+    var o = String(t || '').toLowerCase().split('').map(function (c) { return HEB[c] || (/[a-z0-9]/.test(c) ? c : '-'); }).join('');
+    return o.replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-$/, '');
+  }
+  function bizName(id) { for (var i = 0; i < bizs.length; i++) if (bizs[i].id === id) return bizs[i].name; return ''; }
+  var SLUG_TXT = { short: 'לפחות 3 תווים.', long: 'עד 40 תווים.', chars: 'רק אותיות באנגלית, ספרות ומקף באמצע.', reserved: 'הכתובת שמורה. בחרו אחרת.', taken: 'הכתובת תפוסה.' };
+  function slugMsgHtml() {
+    var r = st.slugState;
+    if (!st.slug) return 'כך יגיעו לקוחות לאתר. אפשר לשנות כאן, ואחרי הפתיחה רק דרכנו.';
+    if (!r) return 'בודקים…';
+    if (r.ok) return '<b class="ok">פנוי ✓</b> האתר יהיה בכתובת <bdi dir="ltr">shchuna.co.il/catalog/' + esc(st.slug) + '/</bdi>';
+    var h = '<b class="bad">' + (SLUG_TXT[r.reason] || 'הכתובת לא תקינה.') + '</b>';
+    if (r.suggestions && r.suggestions.length) h += ' אפשר: ' + r.suggestions.map(function (x) { return '<button type="button" class="slugsug" data-slug="' + esc(x) + '">' + esc(x) + '</button>'; }).join(' ');
+    return h;
+  }
+  var slugTimer = 0, slugSeq = 0;
+  function checkSlug(now) {
+    clearTimeout(slugTimer); st.slugState = null;
+    var m = $('slugMsg'); if (m) m.innerHTML = slugMsgHtml();
+    if (!st.slug) return Promise.resolve(null);
+    var seq = ++slugSeq, v = st.slug;
+    return new Promise(function (res) {
+      slugTimer = setTimeout(function () {
+        sb.rpc('bizcat_slug_check', { p_slug: v }).then(function (r) {
+          if (seq !== slugSeq) return res(null);
+          st.slugState = r.error ? { ok: false, reason: 'err' } : r.data; st.slugState.v = v;
+          var mm = $('slugMsg'); if (mm) mm.innerHTML = slugMsgHtml();
+          res(st.slugState);
+        }, function () { res(null); });
+      }, now ? 0 : 350);
+    });
   }
 
   function read() {
@@ -100,6 +142,7 @@
     var o = $('nOwner'), ck = $('nAdd');
     if (ck) st.add = ck.checked; if (o) st.owner = o.value;
     if (ad) { st.addr = ad.input.value; st.pick = ad.pick; }
+    var sl = $('nSlug'); if (sl) st.slug = sl.value.trim().toLowerCase();
     if (n) st.name = n.value; if (w) st.wa = w.value; if (a) st.area = a.value; if (s) st.shabbat = s.checked; if (b) st.biz = b.value;
   }
 
@@ -107,6 +150,9 @@
     if (busy) return; read();
     if (!st.kind) return form('בחרו סוג עסק.');
     if (!st.biz && st.name.trim().length < 2) return form('כתבו את שם העסק.');
+    if (!st.slug) return form('בחרו כתובת לאתר.');
+    if (!st.slugState) { return checkSlug(true).then(function (r) { if (r && r.ok) submit(); else form('בחרו כתובת אחרת לאתר.'); }); }
+    if (!st.slugState.ok) return form('בחרו כתובת אחרת לאתר.');
     var wa = st.wa.replace(/\D/g, '');
     if (!/^05\d{8}$/.test(wa) && !/^9725\d{8}$/.test(wa)) return form('מספר הוואטסאפ צריך להיות נייד ישראלי, למשל 050-1234567.');
     var adding = st.add && !st.biz && K;
@@ -118,7 +164,7 @@
     (adding ? addBusiness(adSnap, wa) : Promise.resolve(st.biz || null)).then(function (bizId) {
       return sb.rpc('bizcat_self_create', {
       p_business_id: bizId, p_name: bizId ? null : st.name.trim(), p_kind: st.kind, p_whatsapp: wa,
-      p_area: st.area.trim(), p_shabbat: st.shabbat, p_delivery_mode: st.mode, p_palette: st.pal || kindOf(st.kind).pal
+      p_area: st.area.trim(), p_shabbat: st.shabbat, p_delivery_mode: st.mode, p_palette: st.pal || kindOf(st.kind).pal, p_slug: st.slug
     }); }).then(function (r) {
       busy = false; if (r.error) throw r.error;
       var d = r.data || {};
@@ -196,11 +242,23 @@
   }
 
   document.addEventListener('submit', function (e) { if (e.target.id === 'newForm') { e.preventDefault(); submit(); } });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.id === 'nSlug') {
+      var v = t.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
+      if (v !== t.value) t.value = v;
+      st.slug = v; st.slugTouched = true; checkSlug();
+    } else if (t.id === 'nName' && !st.slugTouched) {
+      st.name = t.value; st.slug = slugify(t.value);
+      var si = $('nSlug'); if (si) si.value = st.slug; checkSlug();
+    }
+  });
   document.addEventListener('change', function (e) { if (e.target.id === 'nBiz' || e.target.id === 'nAdd') { read(); form(); } });
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
     if (t.id === 'doLogin') return A.login('כדי לפתוח קטלוג');
     if (t.id === 'doVerify') return A.verifyPhone('כדי לפתוח קטלוג מאמתים טלפון פעם אחת.').then(function (ok) { if (ok) boot(); });
+    if (t.dataset.slug && t.classList.contains('slugsug')) { st.slug = t.dataset.slug; st.slugTouched = true; var si = $('nSlug'); if (si) si.value = st.slug; return checkSlug(true); }
     if (t.dataset.kind) { read(); st.kind = t.dataset.kind; st.pal = ''; return form(); }
     if (t.dataset.mode) { read(); st.mode = t.dataset.mode; return form(); }
     if (t.dataset.pal && t.closest('.swatches')) { read(); st.pal = t.dataset.pal; return form(); }

@@ -357,3 +357,10 @@ p.owarn { display: inline-block; margin: 4px 0; }
 .selfnew .addbiz { align-items: flex-start; line-height: 1.4; }
 .selfnew .addbox { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 14px; background: var(--soft-2, #F5F7FA); border: 1px solid var(--line); }
 .selfnew .addbox .sp-sec > span { font-size: 14px; }
+.selfnew .slugbox { display: flex; align-items: stretch; border: 1px solid #C9D1DC; border-radius: 10px; overflow: hidden; background: #fff; }
+.selfnew .slugbox span { display: flex; align-items: center; padding: 0 8px 0 10px; background: #F1F4F8; color: var(--ink-3); font-size: 14px; white-space: nowrap; }
+.gate.join.selfnew .slugbox input { border: 0; border-radius: 0; min-width: 0; flex: 1; padding: 0 10px; font-size: 16px; }
+.selfnew .slugbox:focus-within { outline: 3px solid var(--sun); outline-offset: 1px; }
+.selfnew #slugMsg .ok { color: #17794F; }
+.selfnew #slugMsg .bad { color: #B3261E; }
+.selfnew .slugsug { all: unset; cursor: pointer; direction: ltr; display: inline-block; padding: 2px 8px; margin: 2px; border-radius: 8px; background: var(--soft); color: var(--strong); font-weight: 700; }
