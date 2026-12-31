@@ -1,4 +1,4 @@
-/* קטלוג בשכונה — פתיחת קטלוג עצמית (ירקנייה, קצבייה, חנות דגים, קייטרינג).
+/* קטלוג בשכונה — פתיחת קטלוג עצמית (מזון, קייטרינג, חנות מוצרים, ציוד ואירועים, מתווכים).
  * צריך חשבון מחובר עם טלפון מאומת. העסק לא חייב להיות רשום בשכונה: קטלוג עצמאי שייך לחשבון.
  * מי שיש לו עסק בשכונה יכול לחבר אליו את הקטלוג, ואז הכתובת תופיע גם בכרטיס העסק אחרי האישור.
  * הקטלוג נפתח כטיוטה עם פריטים לדוגמה, ומתפרסם רק אחרי אישור של שכונה (bizcat_request_publish).
@@ -14,8 +14,15 @@
     { id: 'greens', name: 'ירקנייה', sub: 'פירות, ירקות, ירקות עלים ומארזים', pal: 'green', emo: '🥬' },
     { id: 'butcher', name: 'קצבייה', sub: 'בקר, עוף, הודו, טחון ועל האש', pal: 'warm', emo: '🥩' },
     { id: 'fish', name: 'חנות דגים', sub: 'דגים טריים, פילה, קפואים ומעושנים', pal: 'teal', emo: '🐟' },
-    { id: 'catering', name: 'קייטרינג', sub: 'תפריטים לאירועים ולשבתות, מחיר לסועד', pal: 'gold', emo: '🍽️' }
+    { id: 'catering', name: 'קייטרינג', sub: 'תפריטים לאירועים ולשבתות, מחיר לסועד', pal: 'gold', emo: '🍽️' },
+    { id: 'products', g: 'shop', name: 'חנות מוצרים', sub: 'נפתחת ריקה עם קטגוריות לדוגמה, ואתם מוסיפים מוצרים', pal: 'blue', emo: '🛍️' },
+    { id: 'events', g: 'shop', name: 'ציוד ואירועים', sub: 'השכרת ציוד: תאורה, ריהוט, הגברה, אוהלים ועוד', pal: 'gold', emo: '🎪' },
+    { id: 'broker', g: 'broker', name: 'מתווך או משרד תיווך', sub: 'הדירות שאתם מפרסמים מוצגות בעמוד שלכם', pal: 'slate', emo: '🏠' }
   ];
+  var GROUPS = [['food', 'מזון'], ['shop', 'חנויות'], ['broker', 'תיווך']];
+  /* הוספת העסק לשכונה מהעמוד: רק לסוגי המזון, שיש להם סוג עסק ברור באפליקציה */
+  function canAddBiz() { return ['greens', 'butcher', 'fish', 'catering'].indexOf(st.kind) >= 0; }
+  function isBroker() { return st.kind === 'broker'; }
   var PALS = [
     { id: 'green', name: 'ירוק', s: '#17794F' }, { id: 'warm', name: 'טרקוטה', s: '#B4481C' },
     { id: 'gold', name: 'קרם וזהב', s: '#96620A' }, { id: 'blue', name: 'כחול', s: '#1A56C4' },
@@ -52,12 +59,15 @@
   function form(err) {
     var k = kindOf(st.kind), html = '';
     html += '<h1>פותחים קטלוג בשכונה</h1>' +
-      '<p class="lead">עמוד הזמנות משלכם עם מחירים, מבצעים והזמנה בוואטסאפ. נפתח עם פריטים לדוגמה, ואתם מעדכנים מחירים ומוחקים מה שלא מתאים. חודש ראשון בחינם, בלי כרטיס אשראי.</p>';
+      '<p class="lead">אתר משלכם בתוך שכונה: קטלוג עם מחירים והזמנה בוואטסאפ, או עמוד נכסים למתווכים. בוחרים סוג, ממלאים כמה פרטים, והאתר מוכן לעריכה. חודש ראשון בחינם, בלי כרטיס אשראי.</p>';
     if (err) html += '<p class="ferr" role="alert">' + esc(err) + '</p>';
     html += '<form id="newForm" novalidate style="display:flex;flex-direction:column;gap:6px">';
     html += '<label id="lKind">איזה עסק? *</label><div class="kinds" role="radiogroup" aria-labelledby="lKind">';
-    KINDS.forEach(function (x) {
+    GROUPS.forEach(function (gr) {
+      html += '<span class="kindg">' + gr[1] + '</span>';
+      KINDS.filter(function (x) { return (x.g || 'food') === gr[0]; }).forEach(function (x) {
       html += '<button type="button" class="kindc" role="radio" aria-checked="' + (st.kind === x.id) + '" data-kind="' + x.id + '"><span class="ke" aria-hidden="true">' + x.emo + '</span><span><b>' + x.name + '</b><small>' + x.sub + '</small></span></button>';
+      });
     });
     html += '</div>';
     if (bizs.length) {
@@ -66,8 +76,8 @@
       html += '</select><span class="hint">עסק מחובר: כתובת הקטלוג תופיע גם בכרטיס העסק באפליקציה.</span>';
     }
     if (!st.biz) {
-      html += '<label for="nName">שם העסק *</label><input id="nName" maxlength="60" required value="' + esc(st.name) + '" placeholder="למשל: הירקנייה של יוסי">';
-      if (K) {
+      html += '<label for="nName">שם העסק *</label><input id="nName" maxlength="60" required value="' + esc(st.name) + '" placeholder="' + (isBroker() ? 'שם המשרד או השם שלכם' : 'למשל: הירקנייה של יוסי') + '">';
+      if (K && canAddBiz()) {
         html += '<label class="chk addbiz"><input type="checkbox" id="nAdd"' + (st.add ? ' checked' : '') + '> יש לעסק חנות בירושלים או בגבעת זאב? להוסיף אותו גם לאפליקציית שכונה</label>';
         if (st.add) html += '<div class="addbox">' + K.addrHtml('addr', 'כתובת החנות', 'רחוב ומספר', true) +
           '<label for="nOwner">השם המלא שלכם, בעל העסק *</label><input id="nOwner" maxlength="60" value="' + esc(st.owner) + '" autocomplete="name">' +
@@ -78,10 +88,11 @@
     if (st.slugState && st.slugState.v !== st.slug) st.slugState = null;
     html += '<label for="nSlug">כתובת האתר *</label><div class="slugbox" dir="ltr"><span>shchuna.co.il/catalog/</span><input id="nSlug" dir="ltr" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" value="' + esc(st.slug) + '" aria-describedby="slugMsg"></div>' +
       '<span class="hint" id="slugMsg" aria-live="polite">' + slugMsgHtml() + '</span>';
-    html += '<label for="nWa">וואטסאפ להזמנות *</label><input id="nWa" type="tel" dir="ltr" inputmode="tel" maxlength="14" value="' + esc(st.wa) + '" placeholder="050-1234567">' +
-      '<span class="hint">ההזמנות מהעמוד יגיעו למספר הזה.</span>';
-    html += '<label for="nArea">איפה אתם נמצאים ולאן אתם מגיעים?</label><input id="nArea" maxlength="120" value="' + esc(st.area) + '" placeholder="למשל: גבעת שאול, משלוחים בירושלים">';
-    html += '<label id="lMode">איסוף או משלוח?</label><div class="seg" role="radiogroup" aria-labelledby="lMode">' +
+    html += '<label for="nWa">' + (isBroker() ? 'וואטסאפ לפניות *' : 'וואטסאפ להזמנות *') + '</label><input id="nWa" type="tel" dir="ltr" inputmode="tel" maxlength="14" value="' + esc(st.wa) + '" placeholder="050-1234567">' +
+      '<span class="hint">' + (isBroker() ? 'פניות על הדירות יגיעו למספר הזה.' : 'ההזמנות מהעמוד יגיעו למספר הזה.') + '</span>';
+    html += '<label for="nArea">' + (isBroker() ? 'באילו אזורים אתם פועלים?' : 'איפה אתם נמצאים ולאן אתם מגיעים?') + '</label><input id="nArea" maxlength="120" value="' + esc(st.area) + '" placeholder="' + (isBroker() ? 'למשל: רמות, רמת שלמה וסנהדריה' : 'למשל: גבעת שאול, משלוחים בירושלים') + '">';
+    if (isBroker()) html += '<span class="hint">אחרי הפתיחה מפרסמים דירות ממסך הניהול. במשרד, הסוכנים מצטרפים בקישור שתשלחו להם.</span>';
+    if (!isBroker()) html += '<label id="lMode">איסוף או משלוח?</label><div class="seg" role="radiogroup" aria-labelledby="lMode">' +
       [['pickup', 'איסוף בלבד'], ['both', 'איסוף ומשלוח'], ['delivery', 'משלוח בלבד']].map(function (o) {
         return '<button type="button" class="segb" role="radio" aria-checked="' + (st.mode === o[0]) + '" data-mode="' + o[0] + '">' + o[1] + '</button>';
       }).join('') + '</div>';
@@ -155,7 +166,7 @@
     if (!st.slugState.ok) return form('בחרו כתובת אחרת לאתר.');
     var wa = st.wa.replace(/\D/g, '');
     if (!/^05\d{8}$/.test(wa) && !/^9725\d{8}$/.test(wa)) return form('מספר הוואטסאפ צריך להיות נייד ישראלי, למשל 050-1234567.');
-    var adding = st.add && !st.biz && K;
+    var adding = st.add && !st.biz && K && canAddBiz();
     if (adding && !st.addr.trim()) return form('כתבו את כתובת החנות.');
     if (adding && st.owner.trim().length < 2) return form('כתבו את השם המלא של בעל העסק.');
     var adSnap = ad;
@@ -212,7 +223,7 @@
       sb = r.sb; user = r.user;
       if (!user) {
         booting = false;
-        gate('<h1>פותחים קטלוג בשכונה</h1><p class="lead">עמוד הזמנות לירקנייה, לקצבייה, לחנות דגים או לקייטרינג. מתחברים או נרשמים לשכונה, ותוך כמה דקות יש לכם עמוד עם פריטים לדוגמה לעדכון.</p>' +
+        gate('<h1>פותחים קטלוג בשכונה</h1><p class="lead">אתר משלכם בתוך שכונה: לחנויות, לעסקי מזון, לקייטרינג, לציוד אירועים ולמתווכים. מתחברים או נרשמים לשכונה, ותוך כמה דקות האתר מוכן לעריכה.</p>' +
           '<button type="button" class="btn btn-blue" id="doLogin">התחברות או הרשמה</button>');
         return;
       }

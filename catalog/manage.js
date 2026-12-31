@@ -108,7 +108,7 @@
         return;
       }
       return findCatalogs().then(function (list) {
-        if (!list.length) return gate('<h1>אין קטלוג בחשבון הזה</h1><p>לא מצאנו קטלוג שמשויך לחשבון. ירקנייה, קצבייה, חנות דגים או קייטרינג? <a href="/catalog/new/">פותחים קטלוג כאן</a>. לשאר העסקים כתבו לנו ונסדר: <a href="mailto:info@shchuna.co.il">info@shchuna.co.il</a></p>');
+        if (!list.length) return gate('<h1>אין קטלוג בחשבון הזה</h1><p>לא מצאנו קטלוג שמשויך לחשבון. רוצים אתר משלכם? <a href="/catalog/new/">פותחים כאן</a>. לשאר העסקים כתבו לנו ונסדר: <a href="mailto:info@shchuna.co.il">info@shchuna.co.il</a></p>');
         if (list.length === 1) return openCatalog(list[0]);
         gate('<h1>איזה קטלוג לנהל?</h1><div class="pick">' + list.map(function (c, i) { return '<button type="button" data-pick="' + i + '">' + esc(c.title) + '</button>'; }).join('') + '</div>');
         $('gate').querySelectorAll('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { openCatalog(list[Number(b.dataset.pick)]); }); });
