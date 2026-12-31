@@ -618,3 +618,7 @@ main > .nav { margin: 0; }
 #dPrice .dealpill { display: inline-flex; margin: 0 8px; vertical-align: middle; }
 .dnudge { flex: 1 0 100%; font-size: 13px; font-weight: 700; color: #7A4A00; background: #FFF8E6; border-radius: 8px; padding: 4px 10px; }
 .dnudge.on { color: #1D5B33; background: #EAF6EE; }
+/* כפתור ניהול לבעל העסק בלבד (מופיע רק כשמחוברים והחשבון יכול לערוך) */
+.ownbtn { position: fixed; inset-inline-end: 10px; top: calc(10px + env(safe-area-inset-top)); z-index: 25; display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; background: #0F1F3D; color: #fff; font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: 0 6px 18px rgba(15,31,61,.28); }
+.ownbtn .ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ownbtn:focus-visible { outline: 3px solid #FFC93C; outline-offset: 2px; }

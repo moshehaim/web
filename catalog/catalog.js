@@ -65,6 +65,20 @@
   }
 
   /* ── נתונים ── */
+  /* כפתור "ניהול" לבעל העסק ולצוות בלבד: מופיע רק כשמחוברים לשכונה באותו מכשיר והחשבון יכול לערוך את הקטלוג.
+     לקוחות לא רואים אותו. בתצוגה מקדימה ובהדגמה כבר יש קישור למסך הניהול בפס העליון. */
+  function ownerBtn() {
+    if (C.is_demo || C.is_published === false || document.getElementById('ownBtn')) return;
+    var tok = sessionToken(); if (!tok) return;
+    fetch(SB_URL + '/rest/v1/rpc/bizcat_can_edit', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_catalog_id: C.id }) })
+      .then(function (r) { return r.ok ? r.json() : false; }).then(function (can) {
+        if (can !== true) return;
+        var a = document.createElement('a'); a.id = 'ownBtn'; a.className = 'ownbtn'; a.href = '/catalog/manage/';
+        a.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>ניהול';
+        a.setAttribute('aria-label', 'מסך הניהול של העמוד (רק אתם רואים את הכפתור)');
+        document.body.appendChild(a);
+      }).catch(function () {});
+  }
   function sessionToken() {
     try {
       var raw = localStorage.getItem(SK) || localStorage.getItem('flutter.' + SK); if (!raw) return null;
@@ -273,6 +287,7 @@
     var cs = $('circles').children;
     for (var i = 0; i < cs.length; i++) { var c = cats[i]; cs[i].hidden = !c; if (c) { cs[i].style.background = c.tint; cs[i].innerHTML = icon(c.name); } }
     $('preview').hidden = C.is_published !== false;
+    ownerBtn();
     /* פס הדגמה: רק בקטלוג ההדגמה, עם מעבר בין שני המסלולים */
     if (C.is_demo || C.slug === 'demo') { $('demoBar').hidden = false; $('demoBar').innerHTML = 'זו <b>הדגמה</b> של קטלוג בשכונה. העסק והפריטים לדוגמה בלבד.' +
       (C.event_form ? ' מסלול: <b>' + (C.orders_managed ? 'עם ניהול הזמנות' : 'וואטסאפ') + '</b>.' : '') +
